@@ -1999,7 +1999,7 @@ function messageNode(text,cls='',ref,title){
  $('chatlog').append(msg);$('chatlog').scrollTop=$('chatlog').scrollHeight;
 }
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition,synth=window.speechSynthesis;
-let active=false,mic=null,epoch=0,timer=0,utter=null;
+let active=false,mic=null,epoch=0,timer=0,voicePause=0,utter=null;
 let localSpeechLang='',retriedSpeechNetwork=false;
 let inputTrack=null,startingVoice=false;
 function state(label,mode=''){
@@ -2010,7 +2010,7 @@ function state(label,mode=''){
  $('interrupt').hidden=mode!=='speak';
 }
 function clearAudio(){
- epoch++;clearTimeout(timer);
+ epoch++;clearTimeout(timer);clearTimeout(voicePause);
  const old=mic;mic=null;
  if(old)try{old.abort()}catch{}
  if(inputTrack)inputTrack.enabled=false;
@@ -2124,21 +2124,31 @@ async function askHosted(question,fallback,place){
 function listen(){
  if(!active)return;
  clearAudio();const stamp=epoch;
- let final='',silent=false;
+ let final='';
  try{
  const r=mic=new Recognition();
- r.lang=localSpeechLang||$('accent').value||'en-IN';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+ r.lang=localSpeechLang||$('accent').value||'en-IN';r.interimResults=true;r.continuous=true;r.maxAlternatives=1;
  if(localSpeechLang)r.processLocally=true;
  r.onstart=()=>{if(stamp===epoch)state('Listening… Say “stop listening” to finish.','listen')};
+ function finishAfterPause(){
+  clearTimeout(voicePause);
+  voicePause=setTimeout(()=>{
+   if(stamp===epoch&&mic===r)r.stop();
+  },1700);
+ }
+ r.onspeechstart=()=>{if(stamp===epoch)clearTimeout(voicePause)};
+ r.onspeechend=()=>{if(stamp===epoch&&final.trim())finishAfterPause()};
  r.onresult=e=>{
   if(stamp!==epoch)return;
   let part='';final='';
   for(const res of Array.from(e.results)){if(res.isFinal)final+=res[0].transcript+' ';else part+=res[0].transcript}
   $('draft').textContent=final+part;
+  clearTimeout(voicePause);
+  if(final.trim()&&!part.trim())finishAfterPause();
  };
  r.onerror=e=>{
   if(stamp!==epoch)return;
-  if(e.error==='no-speech'){silent=true;return}
+  if(e.error==='no-speech')return;
   if(e.error==='network'&&!localSpeechLang&&!retriedSpeechNetwork){
    retriedSpeechNetwork=true;clearAudio();state('Reconnecting speech recognition…');listenSoon(800);return;
   }
@@ -2148,8 +2158,8 @@ function listen(){
  };
  r.onend=()=>{
   if(stamp!==epoch||!active)return;
-  clearTimeout(timer);mic=null;$('draft').textContent='';
-  if(!final.trim()||silent){
+  clearTimeout(timer);clearTimeout(voicePause);mic=null;$('draft').textContent='';
+  if(!final.trim()){
    state('Ready when you are…');listenSoon(600);return;
   }
   respond(final.trim());
@@ -2158,6 +2168,7 @@ function listen(){
  if(inputTrack){inputTrack.enabled=true;r.start(inputTrack)}else r.start();
  if(stamp===epoch&&mic===r)timer=setTimeout(()=>{
   if(stamp!==epoch||mic!==r)return;
+  if(final.trim()){r.stop();return}
   if(!inputTrack){hangup('Listening timed out. Tap Talk to Root to restart.');return}
   state('Refreshing speech recognition…');listen();
  },45000);
