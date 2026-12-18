@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Checklist · ROOT</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f0;color:#172f2b;font:15px/1.48 "Segoe UI",system-ui,sans-serif}main{width:min(850px,100%);margin:auto;padding:24px clamp(14px,4vw,34px) 40px}button,select,input{font:inherit;color:inherit}button,select,summary,input{cursor:pointer}button,select{background:white;border:1px solid #d4ded7;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600}button:hover,select:hover{border-color:#1b7b61}button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #da8d37;outline-offset:2px}header,.line,.row,.tools,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}header{margin-bottom:18px}.brand{display:flex;align-items:center;gap:7px;letter-spacing:2px;font-weight:800;font-size:18px}svg{display:block}.tools{gap:6px}.hero{background:#103d34;color:white;border-radius:20px;padding:clamp(17px,4vw,28px);position:relative;overflow:hidden}.hero .line{align-items:flex-start}.hero small,.eyebrow{font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#b4decd}h1,h2,p{margin:0}h1{font-size:clamp(27px,5vw,36px);font-weight:620;line-height:1.2;letter-spacing:-1px;margin:5px 0 10px}.score{font-size:29px;letter-spacing:-1px;color:#d2fa94;line-height:1.15;white-space:nowrap}.score span{font-size:17px;color:#bfdad1;letter-spacing:0}.stat{text-align:right;font-size:12px;color:#c9ded7;flex-shrink:0}.bar{height:7px;border-radius:8px;background:#396156;overflow:hidden;margin:9px 0 11px;display:flex;gap:2px}.bar i{height:100%;background:#c6f490;flex:1}.bar .blank{background:#567a6e}.counts{display:flex;gap:6px 16px;flex-wrap:wrap;color:#e8f3ee;font-size:13px}.counts b{color:#d1faa0}.next{margin-top:18px;border:none;border-top:1px solid #41675e;border-radius:0;width:100%;background:none;display:flex;text-align:left;align-items:center;color:white;padding:14px 0 0;gap:12px;font-size:14px}.next span:first-child{font-size:11px;color:#cbf592;text-transform:uppercase;letter-spacing:1px;white-space:nowrap}.next span:last-child{margin-left:auto;font-size:18px}.next:hover{color:#d1faa0}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 26px}nav button{display:flex;align-items:center;text-align:left;gap:9px;padding:12px 10px;background:#fff;font-size:14px;line-height:1.25;border-radius:13px;min-width:0}nav button[aria-selected=true]{background:#e0f2e6;color:#115a43;border-color:#227357;box-shadow:inset 0 0 0 1px #227357}nav small{display:block;color:#566e65;font-size:11px;font-weight:500;margin-top:5px}.emoji{font-size:21px}.eyebrow{color:#287258}h2{font-size:24px;letter-spacing:-.7px;font-weight:650}.sub,footer,.hint{font-size:13px;color:#53685f}.sub{margin:4px 0 15px}.row{flex-wrap:wrap}details{border-radius:14px;border:1px solid #dce3db;background:white;margin:9px 0;overflow:hidden}summary{display:flex;gap:12px;align-items:center;padding:16px;list-style:none;font-size:15px;font-weight:630;line-height:1.35}summary::-webkit-details-marker{display:none}summary:hover{background:#f8fbf7}summary:after{content:"";height:6px;width:6px;flex-shrink:0;border:solid #527266;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 3px 4px 0}details[open] summary:after{transform:rotate(225deg);margin-top:7px}details[open]{border-color:#9fbfad}.id{font:600 12px/1.2 Consolas,monospace;color:#63796f}.pill{font-size:12px;white-space:nowrap;font-weight:600;background:#f0f2f1;color:#53655e;padding:4px 8px;border-radius:7px;margin-left:auto}.done{background:#ddf3e6;color:#175b41}.partial{background:#fff1d3;color:#845509}.steps{padding:0 16px 7px}label{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid #edf0eb;font-size:14px}input[type=checkbox]{width:19px;height:19px;accent-color:#1a7656;flex-shrink:0;margin:1px 0 0}label:has(:checked){color:#5c7469}footer{flex-wrap:wrap;margin-top:21px;border-top:1px solid #d8dfd7;padding-top:13px;font-size:12px}.hint{padding:10px 0}#save{color:#136047}#save.warn{color:#973f15}#message{background:#fff4d6;border-radius:9px;padding:9px;margin-top:8px;font-size:13px}
+@media(max-width:650px){nav{grid-template-columns:repeat(2,1fr)}main{padding-top:16px}.emoji{font-size:17px}summary{padding:14px 12px;gap:8px;font-size:14px}.steps{padding:0 12px 4px}.next{gap:8px}.pill{font-size:11px}.counts{font-size:12px;gap:5px 10px}nav button{font-size:13px;gap:6px;padding:10px 8px}.stat{font-size:11px}.score{font-size:25px}}
+@media(max-width:380px){nav button{font-size:12px}.emoji{font-size:14px}.id{display:none}.tools button{padding:7px}.hero .line{flex-wrap:wrap}.stat{text-align:left}.counts{gap:4px 8px}h2{font-size:21px}}
+</style></head>
+<body><main>
+<header><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#135542"/><path d="M16 25V15M16 19Q6 19 6 10Q16 10 16 19M16 16Q16 6 26 6Q26 16 16 16" stroke="#ccf99f" fill="#ccf99f" stroke-width="1.8" stroke-linejoin="round"/></svg>ROOT</div><div class="tools"><button id="backup">Back up</button><button id="restore">Restore</button><input hidden type=file id="file" accept=".json,application/json"></div></header>
+<section class="hero"><div class="line"><div><small>Hackathon · ₹0 budget</small><h1>Checklist</h1></div><div class="stat"><strong class="score" id="score"></strong><br>features complete</div></div>
+<div class="bar" id="bar" aria-hidden="true"></div><div class="counts" id="counts" aria-live="polite"></div>
+<button id="next" class="next"><span>Up next</span><span id="nextName"></span><span>→</span></button></section>
+<div id="message" role="status" hidden></div>
+<nav role="tablist" aria-label="Development phases" id="tabs"></nav>
+<section id="panel" role="tabpanel"><div class="row"><div><div id="phase" class="eyebrow"></div><h2 id="title"></h2></div>
+<select id="filter" aria-label="Show checklist items"><option value="all">All items</option><option value="open">Remaining</option><option value="done">Completed</option></select></div>
+<p class="sub" id="desc"></p><div id="list"></div></section>
+<footer><span id="save" role="status"></span><span id="tasks"></span></footer>
+<p class="hint">Tick each step when it works. All steps must be checked to complete an item. Testing is counted separately from the 31 features. Use Back up to move progress to another browser.</p>
+</main><script>
+const phases=[
+['🧠','Intelligence','Help ROOT understand everyday questions and remember corrections.',[
+[7,'Classify products automatically',6,'Suggest a category from the product name and material.','Ask about ambiguous items and distinguish a plastic tube from a tub.','Test unfamiliar, mixed and clearly labelled products. Flag uncertain matches for review.','Match products in six more settings and resolve overlapping names using section context.','Test a separate 100,000-row synthetic catalogue with indexed matching.','Track actual reviews and ask for help when a matching rule repeatedly fails.'],
+[8,'Learn from category corrections',3,'Save a corrected category for the current place.','Apply the correction to similar names.','Check that another place keeps its own categories and special handling stays protected.'],
+[27,'Answer stock questions',3,'Count available items by product and brand.','Answer “Do we have soaps?” with a quantity breakdown.','Verify that using one of three soaps changes the answer to two.'],
+[30,'Hold a natural conversation for free',3,'Run a free local intent matcher in the browser.','Connect responses to stock records and the waste guide.','Test rephrasing, references, corrections, safe confirmations and simulated interruptions across 50 scenarios.','Complete a ten-turn spoken demo on the laptop with a real microphone and speaker. Check recognition, pauses and naturalness.'],
+[31,'Remember personal preferences',3,'Let the user choose review settings and optional conversation history.','Recall saved preferences after reopening the app in the same place.','Let the user review, correct and erase filing memories. Test place isolation.']
+]],
+['♻️','Waste knowledge','Guide people from identifying an item to choosing what to do with it.',[
+[18,'Identify and sort waste',3,'Cover common materials and India’s four household waste streams.','Ask about material, residue and condition before sorting ambiguous items.','Test clean, coated, broken and mixed items against reviewed examples.'],
+[19,'Explain how to dispose of an item',3,'Give basic separation instructions for recognised materials.','Show preparation steps and a source or local verification route for each category.','Check that ROOT never claims a local collector accepts an item without evidence.'],
+[23,'Recognise items requiring special care',3,'Flag known examples such as batteries, paint and electronics.','Review handling advice against current official guidance.','Test misspellings, unsafe reuse requests and mixed items. Escalate unknowns for review.'],
+[20,'Suggest practical reuse ideas',2,'Offer ideas for recognised materials such as jars and cardboard.','Fix Reuse Ideas so a cardboard box gets a reuse idea instead of sorting advice.','Let “save it for reuse” work for a jar, box or tub without creating duplicates.'],
+[21,'Prevent waste before a purchase',1,'Explain how reducing, reusing and recycling differ.','Check available leftovers before suggesting a new purchase.','Try a craft project and a café task. Confirm each alternative fits the job.'],
+[22,'Explain recycling processes',3,'Explain collection, sorting and processing in plain language.','Describe paper, plastic, glass and metal recycling separately.','Check the general explanation and the plastic example in conversation.'],
+[24,'Build a recycling learning library',1,'Include links to public guidance, reports, a podcast and a documentary.','Add reviewed lessons on the scale of waste, prevention and local disposal with dated sources.','Test follow-up questions and verify each link. Keep core lessons readable offline.'],
+[25,'Offer interactive quizzes',1,'Ask a question and explain the answer.','Add varied questions on sorting, reuse and disposal with feedback.','Test scoring, retries and a new round without repeating the same question.']
+]],
+['🎙️','Voice','Make the same actions available by speech and by typing.',[
+[26,'Listen and reply aloud',1,'Connect browser recognition, speech playback, interrupt and stop controls.','Try a real microphone and speaker for several consecutive turns.','Test silence, denied access and loss of connection. Keep typing available.'],
+[28,'Update inventory in conversation',3,'Parse an item, quantity and action.','Ask for confirmation before applying the change.','Test add, use and cancel with text and simulated speech.'],
+[29,'Control ROOT hands-free',1,'Support spoken navigation, stock checks and basic changes.','Add voice commands for filters, corrections, reuse, scanning and import review.','Walk through each screen by voice. Explain when device permissions still require a click.']
+]],
+['📦','Inventory','Keep accurate records for each place, from purchase to final use.',[
+[32,'Organise places, sections and categories',6,'Open inventory from a compact button.','Create a custom place and switch between places.','Verify separate records and corrections for each place.','Create a section with several categories in one step. Start with an empty list.','Use names, examples and corrections to file typed, scanned and imported products. Leave uncertain items unfiled.','Test section filters, category renaming, removal and retention of products after reloading.'],
+[1,'Record new purchases',3,'Save a named purchase in the current place.','Confirm the quantity before adding records.','Check that the purchase appears in stock.'],
+[2,'Record generated waste',3,'Log an item directly as waste.','Keep waste separate from available stock.','Check the waste list with a cardboard box.'],
+[3,'Save usable leftovers',3,'Provide a separate leftover stage.','Move an existing item into that stage.','Verify that a saved tub appears under usable leftovers.'],
+[4,'Track quantities and brands',3,'Retain brand and size when provided.','Group units by product and brand in answers.','Test three Dove and two Lux soaps together.'],
+[5,'Search and filter inventory',3,'Search names, sources and categories.','Filter by stage and category.','Combine a product search with both filters and check the count.'],
+[6,'Track what happened to each item',3,'Support used, reused, recycled and discarded states.','Update the selected unit without changing the others.','Check the stock count and stage filter after a change.'],
+[10,'Save records in this browser',3,'Write changes to local storage.','Load existing records and migrate older entries.','Check saved data after edits and removal.'],
+[11,'Scan QR codes',1,'Provide camera and image inputs with a sample code.','Scan a printed code and an image on a real device.','Test camera denial, unreadable codes and the fallback reader.'],
+[12,'Save recognised products automatically',3,'Parse a supported product label.','Match known codes to saved products and remember manual matches.','Verify that known codes add a unit while unknown codes wait for review.'],
+[13,'Look up unfamiliar product codes',0,'Select a free product catalogue and check its licence and coverage in India.','Show the likely product and ask the user to confirm before saving.','Test a valid code, an unknown code and offline manual entry.']
+]],
+['🛒','Automation','Start with Amazon India and keep imported records accurate.',[
+[14,'Import Amazon India delivery files',3,'Read CSV and JSON delivery records.','Skip cancelled orders and invalid quantities.','Verify that two delivered jars become two units.'],
+[16,'Prevent duplicate imports',3,'Remember the order and product combination.','Skip repeated lines from the same source.','Import the same file twice and confirm the count stays unchanged.'],
+[15,'Sync Amazon India deliveries',1,'Build the email parser and optional file watcher. Test with synthetic notices.','With consent, check actual delivery formats and reject unrelated mail.','Reconcile changed quantities, returns and duplicate sources.','Test a real sync, date questions, restart and disconnect. Verify that access stops.'],
+[17,'Support more shopping apps',0,'Choose the next retailer with a free, permitted import route.','Map delivered products to the same stock fields.','Test duplicates, cancellations and returns across retailers.']
+]],
+['🧪','Testing','Verify the full workflow on the target device before the final handoff.',[
+['T1','Run the regression suite',2,'Run the existing stock, place, category and import tests.','Run simulated voice turns, interruption and permission-denial tests.','Add tests for tube versus tub, jar follow-ups and reworded Amazon questions.','Rerun the full suite on the release build with no failures.'],
+['T2','Check real devices and recovery',0,'Test speech, QR camera, file import and keyboard navigation on the target laptop.','Check narrow screens, denied permissions, refresh and restart.','Verify that a failed save is visible and leaves existing inventory intact.'],
+['T3','Verify cost, privacy and guidance',0,'Complete core workflows with no paid service, key or trial enabled.','Document internet requirements and test offline fallbacks.','Review permissions, data deletion and waste guidance sources.'],
+['T4','Rehearse the hackathon demo',0,'Use sample data to ask about soap, reuse a tub and review a delivery.','Repeat with a new place and verify that personal data stays separate.','Record issues, fix them and repeat the demo without a blocking error.'],
+['T5','Finish and package ROOT',0,'Confirm all 31 features and the previous test groups are complete.','Package the app with a quick-start guide, sample data, sources and limitations.','Open the final package in a clean profile and verify the demo from start to finish.']
+]]
+];const $=id=>document.getElementById(id), key='root.checklist.v1';
+const groups=phases.map(([icon,title,desc,items],p)=>items.map(([id,name,n,...steps])=>({p,id,name,n,steps})));
+const all=groups.flat(), features=all.filter(f=>typeof f.id==='number'), tests=groups[5];
+const initial=Object.fromEntries(all.map(f=>[f.id,f.steps.map((s,k)=>k<f.n)]));
+let marks=initial, phase=0, target, canSave=true, dirty=false;
+const count=f=>marks[f.id].filter(Boolean).length, done=f=>count(f)===f.steps.length;
+const complete=arr=>arr.filter(done).length, total=arr=>arr.reduce((a,f)=>a+count(f),0);
+function validate(obj){
+ if(obj?.format===key&&Array.isArray(obj.marks?.[7])&&obj.marks[7].length===3)obj.marks[7].push(true,true,true);
+ if(obj?.format===key&&Array.isArray(obj.marks?.[32])&&obj.marks[32].length===3)obj.marks[32].push(true,true,true);
+ if(!obj||obj.format!==key||!obj.marks||!all.every(f=>Array.isArray(obj.marks[f.id])&&obj.marks[f.id].length===f.steps.length&&obj.marks[f.id].every(x=>typeof x==='boolean')))throw Error('Invalid backup');
+ if(!obj.learningUpdate)obj.marks[31]=[true,true,true];
+ if(!obj.conversationUpdate)obj.marks[30].fill(true,0,3);
+ if(!obj.wasteSortingUpdate)obj.marks[18].fill(true);
+ if(!obj.wasteDisposalUpdate)obj.marks[19].fill(true);
+ if(!obj.specialCareUpdate)obj.marks[23].fill(true);
+ if(!obj.classifierUpdate){
+  obj.marks[7][1]=true;
+  obj.marks[7][2]=true;
+  obj.marks[20][1]=true;
+ }
+ return obj.marks
+}
+function notice(str){$('message').textContent=str;$('message').hidden=!str}
+function pack(){return JSON.stringify({format:key,marks,classifierUpdate:1,learningUpdate:1,conversationUpdate:1,wasteSortingUpdate:1,wasteDisposalUpdate:1,specialCareUpdate:1})}
+function saved(str,warn=false){$('save').textContent=str;$('save').classList.toggle('warn',warn)}
+try{const data=localStorage.getItem(key);if(data)marks=validate(JSON.parse(data));saved(data?'Progress loaded from this browser':'Changes save in this browser')}
+catch{canSave=false;saved('Session only · Back up before closing',true)}
+function persist(){
+ dirty=true;
+ try{if(!canSave)throw Error();localStorage.setItem(key,pack());dirty=false;saved('✓ Saved in this browser')}
+ catch{saved('Session only · Back up before closing',true)}
+}
+function blocked(f){return f.id==='T5'&&!all.slice(0,-1).every(done)}
+function enforce(){if(blocked(all.at(-1)))marks.T5.fill(false)}
+function refresh(){
+ const n=complete(features), active=features.filter(f=>count(f)&&!done(f)).length;
+ $('score').innerHTML=n+' <span>/ 31</span>';
+ $('bar').innerHTML=features.map((f,i)=>'<i class="'+(i<n?'':'blank')+'"></i>').join('');
+ $('counts').innerHTML='<span>'+active+' in progress</span><span>'+(31-n-active)+' to start</span><span><b>'+complete(tests)+'/5</b> final checks</span>';
+ $('tasks').textContent=total(all)+' of '+all.reduce((s,f)=>s+f.steps.length,0)+' steps complete';
+ target=all.find(f=>!done(f));$('nextName').textContent=target?target.name:'ROOT is ready · Review final checks';
+ groups.forEach((arr,i)=>{
+ const tab=$('tab'+i);tab.setAttribute('aria-selected',i===phase);tab.tabIndex=i===phase?0:-1;
+ tab.querySelector('small').textContent='0'+(i+1)+'   ·   '+complete(arr)+'/'+arr.length+' done'
+ });
+}
+function badge(f,node){node.textContent=done(f)?'✓ Done':count(f)+'/'+f.steps.length;node.className='pill '+(done(f)?'done':count(f)?'partial':'')}
+function draw(focusId){
+ refresh();$('panel').setAttribute('aria-labelledby','tab'+phase);
+ $('phase').textContent='Phase 0'+(phase+1)+' / 06';$('title').textContent=phases[phase][1];$('desc').textContent=phases[phase][2];
+ const arr=groups[phase].filter(f=>$('filter').value==='all'||done(f)===($('filter').value==='done'));
+ const first=focusId??arr.find(f=>!done(f))?.id;
+ $('list').replaceChildren();
+ if(!arr.length)$('list').textContent='No matching items in this phase.';
+ arr.forEach(f=>{
+ const box=document.createElement('details');box.id='item'+f.id;box.open=first===f.id;
+ box.innerHTML='<summary><span class="id">'+String(f.id).padStart(2,'0')+'</span><span>'+f.name+'</span><span class="pill"></span></summary><div class="steps"></div>';
+ const pill=box.querySelector('.pill'), steps=box.querySelector('.steps');badge(f,pill);
+ if(blocked(f)){const p=document.createElement('p');p.className='hint';p.textContent='Finish the 31 features and checks T1–T4 to unlock packaging.';steps.append(p)}
+ f.steps.forEach((s,k)=>{
+ const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.checked=marks[f.id][k];check.disabled=blocked(f);
+ label.append(check,document.createTextNode(s));steps.append(label);
+ check.onchange=()=>{
+ const before=done(f),locked=blocked(all.at(-1)),hadFinal=count(all.at(-1));
+ marks[f.id][k]=check.checked;enforce();persist();refresh();badge(f,pill);
+ notice(hadFinal&&blocked(all.at(-1))?'A prerequisite was reopened. Repeat final packaging checks after the fix.':'');
+ if(($('filter').value!=='all'&&before!==done(f))||(phase===5&&locked!==blocked(all.at(-1))))draw();
+ }
+ });
+ $('list').append(box)
+ });
+}
+function select(p,id){phase=p;$('filter').value='all';draw(id)}
+phases.forEach(([icon,title],p)=>{
+ const tab=document.createElement('button');tab.id='tab'+p;tab.setAttribute('role','tab');tab.setAttribute('aria-controls','panel');tab.innerHTML='<span class="emoji">'+icon+'</span><span>'+title+'<small></small></span>';
+ tab.onclick=()=>select(p);tab.onkeydown=e=>{const v={ArrowRight:1,ArrowLeft:-1,Home:-p,End:5-p}[e.key];if(v===undefined)return;e.preventDefault();select((p+v+6)%6);$('tab'+phase).focus()};$('tabs').append(tab)
+});
+$('filter').onchange=()=>draw();
+$('next').onclick=()=>{const f=target||all.at(-1);select(f.p,f.id);const box=$('item'+f.id);box.scrollIntoView({block:'center'});box.querySelector('summary').focus({preventScroll:true})};
+$('backup').onclick=()=>{const link=document.createElement('a');link.download='ROOT-progress-'+new Date().toISOString().slice(0,10)+'.json';link.href=URL.createObjectURL(new Blob([pack()],{type:'application/json'}));document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),10000)};
+$('restore').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;try{
+ if(file.size>100000)throw Error();
+ const m=validate(JSON.parse(await file.text()));if(!confirm('Replace the current checklist with this backup?'))return;marks=m;canSave=true;enforce();persist();draw();notice('Progress restored.');
+ }catch{notice('Choose a valid ROOT progress backup. No changes made.')}};
+window.addEventListener('storage',e=>{if(e.key===key&&e.newValue&&!dirty)try{marks=validate(JSON.parse(e.newValue));enforce();draw();saved('Updated from another tab')}catch{}});
+enforce();draw();
+</script></body></html>

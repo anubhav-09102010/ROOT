@@ -27,3 +27,13 @@ Disposal replies provide a preparation step, a handover or verification route, a
 - Use the [US EPA recycling questions](https://www.epa.gov/recycle/frequent-questions-recycling) for material preparation. ROOT refers users to the applicable local authority for acceptance and handover.
 
 The disposal tests verify preparation instructions, source links, and confirmation of local acceptance. The answer can direct a user to a municipal corporation, ward sanitation office, or gram panchayat. ROOT does not look up live facility locations or schedules.
+
+## Phase 3 · Recognise waste requiring special care
+
+Special-care guidance takes priority when a disposal question also names ordinary packaging. ROOT recognises common misspellings of battery, paint, and laptop. It distinguishes loose batteries from devices with installed batteries, points damaged batteries to manufacturer instructions, and holds unknown contents for review. Follow-up requests to reuse the item retain its special-care context. Ordinary art supplies and inventory categories are covered by regression tests.
+
+- The [official definition of household special-care waste](https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82) names discarded paint containers, pesticides, specific lamps, expired medicines, broken mercury thermometers, batteries, and used sharps.
+- The [CPCB e-waste guidance](https://eprewaste.cpcb.gov.in/assets/PDF/faqewaste.pdf#page=2) and [Battery Waste Management Rules](https://eprbattery.cpcb.gov.in/upload/adminDoc/Battery-WasteManagementRules-2022.pdf#page=30) cover separate device and battery collection routes.
+- The US EPA guidance on [damaged batteries](https://www.epa.gov/recycle/used-household-batteries) and [household hazardous waste](https://www.epa.gov/hw/household-hazardous-waste-hhw) supports handling precautions. Follow the relevant local authority or manufacturer for handover.
+
+Run `node test.cjs` for source, recognition, mixed-material, and unsafe-reuse checks. The examples use synthetic chat messages and records.

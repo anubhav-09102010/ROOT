@@ -304,14 +304,14 @@ async function run(){
  assert.match(reply('Which bin for a used diaper?').text,/separately for sanitary/);
  assert.match(reply('How do I sort banana peels?').text,/wet waste/);
  assert.match(reply('Which bin for a plastic tube?').text,/residue/);
- assert.match(reply('It held paint').text,/authorised agencies/);
+ assert.match(reply('It held paint').text,/authorised collection route/);
  assert.match(reply('Which bin for a mystery object?').text,/made of/);
  assert.match(reply('Do we have any soaps?').text,/Lux/);
  const disposalCases=[
   ['How do I dispose of wet waste?',/Remove packaging.*authorised wet-waste/,'cpcb.gov.in'],
   ['How should I dispose of dry waste?',/accepts.*non-recyclable dry waste/,'cpcb.gov.in'],
   ['How can I dispose of used sanitary pads?',/Securely wrap.*separate sanitary stream/,'cpcb.gov.in'],
-  ['Where can I drop off an expired medicine?',/Keep it apart.*authorised collector/,'cpcb.gov.in'],
+  ['Where can I drop off an expired medicine?',/Keep it separate.*authorised collector/,'cpcb.gov.in'],
   ['How do I dispose of a used battery?',/confirm the battery type and condition/,'eprbattery.cpcb.gov.in'],
   ['Where can I take an old laptop?',/intact.*take-back.*registered e-waste recycler/,'eprewaste.cpcb.gov.in'],
   ['How do I dispose of a glass jar?',/Empty them.*whether your collector accepts/,'epa.gov'],
@@ -332,6 +332,31 @@ async function run(){
  assert.match(reply('How do I dispose of a bottle?').text,/made of/);
  assert.match(reply('It is glass and intact').text,/Empty them.*remove food residue/);
  assert.match(reply('How do I dispose of a mystery object?').text,/made of/);
+ const specialCases=[
+  ['Can I recycle a battrie with cardboard?',/battery collection.*confirm the battery type/,'eprbattery.cpcb.gov.in'],
+  ['Can I reuse a pait tin for storing food?',/Do not pour.*or reuse the container/,'swm.cpcb.gov.in'],
+  ['Could I make a garden planter with an old paint can?',/Do not pour.*or reuse the container/,'swm.cpcb.gov.in'],
+  ['Where can I take a swollen labtop battery?',/Do not charge, puncture or remove an embedded battery/,'epa.gov'],
+  ['Which bin for a laptop with a battery inside?',/whole device with its battery/,'eprewaste.cpcb.gov.in'],
+  ['Where do I take a glass jar with unknown liquid?',/Do not open, pour out, mix or reuse/,'epa.gov'],
+  ['Can I recycle an expired pesticide bottle with paper?',/special-care.*avoid ordinary recycling/,'swm.cpcb.gov.in'],
+  ['Which bin for a battery and a paint can?',/paint collection and a separate battery collection route/,'swm.cpcb.gov.in'],
+  ['Can I reuse a fluorescent tube?',/special-care.*avoid ordinary recycling or reuse/,'swm.cpcb.gov.in']
+ ];
+ resetTurn();
+ for(const [message,pattern,host] of specialCases){
+  const result=reply(message);
+  assert.match(result.text,pattern,message);
+  assert(result.source?.includes(host),message);
+ }
+ reply('Which bin for a paint tin?');
+ assert.match(reply('Can I reuse it?').text,/or reuse the container/);
+ reply('Which bin for a worn out battery?');
+ assert.match(reply('Save it for reuse').text,/Skip DIY reuse/);
+ assert(!pendingAction);
+ assert.equal(classify({name:'pait tin',override:'Metal'}).label,'Special handling');
+ assert.equal(classify({name:'bottle with unknown liquid',override:'Glass'}).label,'Special handling');
+ assert.equal(classify({name:'paint brushes'}).label,'Art supplies');
  assert.match(reply('How big is the waste problem').text,/2.56/);
  assert.match(reply('What do I do with an old phone').text,/take-back/);
  assert.match(reply('Quiz me').text,/paint/);

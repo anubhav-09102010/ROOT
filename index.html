@@ -287,6 +287,11 @@ function singular(t){
 }
 const wordsOf=s=>lex(s).map(singular);
 const keyFor=s=>wordsOf(s).join(' ');
+const batteryWaste=/\b(?:batter(?:y|ies|ie)|battr(?:y|ies|ie)|batery|battrey|power ?banks?|lithium(?: ion)?|litium|coin cells?|button cells?)\b|बैटरी/iu;
+const paintWaste=/\b(?:paint|pait|paints)(?! brush(?:es)?\b)\b|पेंट/iu;
+const electronicWaste=/\b(?:smartphones?|cell phones?|mobile phones?|phones?|laptops?|labtops?|chargers?|electronics?|electroncis|headphones?|earbuds?|keyboards?|usb cables?|e ?waste)\b/i;
+const unknownContents=/\b(?:unknown|unidentified|unlabelled|unlabeled|unmarked|mystery) (?:liquid|powder|chemical|residue|contents?|substance)\b|\b(?:jar|bottle|container|can) (?:with|of|holding|containing) (?:an? )?(?:unknown|unidentified|unlabelled|unlabeled)\b/;
+const householdSpecialWaste=/\b(?:pesticides?|insecticides?|cfls?|fluorescent (?:bulbs?|lamps?|tubes?)|tube lights?|expired medicines?|mercury thermometers?|syringes?|used needles?|contaminated gauze)\b/;
 const safety=/\b(battery|batteries|batterie|battries|batery|battrey|battr[yie]+|power bank|powerbank|lithium|paint(?! brush\b)|painted|solvent|resin|chemical|medicine|medication|pesticide|insecticide|aerosol|bleach|cleaner|oil|sharp|sharps|syringe|needle|mercury|thermometer|bulb|cfl|tube light|tubelight|hazardous|contaminated|unknown residue|mould|mold|mouldy|moldy|uncured|expired drug|ink cartridge|toner cartridge|printer cartridge|broken glass|shattered glass|broken mirror|nail polish|acid|thinner|varnish)\b|बैटरी|दवा|पेंट/iu;
 const sanitary=/\b(diaper|nappy|sanitary (pad|towel|napkin)|tampon|condom)\b/;
 const mixed=/\b(mixed|multilayer|multi layer|laminated|lined|coated|tetra pak|tetrapak|composite|milk carton|beverage carton|paper cup|chip packet|chips packet|sachet)\b/;
@@ -333,7 +338,7 @@ function retrieve(text){
 const decision=(label,why,kind='model')=>({label,why,kind});
 const review=why=>decision(REVIEW,why,'review');
 function guard(text){
- if(safety.test(text)||/\bglass\b.*\b(broken|shattered|cracked)\b/.test(text))return decision('Special handling','Check the contents or condition before disposal.','protected');
+ if(safety.test(text)||batteryWaste.test(text)||paintWaste.test(text)||unknownContents.test(text)||householdSpecialWaste.test(text)||/\bglass\b.*\b(broken|shattered|cracked)\b/.test(text))return decision('Special handling','Check the contents or condition before disposal.','protected');
  if(sanitary.test(text))return decision('Sanitary','A sanitary item needs separate handling.','protected')
 }
 const identity=i=>keyFor([i.name,i.detail].filter(Boolean).join(' '));
@@ -672,7 +677,10 @@ const sources=[
  ['How packaging gets sorted','https://www.ellenmacarthurfoundation.org/podcasts/ep-196-holygrail-see-it-sort-it-scale-it','Ellen MacArthur Foundation podcast • How sorting technology identifies packaging.'],
  ['Why mixed packaging is hard to recycle','https://www.theguardian.com/sustainable-business/2014/nov/18/online-shopping-holidays-packaging-waste-recycling','The Guardian • Reporting on how an item’s shape and materials affect sorting.'],
  ['India · CPCB e-waste guidance','https://eprewaste.cpcb.gov.in/assets/PDF/faqewaste.pdf#page=2','CPCB FAQ • E-waste rules and registered recycling.'],
- ['India · Battery Waste Management Rules','https://eprbattery.cpcb.gov.in/upload/adminDoc/Battery-WasteManagementRules-2022.pdf#page=30','Official Gazette • Separate collection and approved handover routes for waste batteries.']
+ ['India · Battery Waste Management Rules','https://eprbattery.cpcb.gov.in/upload/adminDoc/Battery-WasteManagementRules-2022.pdf#page=30','Official Gazette • Separate collection and approved handover routes for waste batteries.'],
+ ['India · What counts as special-care waste','https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82','Official Gazette • Household paint containers, pesticides, lamps, medicines, batteries and sharps.'],
+ ['Damaged household batteries · US EPA','https://www.epa.gov/recycle/used-household-batteries','Handling guidance • Ask the manufacturer for specific instructions if a lithium-ion battery is damaged.'],
+ ['Household hazardous waste · US EPA','https://www.epa.gov/hw/household-hazardous-waste-hhw','Handling guidance • Keep labels on original containers and avoid mixing unknown or hazardous contents.']
 ];
 for(const [title,url,desc] of sources){
  const a=el('a',title+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';
@@ -698,9 +706,37 @@ const topics=[
  [/wood|rubber/i,'wood or rubber','These are dry waste under India’s rules. Check local drop-off options, especially for treated wood or tyres.','Save clean, untreated offcuts for small repairs.',0]
 ];
 function topicOf(q){
- const locked=guard(keyFor(q));
- if(locked)return locked.label==='Sanitary'?topics[2]:topics[0][0].test(q)?topics[0]:topics[1];
+ const key=keyFor(q),locked=guard(key);
+ if(batteryWaste.test(key))return topics[0];
+ if(locked)return locked.label==='Sanitary'?topics[2]:topics[1];
  return topics.find(t=>t[0].test(q))
+}
+function specialWasteAdvice(key,reuse=false){
+ const device=electronicWaste.test(key)&&!/\b(?:phone|laptop|keyboard) (?:case|cover|sleeve|stand|bag)\b/.test(key);
+ const battery=batteryWaste.test(key)||/\b(?:swollen|bulging)\b/.test(key)&&device;
+ const paint=paintWaste.test(key);
+ const unknown=unknownContents.test(key);
+ const damaged=/\b(?:damaged|swollen|bulging|leaking|punctured|puffed)\b/.test(key);
+ if(battery&&damaged)return [
+  'A damaged or swollen battery needs specialist advice. Keep it out of household bins. Do not charge, puncture or remove an embedded battery. Contact the device or battery manufacturer for handling instructions before moving it.',15
+ ];
+ if(battery&&paint)return [
+  'The battery and paint both need separate handling. Keep both out of ordinary bins. Leave paint in its original labelled container and ask the local authority about paint collection and a separate battery collection route.',14
+ ];
+ if(unknown)return [
+  'Keep this out of household recycling and set it aside for review. Do not open, pour out, mix or reuse unknown contents. Ask the local waste authority or authorised collector to identify the safe handover route.',16
+ ];
+ if(paint)return [
+  'Paint and discarded paint containers need special care. Keep the original label and contents together. Do not pour leftover paint down the drain or reuse the container. Ask your local body for the authorised collection route.',14
+ ];
+ if(battery&&device)return [
+  'This device contains a battery and needs separate collection. Keep the unit intact and ask the manufacturer or a registered e-waste recycler whether it accepts the whole device with its battery. Keep it out of household bins.',12
+ ];
+ if(battery)return [reuse?'Skip DIY reuse of discarded batteries. Keep them out of household bins and ask a battery collection service to confirm the battery type and condition.':disposalGuides.batteries[0],13];
+ if(device)return [reuse?(damaged?'Keep damaged electronics intact and ask the manufacturer or a registered e-waste recycler how to hand them over. Avoid DIY reuse.':'If it is intact and works, ask a repair or donation service first. If it is waste, use a manufacturer take-back route or registered e-waste recycler. Keep it out of household bins.'):disposalGuides.electronics[0],12];
+ if(householdSpecialWaste.test(key))return [
+  'Household special-care waste. Keep it separate and avoid ordinary recycling or reuse. Check the exact product and its condition with your local body and follow the authorised collector’s instructions before handover.',14
+ ];
 }
 const disposalGuides={
  'food scraps':['Wet waste. Remove packaging and keep the food scraps separate. Hand them to the authorised wet-waste service. A suitable home compost system is an option for plant scraps.',8],
@@ -748,6 +784,8 @@ function sortWaste(q){
   if(stream)return route('Separate household waste into wet, dry, sanitary and special-care streams before handover. Keep each stream separate for the collector.',8);
   if(/\b(?:construction debris|demolition waste|construction waste|building rubble)\b/.test(key))return route('Keep construction and demolition waste separate from household streams. Ask the local authority for its designated collection or drop-off route before moving it.',8);
  }
+ const special=specialWasteAdvice(key);
+ if(special){turn.specialItem=key;return route(...special)}
  const brokenGlass=/\b(?:glass|mirror)\b.*\b(?:broken|shattered|cracked)\b|\b(?:broken|shattered|cracked)\b.*\b(?:glass|mirror)\b/;
  const protectedItem=guard(key.replace(/\b(?:broken|shattered|cracked)\b/g,''));
  if(protectedItem||/\bbatter(?:y|ies)\b/.test(key)){
@@ -813,6 +851,8 @@ $('place').onclick=()=>$('places').showModal();
 $('newPlace').onsubmit=e=>{e.preventDefault();const val=$('placeName').value.trim();$('placeNote').textContent=changePlace(val,true);if(studio.practice.toLowerCase()===val.toLowerCase()){$('places').close();$('placeName').value=''}};
 function advice(i,reuse=i.type===stages[1]){
  const d=classify(i),text=i.name+' '+(i.detail||'');
+ const special=specialWasteAdvice(keyFor(text),reuse);
+ if(special)return special[0];
  if(d.label===REVIEW)return d.why+' Confirm the category in inventory first.';
  if(d.label==='Special handling'||d.label==='Sanitary')return groups.find(g=>g[0]===d.label)[2];
  if(/\bplastic tubes?\b/i.test(text))return 'Check the contents, residue and material layers before choosing a collection route.';
@@ -1031,7 +1071,7 @@ const localIntents=(()=>{
   return sorted[0][1]>.58&&sorted[0][1]-sorted[1][1]>.10?sorted[0][0]:''
  }
 })();
-function blankTurn(){return {place:studio.practice,ids:[],pool:[],why:'',action:null,clarify:null,undo:null,step:0,at:Date.now(),idea:null,sortItem:null}}
+function blankTurn(){return {place:studio.practice,ids:[],pool:[],why:'',action:null,clarify:null,undo:null,step:0,at:Date.now(),idea:null,sortItem:null,specialItem:''}}
 let turn=blankTurn();
 let hostedHistory=[],pendingHosted=null;
 function resetTurn(){
@@ -1161,7 +1201,7 @@ function talkTurn(input){
  const no=/^(?:no|nope|cancel|nevermind|never mind|forget it|leave it|stop|scratch that|dont|dont do it|wait|hold on)(?: thanks| for now)?$/.test(q);
  if(/^(?:start over|forget this conversation|new topic|clear context|lets start again)$/.test(q)){resetTurn();return follow('Fresh start. Your saved inventory is unchanged.',['Check stock','Reuse ideas'])}
  if(/^(?:repeat|repeat that|come again|say that again|i missed that)$/.test(q)&&lastReply)return lastReply;
- if(no){intake=null;pendingAction=null;turn.action=null;turn.clarify=null;turn.sortItem=null;topic=null;mode='';draftSection=null;return follow('No problem. Nothing changed.')}
+ if(no){intake=null;pendingAction=null;turn.action=null;turn.clarify=null;turn.sortItem=null;turn.specialItem='';topic=null;mode='';draftSection=null;return follow('No problem. Nothing changed.')}
  if(pendingAction){
   const req=pendingAction,action=turn.action;
   pendingAction=null;turn.action=null;
@@ -1197,8 +1237,14 @@ function talkTurn(input){
    turn.clarify=c;return follow('I didn’t catch which one. Pick '+labels.slice(0,4).join(' or ')+', or say cancel.',labels.slice(0,4))
   }
  }
+ const previousSpecial=turn.specialItem;
+ turn.specialItem='';
+ if(previousSpecial&&/^(?:(?:should|can) i )?(?:reuse|repurpose|upcycle|save|keep|take apart|open|empty) (?:it|that|this)(?: for (?:reuse|later))?$/.test(q)){
+  turn.specialItem=previousSpecial;
+  return answer(...specialWasteAdvice(previousSpecial,true));
+ }
  const sorting=sortWaste(q);
- if(sorting){topic=null;mode='';return sorting}
+ if(sorting){topic=null;mode='';turn.idea=null;return sorting}
  if(turn.askJar){
   turn.askJar=false;
   if(guard(keyFor(q)))return basicReply('Can I reuse a '+q+' jar?');
@@ -1407,6 +1453,11 @@ function basicReply(message){
  if(/quiz me|test me/.test(q)){quiz=true;return answer('In India, which stream takes a household paint can — wet, dry, sanitary or special care?',0)}
  if(quiz&&/wet|dry|sanitary|special/.test(q)){quiz=false;return answer((/special/.test(q)?'That’s right! ':'It’s special care. ')+'Paint cans go to authorised collection points, even though the package may look like ordinary metal.',0)}
  if(/how big|waste crisis|waste problem|how much waste|global waste|scale of waste/.test(q))return answer('The World Bank estimates 2.56 billion tonnes of municipal waste in 2022. That’s about 7 million tonnes each day. Start by checking what you already have before buying more.',2);
+ const wasteKey=keyFor(q);
+ const special=specialWasteAdvice(wasteKey,/reuse|repurpose|upcycle|another use|take apart/.test(q));
+ if(special&&!/\b(?:stock|inventory|do (?:we|i|you) have|how many|have we got)\b/.test(q)){
+  turn.specialItem=wasteKey;topic=null;mode='';return answer(...special);
+ }
  if(/compost/.test(q)&&!/plastic|battery|paint|glass/.test(q))return answer('Think of compost as feeding a living community. Combine fruit and vegetable scraps with dry leaves, keep it slightly damp and let air in. Leave out meat, dairy and oils in a simple backyard pile.',5);
  if(/how (does|do|is).*recycl.*(work|process|done)|teach me (about )?recycling|what is recycling/.test(q))return answer('A collector picks up separated materials. A facility sorts them, then processors turn them into inputs like paper pulp or plastic flakes. Manufacturers use those inputs again. Food residue can spoil an otherwise useful batch.',4);
  if(/^(sort my waste|waste log|reuse ideas|recycling guide|how (?:do i|to) sort waste)$/.test(q)){
