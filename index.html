@@ -1274,6 +1274,66 @@ function stockTurn(q){
  const buying=/\b(should|need|buy|pick up)\b/.test(q);
  return listed(rows,'I counted only items still in stock in '+studio.practice+'. I left out used items and waste.',false,buying?'Before you shop, you already have ':'')
 }
+function showInventoryFilter(values,description){
+ rememberRows([],'');
+ if(!$('inventory').open)$('openInv').onclick();
+ for(const [id,value] of Object.entries(values))$(id).value=value;
+ const shown=render();
+ return answer(description+' Showing '+shown+(shown===1?' record.':' records.'));
+}
+function inventoryVoiceCommand(original,q){
+ const stage=q.match(/^(?:(?:filter(?: inventory)? to|show only) (?:my )?|show (?:my )?)(in stock|stock|leftovers?|usable leftovers?|waste(?: to sort)?|used|reused|recycled|discarded)$/)?.[1];
+ if(stage){
+  const type=/leftover/.test(stage)?stages[1]:/waste/.test(stage)?stages[2]:/stock/.test(stage)?stages[0]:
+   stages.find(value=>value.toLowerCase()===stage);
+  return showInventoryFilter({stage:type},'Filtering to '+stageName(type).toLowerCase()+'.');
+ }
+ const search=original.match(/^search(?: inventory)? for\s+(.+)$/i);
+ if(search)return showInventoryFilter({search:search[1]},'Searching inventory for '+search[1]+'.');
+ const category=original.match(/^filter(?: inventory)? (?:by|to) (category|section)\s+(.+)$/i);
+ if(category){
+  const folder=category[1].toLowerCase()==='category'?findFolder(category[2]):null;
+  const section=category[1].toLowerCase()==='section'?folders().find(entry=>entry.section&&fold(entry.section)===fold(category[2]))?.section:'';
+  if(!folder&&!section)return answer('I couldn’t match that category or section in '+studio.practice+'. Say “list categories” for the names.');
+  return showInventoryFilter({filterShelf:folder?.id||':'+fold(section)},'Filtering to '+(folder?pathName(folder):section)+'.');
+ }
+ if(/^(?:clear|reset)(?: inventory)? filters$/.test(q))return showInventoryFilter({search:'',stage:'',category:'',filterShelf:''},'Inventory filters cleared.');
+ if(/^(?:open|show) (?:the )?(?:inventory review|material review|unfiled items)$/.test(q)){
+  const values=q.endsWith('unfiled items')?{search:'',stage:'',category:'',filterShelf:'?'}:
+   {search:'',stage:'',category:REVIEW,filterShelf:''};
+  return showInventoryFilter(values,'Inventory review opened.');
+ }
+ if(/^(?:(?:review|show) (?:my )?(?:imported deliveries|delivery imports)|show imported purchases)$/.test(q)){
+  return showInventoryFilter({search:'Amazon India',stage:'',category:'',filterShelf:''},'Showing Amazon India deliveries saved in this place.');
+ }
+ if(/^(?:open|show) (?:the )?(?:delivery|amazon|amazon india) import$/.test(q)){
+  if(!$('add').open)$('openStock').onclick();
+  $('amazon').open=true;
+  return answer('Delivery import is open. Use Import CSV or JSON to choose a file in your browser, or say “review imported deliveries” to see saved imports.');
+ }
+ const filing=original.match(/^(?:file|correct(?: the category for)?) (.+?) (?:under|in|to) (.+)$/i);
+ if(filing){
+  const folder=findFolder(filing[2]);
+  if(!folder)return answer('I couldn’t match that category. Say “list categories” or give the section and category together.');
+  const exact=here().filter(row=>fold(rowKey(row))===fold(filing[1]));
+  const words=askedWords(filing[1]);
+  const rows=exact.length?exact:words.length?here().filter(row=>productMatch(row,words)):[];
+  if(rows.length!==1)return answer(rows.length?'Several records match. Use “search inventory for '+filing[1]+'” and choose the exact record.':'I couldn’t find that record in this place.');
+  const item=rows[0],place=studio.practice;
+  return propose('File '+rowKey(item)+' under '+pathName(folder)+'?',()=>{
+   const current=here().find(row=>row.id===item.id);
+   if(!current||studio.practice!==place||!shelfOf(folder.id))return 'The record or category changed. Try again.';
+   return assignFolder(current,folder.id)?'Filed '+rowKey(current)+' under '+pathName(folder)+'.':'I couldn’t save the correction.';
+  });
+ }
+ const reuse=original.match(/^(?:save|set aside) (.+?) for reuse$/i);
+ if(reuse&&!/^(?:it|that|this)$/i.test(reuse[1])){
+  const key=keyFor(reuse[1]);
+  if(guard(key)||unsuitableForReuse.test(key))return answer('That item needs a condition check before reuse. Nothing changed.');
+  const kind=Object.values(reuseKinds).find(candidate=>candidate.match.test(key));
+  if(kind)return saveReuse(kind);
+ }
+}
 function beforePurchase(q){
  const request=q.match(/^(?:(?:should|can|could) (?:i|we) (?:buy|purchase|get)|do (?:i|we) need to (?:buy|purchase|get)|(?:i|we) (?:need|want|plan) to (?:buy|purchase|get)|before (?:i|we) (?:buy|purchase|get))\s+(.+)$/);
  if(!request)return;
@@ -1406,6 +1466,8 @@ function talkTurn(input){
  if(intake||draftSection)return basicReply(original);
  const quizAnswer=quizTurn(q);
  if(quizAnswer)return quizAnswer;
+ const inventoryAnswer=inventoryVoiceCommand(original,q);
+ if(inventoryAnswer)return inventoryAnswer;
  if(turn.clarify){
   const c=turn.clarify;turn.clarify=null;
   const choices=byIds(c.ids);
@@ -1619,13 +1681,13 @@ function basicReply(message){
  if(/^(?:show|open) (?:the )?(?:guide|lessons|sources|learning|recycling guide|(?:recycling )?learning library)$/.test(q)){
   $('learn').open=true;$('learn').scrollIntoView({block:'nearest'});return answer('The learning guide is open. Try “How does recycling work?” or “Quiz me”.');
  }
- if(/^(start camera|scan a product|scan an item|scan product|scan now)$/.test(q)){
+ if(/^(start camera|scan a product|scan an item|scan product|scan now|scan a qr code|scan this qr code)$/.test(q)){
   if(!$('add').open)$('add').showModal();
-  if(!stream)$('camera').click();
+  if(!stream)$('camera').onclick();
   return answer('Hold the QR code in front of your camera. Allow camera access if asked.');
  }
  if(/^(stop camera|stop scanning)$/.test(q)){stop();return answer('Camera stopped.')}
- if(/^(?:show |tell me |what are )?(?:voice )?commands|^help$/.test(q))return answer('Ask how to sort a bottle, say “Add two soaps”, “Check stock”, “Open inventory” or “Create place Pantry”. Say “Stop listening” to end.');
+ if(/^(?:show |tell me |what are )?(?:voice )?commands|^help$/.test(q))return answer('Try “filter to leftovers”, “search inventory for soap”, “file shampoo under Bathroom Hair care”, “save a glass jar for reuse”, “scan a QR code” or “review imported deliveries”. Camera and file prompts may need a click. Say “stop listening” to end.');
  if(/why.*(sort|separat|clean|dry|contaminat)|wishcycl/.test(q))return answer('Imagine a wet banana peel pressed into a clean newspaper. The paper can soak up food and become difficult to process. Separate wet scraps first. When you’re unsure about a package, check the collection rules before mixing it in.',3);
  if(/reuse (vs|or|versus)|difference.*reuse|reduce.*reuse|waste hierarchy/.test(q))return answer('Think of a glass jar. Reduce by skipping a purchase you don’t need. Reuse by storing buttons in the jar. Recycling breaks down the glass to make something new. Keeping a useful jar intact avoids that extra processing.',4);
  if(/how.*(paper|plastic|glass|metal|alumin).*recycl|how.*recycl.*(paper|plastic|glass|metal|alumin)/.test(q)&&!/can i|should i|do i/.test(q)){
@@ -1848,7 +1910,9 @@ function render(){
   if([stages[1],stages[2]].includes(i.type))row.append(el('p',advice(i)));
   list.append(row);
  }
- if(!list.children.length)list.append(el('li',rows.length?'No matches. Try another filter.':'Tap Add to record your first product.'));
+ const count=list.children.length;
+ if(!count)list.append(el('li',rows.length?'No matches. Try another filter.':'Tap Add to record your first product.'));
+ return count;
 }
 $('search').oninput=$('category').onchange=$('stage').onchange=render;
 $('openStock').onclick=()=>$('add').showModal();

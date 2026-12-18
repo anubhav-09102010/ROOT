@@ -81,3 +81,9 @@ The browser handles speech input and playback. ROOT keeps the microphone permiss
 On the hosted site, the default **ROOT voice** uses one consistent synthetic English voice through Groq Orpheus. The server keeps the API key private. Speech mode asks for shorter, conversational answers, and the player groups longer replies around sentence boundaries. Voice settings still allow a browser voice. Quota or playback errors fall back to browser speech and preserve the active microphone session.
 
 The voice persona uses an existing synthetic voice with ROOT’s own delivery guidance and original examples of clear spoken English. The app has no separately trained vocal model or literature corpus.
+
+### Hands-free inventory commands
+
+Say **“voice commands”** for examples. **“Filter to leftovers”**, **“search inventory for soap”**, and **“filter by category Studio Paper”** apply the same filters as the inventory controls. **“Clear inventory filters”** resets the view. **“File notebook under Studio Paper”** asks for confirmation before saving a category correction. **“Save a glass jar for reuse”** uses the same confirmed workflow as the reuse suggestions.
+
+**“Scan a QR code”** opens the scanner and starts the camera workflow. Your browser may ask you to allow camera access. **“Open delivery import”** opens the import controls for choosing a local CSV or JSON file. **“Review imported deliveries”** filters the inventory to saved Amazon India imports in the active place.
