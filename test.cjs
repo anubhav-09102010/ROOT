@@ -387,6 +387,34 @@ async function run(){
  assert.match(reply('Yes').text,/already/);
  assert.equal(here().length,1);
  changePlace(reuseTestPlace,false);
+ const purchaseTestPlace=studio.practice;
+ changePlace('Pre-purchase fixtures',true);
+ const purchaseFixtures=[
+  record('Cardboard offcuts','','Test',stages[1]),
+  record('Paper offcuts','','Test',stages[1]),
+  record('Plastic tub','','Test',stages[1]),
+  record('Greasy cardboard','','Test',stages[1]),
+  record('Drawer dividers','','Test',stages[2]),
+  record('Notebook','','Test'),
+  record('Notebook','','Test')
+ ];
+ save({...studio,records:[...purchaseFixtures,...studio.records]});
+ const craftCheck=reply('Should I buy drawer dividers for my craft drawer?').text;
+ assert.match(craftCheck,/Possible substitute:.*Cardboard offcuts.*Measure the drawer/);
+ assert.doesNotMatch(craftCheck,/Greasy cardboard|already have/);
+ const cafeCheck=reply('Do we need to buy menu signs for our café counter?').text;
+ assert.match(cafeCheck,/Cardboard offcuts.*dry display away from food preparation/);
+ const foodCheck=reply('Should I buy a plastic tub for serving hot soup?');
+ assert.match(foodCheck.text,/no suitable match.*direct food or drink contact/i);
+ assert.doesNotMatch(foodCheck.text,/Saved leftovers|Possible substitute/);
+ assert.match(foodCheck.source,/fssai\.gov\.in/);
+ assert.match(reply('Should I buy two notebooks?').text,/2 × Notebook.*cover your requested quantity/);
+ assert.match(reply('Should I buy three notebooks?').text,/2 of the 3 requested exact units/);
+ assert.match(reply('Should I buy new paper offcuts?').text,/Saved leftovers:.*Paper offcuts/);
+ assert.equal(here().length,purchaseFixtures.length);
+ changePlace('Pre-purchase isolation',true);
+ assert.match(reply('Should I buy drawer dividers?').text,/no suitable match/i);
+ changePlace(purchaseTestPlace,false);
  assert.match(reply('How big is the waste problem').text,/2.56/);
  assert.match(reply('What do I do with an old phone').text,/take-back/);
  assert.match(reply('Quiz me').text,/paint/);

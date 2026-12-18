@@ -680,7 +680,8 @@ const sources=[
  ['India · Battery Waste Management Rules','https://eprbattery.cpcb.gov.in/upload/adminDoc/Battery-WasteManagementRules-2022.pdf#page=30','Official Gazette • Separate collection and approved handover routes for waste batteries.'],
  ['India · What counts as special-care waste','https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82','Official Gazette • Household paint containers, pesticides, lamps, medicines, batteries and sharps.'],
  ['Damaged household batteries · US EPA','https://www.epa.gov/recycle/used-household-batteries','Handling guidance • Ask the manufacturer for specific instructions if a lithium-ion battery is damaged.'],
- ['Household hazardous waste · US EPA','https://www.epa.gov/hw/household-hazardous-waste-hhw','Handling guidance • Keep labels on original containers and avoid mixing unknown or hazardous contents.']
+ ['Household hazardous waste · US EPA','https://www.epa.gov/hw/household-hazardous-waste-hhw','Handling guidance • Keep labels on original containers and avoid mixing unknown or hazardous contents.'],
+ ['India · FSSAI food packaging requirements','https://fssai.gov.in/upload/uploadfiles/files/Compendium_Packaging_Labelling_Regulations_28_01_2022.pdf#page=2','FSSAI • Food-contact packaging must be suitable for its intended use.']
 ];
 for(const [title,url,desc] of sources){
  const a=el('a',title+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';
@@ -1158,6 +1159,37 @@ function stockTurn(q){
  const buying=/\b(should|need|buy|pick up)\b/.test(q);
  return listed(rows,'I counted only items still in stock in '+studio.practice+'. I left out used items and waste.',false,buying?'Before you shop, you already have ':'')
 }
+function beforePurchase(q){
+ const request=q.match(/^(?:(?:should|can|could) (?:i|we) (?:buy|purchase|get)|do (?:i|we) need to (?:buy|purchase|get)|(?:i|we) (?:need|want|plan) to (?:buy|purchase|get)|before (?:i|we) (?:buy|purchase|get))\s+(.+)$/);
+ if(!request)return;
+ const [item,job='']=request[1].split(/\s+for\s+(.+)/,2);
+ const amount=item.match(/^(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+/);
+ const requested=amount?(/^\d+$/.test(amount[1])?Number(amount[1]):counts.indexOf(amount[1])):null;
+ const words=askedWords(item.slice(amount?.[0].length||0)).filter(word=>word!=='new');
+ if(!words.length)return follow('What are you planning to buy, and what will you use it for?');
+ const stock=inStock().filter(i=>productMatch(i,words));
+ const foodContact=/\b(?:food|drinks?|serving|serve|soup|beverages?|coffee filters?|stirrers?|takeaway|to go cups?|hot liquids?)\b/.test(request[1]);
+ const leftoverRows=here().filter(i=>i.type===stages[1]&&!guard(identity(i))&&!unsuitableForReuse.test(identity(i)));
+ const exactLeftovers=foodContact?[]:leftoverRows.filter(i=>productMatch(i,words)&&/\b(?:cardboard|paper|fabric|glass jars?|plastic tubs?)\b/.test(identity(i)));
+ const task=item+' '+job;
+ const alternatives=[
+  [/\b(?:drawer (?:dividers?|organi[sz]ers?))\b/,/\bcardboard\b/,'For drawer dividers, use clean, stiff cardboard. Measure the drawer and check that the pieces are long and tall enough.'],
+  [/\b(?:collage|scrapbook|paper craft)\b/,/\b(?:paper|cardboard)\b/,'For paper crafts, try clean paper or thin card. Check that the pieces are large enough and hold the glue or paint you plan to use.'],
+  [/\b(?:menu signs?|counter signs?|table signs?)\b/,/\bcardboard\b/,'For a dry display away from food preparation, use stiff cardboard as a backing. Check that it stands upright and stays away from spills.']
+ ];
+ const alternative=!foodContact&&alternatives.find(([match])=>match.test(task));
+ const matchingAlternatives=alternative?leftoverRows.filter(i=>alternative[1].test(identity(i))&&!exactLeftovers.includes(i)):[];
+ rememberRows([...stock,...exactLeftovers,...matchingAlternatives],'I checked in-stock items and suitable saved leftovers in this place.');
+ const lines=[];
+ if(stock.length)lines.push('You already have '+naturalList(stock)+' in stock.');
+ if(exactLeftovers.length)lines.push('Saved leftovers: '+naturalList(exactLeftovers)+'. Check their condition and dimensions against the job.');
+ if(matchingAlternatives.length)lines.push('Possible substitute: '+naturalList(matchingAlternatives)+'. '+alternative[2]);
+ if(requested>0&&stock.length>=requested)lines.push('Those stock records cover your requested quantity if the items fit the job.');
+ else if(requested>0&&stock.length)lines.push('Check the fit first. You have '+stock.length+' of the '+requested+' requested exact units in stock.');
+ if(foodContact)lines.push('For direct food or drink contact, use supplies rated for the job and check their condition and applicable hygiene requirements.');
+ if(!stock.length&&!exactLeftovers.length&&!matchingAlternatives.length)lines.unshift('I found no suitable match in the saved stock or leftovers for '+studio.practice+'. Check what you have on hand and confirm the requirements before buying.');
+ return answer(lines.join(' '),foodContact?17:undefined);
+}
 function useTurn(rows,n=1,verb='Used'){
  const live=rows.filter(i=>i.type===stages[0]);
  if(!Number.isInteger(n)||n<1)return follow('How many did you use? Give me a positive whole number.');
@@ -1325,6 +1357,8 @@ function talkTurn(input){
   if(/ (yesterday|last week)$/i.test(raw))return follow('I can log stock now, but I can’t backdate a purchase in chat. Import a dated record to keep the purchase date.');
   return addByName(raw,/\b(?:bought|purchased|picked up)\b/.test(q))
  }
+ const purchaseCheck=beforePurchase(q);
+ if(purchaseCheck)return purchaseCheck;
  if(/^(?:what|which|when|did|how many|was|were)\b/.test(q)&&/\b(?:bought|buy|purchased|purchase|delivered|arrived|order|ordered|delivery)\b/.test(q)&&!/(?:reuse|dispose|what should|what can|what do i do|should i buy|need to buy)/.test(q)){
   return dateTurn(q)
  }

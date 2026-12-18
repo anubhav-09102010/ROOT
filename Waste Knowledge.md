@@ -45,3 +45,9 @@ ROOT suggests desk and workshop uses for clean, intact food jars, clean dry card
 ROOT moves a matching purchase or waste record instead of creating a second record. It checks for an existing leftover in the active place when preparing the confirmation and again before writing. If several distinct candidates match, choose the intended item in Inventory. Unsafe or damaged items stay out of the reuse workflow.
 
 The regression cases cover repeated saves for all three items, a record added while confirmation is pending, a damaged tub, and moving existing records from stock or waste.
+
+## Phase 5 · Prevent waste before a purchase
+
+Ask “Should I buy drawer dividers for my craft drawer?” or “Do we need to buy menu signs for our café counter?” ROOT checks stock and saved leftovers in the active place first. It describes why a suggested alternative might fit and gives the user a practical fit check. It excludes unsuitable leftover records and avoids offering craft scraps for food contact. For food packaging, see [FSSAI’s requirements](https://fssai.gov.in/upload/uploadfiles/files/Compendium_Packaging_Labelling_Regulations_28_01_2022.pdf#page=2).
+
+The tests cover craft and café scenarios, direct food contact, exact quantities, unsafe or unavailable records, and place isolation.
