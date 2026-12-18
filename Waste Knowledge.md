@@ -69,3 +69,9 @@ Say or type **Quiz me**, or use the button in the learning library. Each round h
 Run `node waste-knowledge-tests.cjs` with Node.js from the repository root. It runs 1,000 scenario cases in five sets of 200. The cases progress from everyday sorting to follow-up questions, reuse and purchasing decisions, applied lessons, and quiz scoring followed by a real disposal question. The test bank combines practical case templates with phrasing, quantity, inventory and answer variations.
 
 To check the served release, pass a saved copy of its HTML as the first argument. The runner executes the app’s chat rules with synthetic inventory. It checks the offline lesson document without opening external source links or calling the hosted chat provider.
+
+## Conversational waste coaching
+
+On a hosted installation, open-ended waste questions and eligible follow-ups go to the same conversational model for both typing and speech. For example, ask about fabric offcuts and plywood together, then add that the plywood pieces are palm-sized. ROOT passes recent hosted turns so the next reply can adapt to the new constraint. Stock, confirmed changes, quizzes, and specific safety or disposal guidance use the app’s local rules. If the provider is unavailable, ROOT displays the saved reply and a status message.
+
+The browser handles speech input and playback. ROOT keeps the microphone permission for the active session. If the selected voice fails, it retries playback with an alternate or default voice. If playback still fails, it resumes listening so the user can continue by speaking.

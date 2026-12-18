@@ -163,7 +163,7 @@ body[data-mode="speak"] .orb{animation-duration:.55s}
 <div class="top"><strong>Chat with ROOT</strong><button id="fresh">New chat</button><label><input type="checkbox" id="speak"> Read text replies aloud</label></div>
 <div id="chatlog" role="log" aria-live="polite"><p class="msg">Hey! I can check what’s left, find things you bought yesterday or help you reuse a leftover. What’s on your mind?</p></div>
 <p id="hostedStatus" role="status" hidden></p>
-<small id="hostedNotice" hidden>Some open-ended messages and recent context are sent to Groq for a reply. Keep personal details out of chat.</small>
+<small id="hostedNotice" hidden>Open-ended waste questions and recent hosted replies may be sent to Groq. Keep personal details out of chat.</small>
 <div id="followups" class="row" aria-label="Quick replies"></div><form id="chat"><input id="message" required maxlength="500" aria-label="Message Root" placeholder="Ask about an item…"><button type="button" id="mic" title="Start or end voice conversation" aria-label="Start or end voice conversation"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg></button><button class="primary">Send</button></form>
 <details id="settings"><summary>Voice settings &amp; commands</summary>
 <div class="row"><label>English accent<select id="accent"><option value="en-IN">India</option><option value="en-GB">UK</option><option value="en-US">US</option></select></label><label>Voice<select id="speaker"><option value="">Automatic</option></select></label><label>Speed<select id="rate"><option value="0.85">Slower</option><option value="1" selected>Normal</option><option value="1.15">Faster</option></select></label><button id="testVoice">Test voice</button></div>
@@ -1649,6 +1649,9 @@ function basicReply(message){
  }
  if(/amazon|\bwhats in|\bstocks?\b|inventory|do (we|i|you) have|how many|what (do we have|have)|have we got|any .*left/.test(q)&&!/what (?:should|can|do) i do|recycle|reuse|dispose|throw away/.test(q))return stockReply(q);
  if(/\bplastic tubes?\b/i.test(q)&&!guard(keyFor(q))){topic=null;mode='';return answer('What did the plastic tube contain, and is there any residue? Check its layers before sorting.')}
+ if(/\breuse\b/.test(q)&&/\b(?:fabric|textile|cloth)\b/.test(q)&&/\b(?:plywood|wood)\b/.test(q)&&!guard(keyFor(q))){
+  return answer('If the fabric is clean and the wood is sound, turn the fabric into tool wraps or storage pouches. Use smooth, untreated plywood offcuts as backing for labels or a small tabletop organiser. What sizes are the pieces?',18);
+ }
  const next=topicOf(q);
  if(!next&&!/^(yeah|yes|okay|ok|sure|please|why|no)\b/.test(q)&&!/(?:\bit\b|\bthat\b|another|future|keep|more|save)/.test(q))topic=null;
  if(next){
@@ -2359,22 +2362,44 @@ function listenSoon(delay=220){
 }
 function speak(text){
  clearAudio();
- if(!synth||!window.SpeechSynthesisUtterance){hangup('Audio playback unavailable. You can still type.',true);return}
+ if(!synth||!window.SpeechSynthesisUtterance){
+  state(active?'Audio playback unavailable. Listening again…':'Audio playback unavailable.','error');
+  if(active)listenSoon();
+  return;
+ }
  const stamp=epoch;
  state('Speaking…','speak');
  const lang=$('accent').value||'en-IN',options=synth.getVoices();
- const preferred=options.find(v=>v.voiceURI===$('speaker').value)||options.find(v=>v.lang===lang&&/natural|neural/i.test(v.name))||options.find(v=>v.lang===lang);
- const lines=text.replace(/(\d+) × /g,'$1 ').replaceAll(' · ','. ').replaceAll(' › ',' in ').replaceAll('→','goes in').match(/.{1,165}(?:\s|$)|\S+/g)||[text];
+ const preferred=options.find(v=>v.voiceURI===$('speaker').value)||options.find(v=>v.lang===lang&&v.localService)||options.find(v=>v.lang===lang);
+ const alternate=options.find(v=>v!==preferred&&v.localService&&/^en/i.test(v.lang));
+ const lines=text.replace(/(\d+) × /g,'$1 ').replace(/\*\*|^\s*[-*] /gm,'').replaceAll(' · ','. ').replaceAll(' › ',' in ').replaceAll('→','goes in').match(/.{1,165}(?:\s|$)|\S+/g)||[text];
+ let voice=preferred,usingFallback=false;
  function next(){
   if(stamp!==epoch)return;
   clearTimeout(timer);
   if(!lines.length){utter=null;state(active?'Ready for you…':'');if(active)listenSoon();return}
-  const u=utter=new window.SpeechSynthesisUtterance(lines.shift());
-  u.lang=lang;if(preferred)u.voice=preferred;u.rate=Number($('rate').value)||1;
+  const line=lines.shift(),u=utter=new window.SpeechSynthesisUtterance(line);
+  u.lang=voice?.lang||(usingFallback?'en-US':lang);
+  if(voice)u.voice=voice;
+  u.rate=Number($('rate').value)||1;
   u.onend=()=>{if(utter===u)next()};
-  u.onerror=()=>{if(stamp===epoch&&utter===u)hangup('Playback stopped. Choose another voice or try again.',true)};
-  timer=setTimeout(()=>{if(stamp===epoch&&utter===u)hangup('Playback timed out. Try a different voice.',true)},30000);
-  synth.speak(u);
+  const recover=()=>{
+   if(stamp!==epoch||utter!==u)return;
+   clearTimeout(timer);
+   utter=null;synth.cancel();
+   if(!usingFallback){
+    usingFallback=true;voice=alternate;lines.unshift(line);next();return;
+   }
+   state(active?'Audio playback unavailable. Listening again…':'Audio playback unavailable.','error');
+   if(active)listenSoon();
+  };
+  u.onerror=recover;
+  u.onstart=()=>{
+   if(stamp!==epoch||utter!==u)return;
+   clearTimeout(timer);timer=setTimeout(recover,30000);
+  };
+  timer=setTimeout(recover,5500);
+  try{synth.speak(u)}catch{recover()}
  }
  next();
 }
@@ -2389,8 +2414,20 @@ $('fresh').onclick=()=>{
  resetTurn();$('message').value='';$('chatlog').replaceChildren();messageNode('Fresh start. What can I help with?');
  $('followups').replaceChildren();
 };
+function hostedWasteQuestion(message,fallback,previousHosted){
+ const key=keyFor(message);
+ if(guard(key)||specialWasteAdvice(key)||/\b(?:treated wood|broken glass|contaminated|sharp|dispos\w*|throw away|which bin|what bin|drop off|collection cent(?:er|re))\b/.test(key))return false;
+ if(/^(?:what|which|how many|when|did)\b.*\b(?:bought|purchased|delivered|ordered)\b/.test(key)||
+  /^(?:add|buy|save|mark|move|use|set aside|put aside|log|record|undo|open|show|check|create|switch|classify|identify|quiz|test me|next question|new quiz|try again|end quiz|repeat|say that again|start over|new topic)\b/.test(key)||
+  /\b(?:in stock|my inventory|do (?:we|i|you) have|what (?:do|did) (?:we|i) have|how many (?:do|are|have)|should (?:i|we) buy|need to buy)\b/.test(key))return false;
+ if(fallback.openEnded)return true;
+ if(/\b(?:reuse|reusing|repurpose|upcycle|recycling|composting|waste prevention|reduce waste|less waste|avoid waste)\b/.test(key)&&
+   /\b(?:how|why|what|ideas?|could|can|prefer|alternatives?|explain|tell me|compare)\b/.test(key))return true;
+ return Boolean(previousHosted&&/^(?:what about|how about|another idea|something else|why|could (?:that|i|we)|what if|how (?:would|could|can) (?:that|it|i|we)|mostly|they (?:are|re)|its|it is|my (?:space|room|workshop))\b/.test(key));
+}
 function respond(message){
  if(!message)return;
+ $('hostedStatus').hidden=true;
  if(pendingHosted){
   const previous=pendingHosted;
   cancelHosted();
@@ -2398,8 +2435,11 @@ function respond(message){
  }
  messageNode(message,'user');
  if(/^(stop( listening| talking)?|end (call|conversation|voice)|goodbye|bye)[.!? ]*$/i.test(message)){hangup();return}
+ const localFlow=pendingAction||intake||draftSection||turn.quiz||turn.sortItem||turn.specialItem;
+ const previousHosted=lastReply?.hosted;
  const priorPlace=studio.practice,out=reply(message);
- if(out.openEnded&&document.body.dataset.hostedChat==='on')return askHosted(message,out,priorPlace);
+ if(document.body.dataset.hostedChat==='on'&&!localFlow&&!pendingAction&&!turn.quiz&&
+   priorPlace===studio.practice&&hostedWasteQuestion(message,out,previousHosted))return askHosted(message,out,priorPlace);
  showReply(message,out,priorPlace);
 }
 function showReply(message,out,priorPlace,readAloud=true){
@@ -2431,15 +2471,19 @@ async function askHosted(question,fallback,place){
   });
   if(response.ok){
    const data=await response.json();
-   if(typeof data.reply==='string'&&data.reply.trim())out=answer(data.reply.trim().slice(0,500));
+   if(typeof data.reply==='string'&&data.reply.trim())out={
+    ...answer(data.reply.trim().slice(0,1000)),
+    hosted:true
+   };
   }
  }catch{
   // Local guidance covers unavailable or slow hosted chat.
  }finally{clearTimeout(timeout)}
  if(pendingHosted!==request)return;
  pendingHosted=null;
- $('hostedStatus').hidden=true;
- if(out!==fallback)hostedHistory=[...hostedHistory,user,{role:'assistant',content:out.text}].slice(-6);
+ $('hostedStatus').hidden=Boolean(out.hosted);
+ if(!out.hosted)$('hostedStatus').textContent='Live chat is temporarily unavailable. ROOT used its saved guidance.';
+ if(out.hosted)hostedHistory=[...hostedHistory,user,{role:'assistant',content:out.text.slice(0,500)}].slice(-6);
  showReply(question,out,place);
 }
 function listen(){
@@ -2483,6 +2527,7 @@ function listen(){
   if(!final.trim()){
    state('No speech caught. Listening again…');listenSoon(600);return;
   }
+  retriedSpeechNetwork=false;
   respond(final.trim());
  };
  state('Connecting to your microphone…');
