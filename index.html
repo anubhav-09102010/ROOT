@@ -666,7 +666,11 @@ const sources=[
  ['From bin to new product','https://www.epa.gov/circulareconomy/us-recycling-system','US EPA guide • Collection, processing and manufacturing.'],
  ['Home composting','https://www.epa.gov/recycle/composting-home','US EPA guide • How food scraps and dry leaves break down.'],
  ['The Circular Economy Show','https://www.ellenmacarthurfoundation.org/circular-economy-podcast/overview','Podcast • How businesses design for reuse and recovery.'],
- ['Taking on plastic pollution','https://www.unep.org/en/news-and-stories/video/close-how-one-young-person-taking-plastic-pollution','UNEP short documentary • A youth advocate from Bangladesh follows global plastics negotiations.']
+ ['Taking on plastic pollution','https://www.unep.org/en/news-and-stories/video/close-how-one-young-person-taking-plastic-pollution','UNEP short documentary • A youth advocate from Bangladesh follows global plastics negotiations.'],
+ ['India · Solid Waste Management Rules, 2026','https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=84','Official Gazette • Four-stream segregation and locally directed collection.'],
+ ['Recycling questions · US EPA','https://www.epa.gov/recycle/frequent-questions-recycling','Material preparation, food residue, and items that need separate handling. Follow local collection rules.'],
+ ['How packaging gets sorted','https://www.ellenmacarthurfoundation.org/podcasts/ep-196-holygrail-see-it-sort-it-scale-it','Ellen MacArthur Foundation podcast • How sorting technology identifies packaging.'],
+ ['Why mixed packaging is hard to recycle','https://www.theguardian.com/sustainable-business/2014/nov/18/online-shopping-holidays-packaging-waste-recycling','The Guardian • Reporting on how an item’s shape and materials affect sorting.']
 ];
 for(const [title,url,desc] of sources){
  const a=el('a',title+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';
@@ -695,6 +699,61 @@ function topicOf(q){
  const locked=guard(keyFor(q));
  if(locked)return locked.label==='Sanitary'?topics[2]:topics[0][0].test(q)?topics[0]:topics[1];
  return topics.find(t=>t[0].test(q))
+}
+function sortWaste(q){
+ const request=q.match(/^(?:(?:how (?:do i|should i|to)|can i|should i) (?:sort|recycle|dispose of|throw away)|which bin (?:takes|is for|for)|what bin (?:takes|is for|for)|sort|recycle) (.+)$/);
+ const destination=q.match(/^which bin does (.+) go in$/);
+ const item=request?.[1]||destination?.[1];
+ if(!item&&!turn.sortItem)return;
+ if(!item&&/^(?:can|could|what|which|how|why|do (?:we|i|you)|add|open|show|check|mark|list|stop|switch|create|undo|save|put|thanks|thank|repeat)\b/.test(q)){
+  turn.sortItem='';
+  return;
+ }
+ const detail=item||turn.sortItem+' '+q;
+ const key=keyFor(detail);
+ const ask=(context,question)=>{
+  turn.sortItem=context.slice(0,300);
+  return answer(question,8);
+ };
+ turn.sortItem='';
+ const brokenGlass=/\b(?:glass|mirror)\b.*\b(?:broken|shattered|cracked)\b|\b(?:broken|shattered|cracked)\b.*\b(?:glass|mirror)\b/;
+ const protectedItem=guard(key.replace(/\b(?:broken|shattered|cracked)\b/g,''));
+ if(protectedItem||/\bbatter(?:y|ies)\b/.test(key)){
+  const t=topicOf(key);
+  return answer(t[2],t[1]==='batteries'?8:t[4]);
+ }
+ if(brokenGlass.test(key))return answer('Keep broken glass separate from ordinary bottle and jar recycling. Ask your local waste authority how it collects sharps or broken glass.',9);
+ if(/\b(?:window glass|glass pane|mirror|ceramic|crockery)\b/.test(key))return answer('Keep this separate from bottle and jar glass. Ask your local collector how it handles that exact item.',9);
+ if(/\b(?:cracked|broken|shattered) (?:bottle|jar)\b/.test(key)&&!topicOf(key))return ask(detail,'Is the broken container glass or plastic? Keep it separate until you know what it is.');
+ if(/\b(?:mixed materials?|composite|coated paper|lined (?:cup|paper)|laminated|tetra ?pak|milk carton|beverage carton|paper cup)\b/.test(key)){
+  return answer('This may have layers that are bonded together. Keep it out of the paper-only stream and ask the local collector whether it accepts this exact packaging.',9);
+ }
+ if(/\b(?:paper (?:and|with) plastic|plastic (?:and|with) paper)\b/.test(key)){
+  if(/\b(?:bonded|stuck together|cannot separate|cant separate)\b/.test(key))return answer('Keep bonded paper and plastic out of paper-only recycling unless your local collector accepts this exact item.',9);
+  if(/\b(?:separate|separable|come apart)\b/.test(key))return answer('Check local acceptance for each part separately. Keep food residue and wet material out of clean dry recycling.',9);
+  return ask(detail,'Are the paper and plastic bonded together, or do they separate easily? A bonded item needs its own local acceptance check.');
+ }
+ if(/\b(?:lid|cap)\b/.test(key)&&/\bwith\b/.test(key)&&topicOf(key)){
+  return answer('Check the container and lid separately. If they detach easily, follow the collector’s instructions for each part. If they are bonded or hard to separate, ask about the whole item.',9);
+ }
+ if(/\b(?:foil|cardboard|paper|pizza box)\b/.test(key)&&/\b(?:greasy|food stained|food covered|soiled|oily)\b/.test(key)){
+  return answer('Keep the greasy or food-covered part out of clean dry recycling. If there is a clean, dry cardboard section you can separate, check its acceptance with your local collector.',9);
+ }
+ if(/\bpizza box\b/.test(key)&&!/\b(?:clean|grease free)\b/.test(key))return ask(detail,'Is the cardboard clean and dry, or does it have grease or food stuck to it?');
+ if(/\b(?:plastic|toothpaste) tubes?\b/.test(key)){
+  if(!/\b(?:empty|clean|residue|toothpaste)\b/.test(key.replace(/\btoothpaste tubes?\b/,'')))return ask(detail,'What was in the tube, and is it empty or does it still contain residue?');
+  return answer('Check the exact tube with your local collector. Some tubes have bonded layers. Keep it out of ordinary recycling unless the collector confirms acceptance.',9);
+ }
+ const t=topicOf(key);
+ const unspecifiedContainer=/\b(?:jar|bottle|tube|tub|box|bag|cup|container|packet|can|lid|packaging)\b/.test(key)&&
+  !/\b(?:glass|plastic|paper|cardboard|metal|aluminium|aluminum|steel|tin|wood|ceramic|pet|hdpe)\b/.test(key);
+ if(!t||(unspecifiedContainer&&t[1]==='glass')){
+  return ask(detail,'What is it made of, and is it clean and intact or does it have residue, damage or a coating?');
+ }
+ if(['paper and cardboard','glass','metal','plastic'].includes(t[1])){
+  return answer('In India this usually belongs with dry waste if it is empty, clean and intact. Check whether your local collector accepts that exact material and shape.',8);
+ }
+ return answer(t[2],t[4]);
 }
 let topic=null,mode='',pendingAction=null,lastReply=null,quiz=false;
 function here(){return studio.records.filter(i=>i.place===studio.practice)}
@@ -940,7 +999,7 @@ const localIntents=(()=>{
   return sorted[0][1]>.58&&sorted[0][1]-sorted[1][1]>.10?sorted[0][0]:''
  }
 })();
-function blankTurn(){return {place:studio.practice,ids:[],pool:[],why:'',action:null,clarify:null,undo:null,step:0,at:Date.now(),idea:null}}
+function blankTurn(){return {place:studio.practice,ids:[],pool:[],why:'',action:null,clarify:null,undo:null,step:0,at:Date.now(),idea:null,sortItem:''}}
 let turn=blankTurn();
 let hostedHistory=[],pendingHosted=null;
 function resetTurn(){
@@ -1070,7 +1129,7 @@ function talkTurn(input){
  const no=/^(?:no|nope|cancel|nevermind|never mind|forget it|leave it|stop|scratch that|dont|dont do it|wait|hold on)(?: thanks| for now)?$/.test(q);
  if(/^(?:start over|forget this conversation|new topic|clear context|lets start again)$/.test(q)){resetTurn();return follow('Fresh start. Your saved inventory is unchanged.',['Check stock','Reuse ideas'])}
  if(/^(?:repeat|repeat that|come again|say that again|i missed that)$/.test(q)&&lastReply)return lastReply;
- if(no){intake=null;pendingAction=null;turn.action=null;turn.clarify=null;topic=null;mode='';draftSection=null;return follow('No problem. Nothing changed.')}
+ if(no){intake=null;pendingAction=null;turn.action=null;turn.clarify=null;turn.sortItem='';topic=null;mode='';draftSection=null;return follow('No problem. Nothing changed.')}
  if(pendingAction){
   const req=pendingAction,action=turn.action;
   pendingAction=null;turn.action=null;
@@ -1106,6 +1165,8 @@ function talkTurn(input){
    turn.clarify=c;return follow('I didn’t catch which one. Pick '+labels.slice(0,4).join(' or ')+', or say cancel.',labels.slice(0,4))
   }
  }
+ const sorting=sortWaste(q);
+ if(sorting){topic=null;mode='';return sorting}
  if(turn.askJar){
   turn.askJar=false;
   if(guard(keyFor(q)))return basicReply('Can I reuse a '+q+' jar?');
