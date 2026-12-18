@@ -63,3 +63,9 @@ Core references include the [World Bank What a Waste report](https://www.worldba
 ## Interactive recycling quizzes
 
 Say or type **Quiz me**, or use the button in the learning library. Each round has three questions drawn from nine written prompts on sorting, safe reuse, disposal and composting. Choose an answer by clicking its button, saying its number, or typing its text. Each answer gets an explanation and a source link. The score counts correct first attempts. A practice retry does not change the score, and a skipped question counts as unanswered. New rounds move through the question bank before cycling back.
+
+## Practical evaluation
+
+Run `node waste-knowledge-tests.cjs` with Node.js from the repository root. It runs 1,000 scenario cases in five sets of 200. The cases progress from everyday sorting to follow-up questions, reuse and purchasing decisions, applied lessons, and quiz scoring followed by a real disposal question. The test bank combines practical case templates with phrasing, quantity, inventory and answer variations.
+
+To check the served release, pass a saved copy of its HTML as the first argument. The runner executes the app’s chat rules with synthetic inventory. It checks the offline lesson document without opening external source links or calling the hosted chat provider.

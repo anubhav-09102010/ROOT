@@ -755,7 +755,7 @@ const topics=[
  [/pizza box|greasy paper|soiled cardboard/i,'food-stained cardboard','Separate clean cardboard from greasy or food-covered parts. Ask your collector whether those parts are accepted for composting.','Use the clean lid as a template or for a packing insert.',3],
  [/paper|cardboard|notebook|carton|newspaper/i,'paper and cardboard','Keep clean, dry paper separate from wet scraps. Flatten boxes and check the collector’s rules for coated paper.','Use clean card for drawer dividers or labels. Save blank paper backs for notes.',0],
  [/textile|shirt|cloth|fabric|cotton|towel|jeans|denim|yarn/i,'textiles','Offer wearable pieces for donation or check which fabrics a textile collector accepts.','Repair small tears or turn clean worn cotton into cleaning cloths.',3],
- [/fruit|vegetable|peels?|food scrap|banana|tea leaves|coffee grounds|apple core|kitchen waste|flowers?|leftovers?/i,'food scraps','Separate food scraps as wet waste. Fruit and vegetable scraps can go into a suitable compost system. Keep packaging out.','For suitable plant scraps, mix in dry leaves and maintain airflow and moisture. Avoid meat, fats and dairy in a basic backyard pile.',5],
+ [/fruit|vegetable|peels?|food scrap|banana|tea (?:leaf|leaves)|coffee grounds?|apple core|kitchen waste|flowers?|leftovers?/i,'food scraps','Separate food scraps as wet waste. Fruit and vegetable scraps can go into a suitable compost system. Keep packaging out.','For suitable plant scraps, mix in dry leaves and maintain airflow and moisture. Avoid meat, fats and dairy in a basic backyard pile.',5],
  [/wood|rubber/i,'wood or rubber','These are dry waste under India’s rules. Check local drop-off options, especially for treated wood or tyres.','Save clean, untreated offcuts for small repairs.',0]
 ];
 function topicOf(q){
@@ -809,7 +809,7 @@ const disposalGuides={
 function sortWaste(q){
  const disposalRequest=q.match(/^(?:(?:how (?:do i|should i|to|can i)|can i|should i) (?:dispose of|throw away|get rid of)|(?:where (?:do i|can i|should i|to)) (?:take|drop off|dispose of)|dispose of) (.+)$/);
  const request=q.match(/^(?:(?:how (?:do i|should i|to)|can i|should i) (?:sort|recycle|dispose of|throw away)|which bin (?:takes|is for|for)|what bin (?:takes|is for|for)|sort|recycle) (.+)$/);
- const destination=q.match(/^which bin does (.+) go in$/);
+ const destination=q.match(/^which bin do(?:es)? (.+) go in$/);
  const item=disposalRequest?.[1]||request?.[1]||destination?.[1];
  if(!item&&!turn.sortItem)return;
  if(!item&&/^(?:can|could|what|which|how|why|do (?:we|i|you)|add|open|show|check|mark|list|stop|switch|create|undo|save|put|thanks|thank|repeat)\b/.test(q)){
@@ -856,16 +856,19 @@ function sortWaste(q){
   if(/\b(?:separate|separable|come apart)\b/.test(key))return route('Check local acceptance for each part separately. Keep food residue and wet material out of clean dry recycling.',9);
   return ask(detail,'Are the paper and plastic bonded together, or do they separate easily? A bonded item needs its own local acceptance check.');
  }
- if(/\b(?:lid|cap)\b/.test(key)&&/\bwith\b/.test(key)&&topicOf(key)){
-  return route('Check the container and lid separately. If they detach easily, follow the collector’s instructions for each part. If they are bonded or hard to separate, ask about the whole item.',9);
- }
  if(/\b(?:foil|cardboard|paper|pizza box)\b/.test(key)&&/\b(?:greasy|food stained|food covered|soiled|oily)\b/.test(key)){
   return route('Keep the greasy or food-covered part out of clean dry recycling. If there is a clean, dry cardboard section you can separate, check its acceptance with your local collector.',9);
  }
- if(/\bpizza box\b/.test(key)&&!/\b(?:clean|grease free)\b/.test(key))return ask(detail,'Is the cardboard clean and dry, or does it have grease or food stuck to it?');
+ if(/\bpizza box\b/.test(key)){
+  if(!/\b(?:clean|grease free)\b/.test(key))return ask(detail,'Is the cardboard clean and dry, or does it have grease or food stuck to it?');
+  return route('Keep clean, dry pizza-box cardboard with dry waste in India. Ask your local collector whether it accepts clean pizza boxes.',9);
+ }
  if(/\b(?:plastic|toothpaste) tubes?\b/.test(key)){
   if(!/\b(?:empty|clean|residue|toothpaste)\b/.test(key.replace(/\btoothpaste tubes?\b/,'')))return ask(detail,'What was in the tube, and is it empty or does it still contain residue?');
-  return route('Check the exact tube with your local collector. Some tubes have bonded layers. Keep it out of ordinary recycling unless the collector confirms acceptance.',9);
+  return route('Check the exact tube with your local collector. Some tubes have bonded layers. Ask whether the cap should go separately and keep the tube out of ordinary recycling unless accepted.',9);
+ }
+ if(/\b(?:lid|cap)\b/.test(key)&&/\bwith\b/.test(key)&&topicOf(key)){
+  return route('Check the container and lid separately. If they detach easily, follow the collector’s instructions for each part. If they are bonded or hard to separate, ask about the whole item.',9);
  }
  const t=topicOf(key);
  const unspecifiedContainer=/\b(?:jar|bottle|tube|tub|box|bag|cup|container|packet|can|lid|packaging)\b/.test(key)&&
