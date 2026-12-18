@@ -1,0 +1,2245 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROOT · Your inventory</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui;background:#080e19;color:#dfedfc;--cyan:#75f4eb;--line:#274151;--panel:#101b2a}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top left,#12313d,transparent 55%)}main{max-width:1160px;margin:auto;padding:28px 16px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:14px}a{color:var(--cyan)}.eyebrow{color:var(--cyan);font:600 .76rem ui-monospace,monospace;letter-spacing:.14em}h1{font-size:clamp(2.8rem,8vw,5.8rem);line-height:.91;letter-spacing:-.07em;margin:.2em 0}h2{margin:0 0 .7em}p{line-height:1.55}section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2.5vw,24px);min-width:0}.hero{display:grid;grid-template-columns:1fr auto;align-items:center;padding:34px 8px}.orb{width:clamp(90px,19vw,190px);aspect-ratio:1;border-radius:50%;border:1px solid #60e5dc;background:radial-gradient(circle,#70faff 0%,#168798 19%,#143d51 36%,#091828 70%);box-shadow:0 0 35px #3ee7ed44,inset 0 0 24px #4afaff66;position:relative;margin:0 12px}.orb:after{content:"";position:absolute;inset:12%;border:1px dashed #92fff8b0;border-radius:50%}.grid{display:grid;grid-template-columns:1.24fr 1fr;gap:16px}.controls,form{display:grid;gap:10px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.msg{background:#15283a;border-radius:10px;padding:10px 12px;margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}.user{background:#143d43;margin-left:12%}#chatlog{max-height:340px;overflow:auto;min-height:150px;margin-bottom:10px}input,select,button{font:inherit;border:1px solid var(--line);border-radius:8px;padding:9px;min-width:0}input,select{background:#0b1420;color:inherit;width:100%}button{background:#153b43;color:#adfff8;cursor:pointer}button:hover{border-color:var(--cyan)}button:disabled{cursor:default;opacity:.55}label{display:block;font-size:.88rem;color:#b4cadc}label input,label select{margin-top:4px}.muted,small{color:#aec2d4}.library{margin-top:16px}#records{padding:0;list-style:none}#records li{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}#records small{display:block;margin:.2rem 0}#speak{width:auto}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan)}@media(max-width:760px){.grid{grid-template-columns:1fr}.hero{gap:7px}}
+.organise{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#112334;border:1px solid #2b475a;border-radius:15px;padding:13px 16px;margin:0 0 16px}.organise strong,.organise small{display:block;overflow-wrap:anywhere}.organise small{margin-top:3px}.organise button{flex-shrink:0}
+#shelfForm{margin-top:17px}#shelfForm .row{margin:3px 0}#shelfNote,#shelfReason{color:#91ead3;font-size:.89rem}#shelfTree h3{color:#91ead3;margin:18px 0 4px;font-size:1rem;overflow-wrap:anywhere}
+.leaf{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px 0;border-top:1px solid #304858}.leaf div{flex:1;min-width:100px;overflow-wrap:anywhere}.leaf small{display:block}.leaf button{font-size:.82rem}.addShelf{font-size:.86rem;padding:6px 10px}#records details{padding:7px 0;border:0;font-size:.86rem;color:#abbfce}#records details select{margin:8px 0}.shelfField{margin:6px 0}#shelfTree{margin-bottom:13px}
+.brainBar,.metrics{display:flex;gap:10px;margin:0 0 16px;flex-wrap:wrap}.brainBar button{flex:1;min-width:130px;font-weight:600;background:#122738}.metrics>div{flex:1;min-width:92px;background:#0b1723;border:1px solid #2c4657;border-radius:12px;padding:12px 10px}.metrics b{display:block;font-size:1.25rem;color:#91ead3}.flag{display:flex;gap:9px;margin:16px 0;align-items:center}.flag input{width:auto;accent-color:#91ead3}.reviewRow{padding:12px 0;border-bottom:1px solid #304858;overflow-wrap:anywhere}.reviewRow small{display:block;margin:5px 0;line-height:1.45}.reviewRow .row{margin:7px 0}.reviewRow select{min-width:130px}.reviewRow button{font-size:14px}.reviewRow .why,#brainMessage,#bulkStatus{color:#91ead3}#brain h3{font-size:1rem;margin-bottom:6px}#bulk{width:min(820px,96vw)}#bulkPage{text-align:center}#bulkStatus:empty{display:none}#bulkFile{display:none}.metrics small{font-size:12px}#bulk .row{flex-wrap:wrap}#bulk .row>*{min-width:115px}#bulk button:disabled{opacity:.45}.organise{margin-bottom:8px}#brain,#bulk{overflow-wrap:anywhere}#records .why{line-height:1.5}
+#followups{gap:6px;margin-bottom:10px}#followups:empty{display:none}#followups button,#fresh{font-size:.84rem;border-radius:16px;padding:6px 12px}#followups button:first-child{color:#102c29;background:#90f0d3}.msg{max-width:93%;width:fit-content}.msg.user{margin-left:auto}#chatlog{scrollbar-width:thin}#fresh{background:transparent}#conversation .top{flex-wrap:wrap}#conversation .top label{font-size:.8rem}</style>
+<body data-hosted-chat="off">
+<main>
+<style>
+body{min-height:100vh;background:radial-gradient(ellipse at 72% 20%,#11323c77,transparent 55%),#080f18}
+main{max-width:990px;padding:0 24px 32px}
+header{padding:18px 0;gap:8px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;letter-spacing:.18em;font-size:1.25rem;color:#a1fae1;margin-right:auto}
+svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.brand svg{width:30px;height:30px}
+button{display:inline-flex;justify-content:center;align-items:center;gap:8px;border-radius:12px;background:#10232e;padding:10px 14px;font-size:.92rem}
+button:hover{background:#1b3f46}
+.primary,.primary:hover{background:#9ef6d6;color:#082728;font-weight:650}
+header button{padding:10px}
+
+option{background:#101b2a}
+.hero{padding:32px 0 28px;gap:18px}
+.hero p{max-width:510px;margin:12px 0 0;color:#b3c9d5}
+h1{font-weight:600;font-size:clamp(2.2rem,6vw,4.25rem);line-height:1.04;letter-spacing:-.055em}
+h1 span{color:#98efd4}
+.orb{width:clamp(100px,16vw,156px);background:radial-gradient(ellipse at 36% 30%,#b1ffe3,#19b6a3 14%,#0c676e 29%,#0b2d46 54%,#112b37 66%,#5be0bd 96%);box-shadow:0 0 50px #45efd52b,inset 0 0 20px #5bf6d459}
+.orb:after{inset:28% -17%;transform:rotate(-33deg);border:1px solid #afffdf99}
+#conversation{background:linear-gradient(120deg,#112231,#0d1a28);border-radius:22px}
+#chatlog{min-height:60px;margin:16px 0}
+.msg{max-width:92%;background:transparent;padding:6px 0;color:#c7dce7}
+.msg.user{background:#16383d;padding:10px 14px}
+#chat{display:flex;align-items:center;background:#09131d;border:1px solid #355663;border-radius:16px;padding:7px;gap:6px}
+#message{border:0;background:transparent}
+#mic{padding:10px}
+#voice:empty,#status:empty{display:none}
+.prompts button{border-radius:50px;font-size:.85rem}
+.prompts{margin:0 0 18px}
+
+
+dialog{background:#101e2b;color:#e5f2fc;border:1px solid #365362;padding:24px;width:min(630px,95vw);max-height:90vh;border-radius:22px;color-scheme:dark}
+dialog::backdrop{background:#030910ba;backdrop-filter:blur(7px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top h2{margin:0}
+dialog p,.muted,small{color:#b0c6d3}
+dialog .row>*{flex:1}
+dialog .row{margin:14px 0}
+dialog details{border-top:1px solid var(--line);padding:16px 0}
+summary{cursor:pointer}
+#records li{padding:16px 0}
+#records .row{margin:10px 0 0}
+#records select{min-width:135px;font-size:.85rem}
+#records button{flex:0 0 auto} #checkName{grid-template-columns:minmax(0,1fr) 74px;align-items:end;margin:16px 0 10px} #checkName button{grid-column:1/-1} #prediction,#learnStatus{color:#99efd8;overflow-wrap:anywhere} #storeItem{margin-top:10px;width:100%} #records .why{color:#83daca;font-size:.83rem} #records .unsure{color:#ffcf86;font-size:.86rem} #reviewQueue{color:#ffcf86} #learnStatus:empty,#prediction:empty{display:none}
+#records small{margin:7px 0}
+#records p{font-size:.92rem;margin:6px 0}
+#result,#status,#total{color:#98efd4;white-space:pre-line;overflow-wrap:anywhere}
+video{width:100%;max-height:270px}
+[hidden]{display:none!important}
+#example{background:white;width:122px;height:122px;image-rendering:pixelated}
+footer{font-size:.8rem;color:#8fa8b8;padding:6px 0}
+@media(max-width:580px){main{padding:0 13px 20px}.orb{display:none}.hero{display:block;padding:21px 0}.label{display:none}header{gap:6px}.brand{font-size:1rem;gap:4px}dialog{padding:16px}#chat button{padding:9px}#message{font-size:.93rem;padding:4px}.prompts{gap:5px}.prompts button{padding:8px 10px}}
+</style>
+<header>
+<strong class="brand"><svg viewBox="0 0 24 24"><path d="M12 22V10Q11 2 2 3q0 9 10 9m0 2Q12 4 22 4q0 9-10 10m0 2-6 5m6-5 6 5"/></svg>ROOT</strong>
+<button id="place" title="Manage places" aria-haspopup="dialog"><span id="placeLabel">My space</span></button>
+<button id="openStock" class="primary" title="Add, scan or import products" aria-label="Add, scan or import products"><svg viewBox="0 0 24 24"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5M8 21H3v-5M2 12h20M8 8v1m4-1v1m4-1v1m-8 6v1m4-1v1m4-1v1"/></svg><span class="label">Add</span></button>
+<button id="openInv" title="Open inventory" aria-label="Open inventory"><svg viewBox="0 0 24 24"><path d="M3 7l9-5 9 5v10l-9 5-9-5Zm0 0 9 5 9-5m-9 5v10M8 4l9 5"/></svg><span class="label">Inventory</span></button>
+</header>
+<style>
+#place{max-width:160px;display:inline-flex;align-items:center;gap:8px}
+#placeLabel{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#place::after{content:"";flex:none;width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.hero{padding:26px 0;grid-template-columns:1fr auto}
+.hero p{margin:8px 0 14px;max-width:510px}
+#talk{border-radius:24px;padding:12px 20px;font-size:1rem}
+#talk[aria-pressed=true]{background:#ffd2c1;color:#331c16}
+#interrupt{border-radius:24px}
+#conversation{padding:20px 22px}
+#chatlog{max-height:34vh;margin:12px 0;min-height:48px}
+#chatlog p{line-height:1.5}
+#chatlog a{font-size:.82rem;display:block;margin-top:4px}
+#voice{font-size:.91rem;margin:10px 0 0;color:#9cf6d4}
+#voice.error{color:#ffc497}
+#draft{font-style:italic;color:#c1d3dd;margin:6px 0}
+#settings{border-top:1px solid #264151;margin-top:14px;padding-top:12px}
+#settings summary{font-size:.85rem;color:#bad1da}
+#settings .row{margin:12px 0}
+#settings label{flex:auto}
+#settings select{max-width:260px}
+#learn{margin:18px 0 6px;padding:0;background:none;border:0}
+#learn summary{font-weight:600;color:#a4efd9;display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line)}
+#learn summary:after{content:'＋'}
+#learn[open] summary:after{content:'−'}
+#links{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:14px 0}
+#links a{display:grid;text-decoration:none;padding:16px;border:1px solid var(--line);border-radius:15px;background:#10202d;gap:9px}
+#links a:hover{border-color:var(--cyan)}
+#links small{line-height:1.5}
+#placeList button{margin:6px 5px 6px 0}
+body[data-mode="listen"] .orb,body[data-mode="speak"] .orb{animation:breathe 1.5s ease-in-out infinite alternate}
+body[data-mode="speak"] .orb{animation-duration:.55s}
+@keyframes breathe{to{transform:scale(1.06);box-shadow:0 0 55px #26f3c85c;filter:brightness(1.22)}}
+@media(prefers-reduced-motion:reduce){.hero .orb{animation:none!important}}
+@media(max-width:580px){#place{max-width:105px;font-size:.78rem}.hero{padding:20px 0}#conversation{padding:15px}.prompts button{font-size:.78rem}#settings label{width:100%}}
+</style>
+<div class="hero"><div><strong class="eyebrow">YOUR WASTE ASSISTANT</strong>
+<h1>Use more. <span>Waste less.</span></h1>
+<p>Ask what’s in stock, where an item belongs or how to give it another use.</p>
+<div class="row"><button class="primary" id="talk" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 10v4m5-8v12m5-16v20m5-15v10m5-7v4"/></svg><span id="talkLabel">Talk to Root</span></button>
+<button id="interrupt" hidden>Interrupt</button></div>
+<p id="voice" role="status"></p><div id="draft"></div>
+</div><div class="orb" aria-hidden="true"></div></div>
+<p id="status" role="status"></p>
+<div class="organise"><div><strong id="shelfHeadline">Your categories</strong><small id="shelfSub">Group your inventory your way.</small></div><button id="manageShelves">＋ Categories</button></div>
+<div class="brainBar"><button id="openBrain">Learning log <span id="gapNumber"></span></button><button id="openBulk">Bulk catalogue ↗</button></div>
+<dialog id="brain" aria-labelledby="brainTitle">
+<div class="top"><h2 id="brainTitle">Learning log</h2><button aria-label="Close learning log" data-close>✕</button></div>
+<p id="brainScope"></p><div class="metrics" id="signals"></div>
+<small>Agreement counts the latest explicit review of each product that had a suggestion. New labels and unreviewed guesses are excluded. Match strength describes the evidence, not a probability.</small>
+<h3>What should ROOT learn next?</h3>
+<small>Unfiled stock comes first, ordered by quantity. Confirm or correct a match to teach ROOT.</small>
+<div id="todo"></div><button id="nextReview">Next items →</button>
+<details><summary>Category performance &amp; lessons</summary><div id="skills"></div><div id="reflection"></div></details>
+<details><summary>Memory &amp; preferences</summary>
+<label class="flag"><input id="strictMode" type="checkbox"> Ask before filing tentative suggestions</label>
+<label class="flag"><input id="journalMode" type="checkbox"> Remember the last 30 typed or spoken exchanges here</label>
+<small>Local to this browser and place. Turning off history erases saved conversations. Up to 600 filing reviews are retained per place. Explicit category choices stay until cleared.</small>
+<div id="journal"></div><h3>Learned category choices</h3><input id="findLesson" type="search" aria-label="Search learned choices" placeholder="Search by product"><div id="lessonList"></div>
+<button id="clearLearning">Clear filing memory and history</button>
+</details><p id="brainMessage" role="status"></p>
+</dialog>
+<dialog id="bulk" aria-labelledby="bulkTitle">
+<div class="top"><h2 id="bulkTitle">Bulk catalogue</h2><button aria-label="Close catalogue" data-close>✕</button></div>
+<p id="bulkScope"></p>
+<small>One local catalogue per place, separate from personal stock. Import up to 100,000 rows (20 MB). Matching uses your categories. Repeated rows count separately. A new import replaces this place’s catalogue after confirmation.</small>
+<div class="row"><button class="primary" id="loadBulk">Import CSV or JSON</button><button id="bulkExport">Export CSV</button><button id="bulkRemove">Clear catalogue</button></div>
+<input id="bulkFile" type="file" accept=".csv,.json" hidden>
+<details><summary>File format and matching</summary>
+<p>Use a header row with <b>name</b> and optional <b>sku, brand, quantity, section</b>. Quantity defaults to one. Use a whole number or decimal greater than zero. JSON uses an array of objects. Keep all quantities in one unit for totals.</p>
+<p>A section limits matching to your categories in that section. Leave it blank to search everywhere in this place. Add examples in Categories to teach unfamiliar terms. Material and disposal checks remain separate in personal inventory.</p></details>
+<p id="bulkStatus" role="status"></p><div id="bulkStats" class="metrics"></div>
+<div class="row"><input type="search" id="bulkSearch" aria-label="Search catalogue" placeholder="Search SKU or product"><select id="bulkFilter" aria-label="Catalogue filter"><option value="">All products</option><option value="review">Needs review</option><option value="unfiled">Unfiled</option></select></div>
+<div id="bulkList"></div><div class="row"><button id="bulkBack">← Previous</button><small id="bulkPage"></small><button id="bulkNext">Next →</button></div></dialog>
+<dialog id="shelves" aria-labelledby="shelfTitle"><div class="top"><h2 id="shelfTitle">Your categories</h2><button aria-label="Close categories" data-close>✕</button></div>
+<small id="shelfLocation"></small>
+<form id="shelfForm">
+<label>Section <small>optional</small><input id="sectionName" list="sectionOptions" maxlength="60" placeholder="e.g. Kitchen" autocomplete="off"></label><datalist id="sectionOptions"></datalist>
+<label>Categories <small>separate with commas</small><input id="shelfNames" maxlength="600" required placeholder="Beverages, Freeze items, Snacks" autocomplete="off"></label>
+<label id="hintLabel">Example products <small>optional · for one category</small><input id="shelfHints" maxlength="300" placeholder="e.g. juice, lassi, iced tea" autocomplete="off"></label>
+<div class="row"><button class="primary" id="shelfSubmit">Create categories</button><button type="button" id="cancelEdit" hidden>Cancel edit</button></div></form>
+<p id="shelfNote" role="status"></p>
+<div id="shelfTree"></div><small>Only categories you create appear here. Edit a category to rename it, move it or add examples. Removing it keeps the products.</small></dialog>
+<section id="conversation">
+<div class="top"><strong>Chat with ROOT</strong><button id="fresh">New chat</button><label><input type="checkbox" id="speak"> Read text replies aloud</label></div>
+<div id="chatlog" role="log" aria-live="polite"><p class="msg">Hey! I can check what’s left, find things you bought yesterday or help you reuse a leftover. What’s on your mind?</p></div>
+<p id="hostedStatus" role="status" hidden></p>
+<small id="hostedNotice" hidden>Some open-ended messages and recent context are sent to Groq for a reply. Keep personal details out of chat.</small>
+<div id="followups" class="row" aria-label="Quick replies"></div><form id="chat"><input id="message" required maxlength="500" aria-label="Message Root" placeholder="Ask about an item…"><button type="button" id="mic" title="Start or end voice conversation" aria-label="Start or end voice conversation"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg></button><button class="primary">Send</button></form>
+<details id="settings"><summary>Voice settings &amp; commands</summary>
+<div class="row"><label>English accent<select id="accent"><option value="en-IN">India</option><option value="en-GB">UK</option><option value="en-US">US</option></select></label><label>Voice<select id="speaker"><option value="">Automatic</option></select></label><label>Speed<select id="rate"><option value="0.85">Slower</option><option value="1" selected>Normal</option><option value="1.15">Faster</option></select></label><button id="testVoice">Test voice</button></div>
+<small>Try “Add three Dove soaps”, “How many soaps do we have?”, “What arrived from Amazon today?”, “Mark one Dove soap as used”, “Create place Pantry”, “Repeat that” or “Stop listening”. Use Interrupt to cut a reply short. Your browser may process speech online. Root does not save audio.</small>
+</details></section>
+<details id="learn"><summary>Learn how recycling works</summary>
+<p>Start with what you can prevent. Reuse what’s still useful, then sort what’s left for collection.</p>
+<div class="row prompts"><button>How big is the waste problem?</button><button>How does recycling work?</button><button>Teach me composting</button><button>Quiz me</button></div>
+<div id="links"></div></details>
+<dialog id="places" aria-labelledby="placeTitle"><div class="top"><h2 id="placeTitle">Your places</h2><button aria-label="Close places" data-close>✕</button></div><p>Choose a place to see its own stock and waste. New scans and imports go to the active place.</p><div id="placeList"></div>
+<form id="newPlace"><label>New place<input id="placeName" maxlength="32" required placeholder="Give this place a name"></label><button class="primary">Add place</button></form><p id="placeNote" role="status"></p></dialog>
+<dialog id="add" aria-labelledby="addTitle"><div class="top"><h2 id="addTitle">Add to inventory</h2><button aria-label="Close scanner" data-close>✕</button></div>
+<p>Type a product name or scan a QR code. ROOT suggests one of your categories.</p>
+<label>Save as<select id="scanType"><option value="New purchase">In stock</option><option>Usable leftover</option><option>Waste to sort</option></select></label>
+<button id="addFolders" class="addShelf">＋ Manage categories</button><form id="checkName"><label>Product name<input id="productName" required maxlength="100" placeholder="e.g. orange juice"></label><label>Units<input id="units" required type="number" min="1" max="100" value="1"></label><button hidden type="submit">Find my category</button></form>
+<div id="filePreview" hidden><label>Your category<select id="fileTo"></select></label><small id="shelfReason"></small><details><summary>Material &amp; handling</summary><p id="prediction" role="status"></p><label id="chooseCategory" hidden>Product type for waste guidance<select id="newCategory"></select></label></details></div>
+<button id="storeItem" class="primary" hidden>Save to inventory</button>
+<div class="row"><button class="primary" id="camera">Start camera</button><button id="choose">QR image</button></div>
+<input type="file" id="photo" accept="image/*" hidden>
+<video muted playsinline id="preview" hidden></video>
+<p id="result" role="status"></p>
+<button id="review" hidden>Review inventory</button>
+<details id="amazon"><summary>Amazon India · Import deliveries</summary>
+<p>Import a delivery file or watch a synced file while Root is open. Only delivered items with a product name, order ID and quantity are added. Returns need manual review.</p>
+<div class="row"><button id="importFile">Import CSV or JSON</button><button id="watch">Watch file</button></div>
+<input id="orders" type="file" accept=".json,.csv" hidden>
+<small id="watchInfo">No account connected. Sample files and optional email setup are in the project folder.</small>
+<p><button id="sampleOrders">Try sample deliveries</button></p>
+</details>
+<details><summary>Try a sample QR code</summary>
+<p>Scan this label from another screen, or add its sample Dove soap directly.</p>
+<img id="example" alt="Sample Dove soap product QR" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZoAAAGaCAYAAAA2BoVjAAALsElEQVR4Ae3BQY4cOAIDMMnI/7+szX0uxqKMLnRIdn8FAB45AYCHTgDgoRMAeOgEAB46AYCHTgDgoRMAeOgEAB46AYCHTgDgoRMAeOgEAB46AYCHTgDgoRMAeOgEAB46AYCHTgDgoRMAeOgEAB46AYCHTgDgoRMAeOgEAB46AYCHTgDgoRMAeOgEAB46AYCHTgDgoRMAeOgEAB46AYCHTgDgoRMAeOgEAB46AYCHTgDgoRMAeOhPvlzb8F/bcqNtfsK23GibG9vyzdrmxrbcaJtP2pZPaptP2pYbbcN/bcs3OwGAh04A4KETAHjoBAAeOgGAh04A4KETAHjoBAAeOgGAh/7kl9iW36Bt/iXb8s3a5ptty422ubEtN7blRtv8hG35DdrmNzgBgIdOAOChEwB46AQAHjoBgIdOAOChEwB46AQAHjoBgIf+5B/TNj9hW77Zttxomxttc2NbbrTNjW250TaftC2ftC0/oW1ubMuNbflmbfMTtuVfcgIAD50AwEMnAPDQCQA8dAIAD50AwEMnAPDQCQA8dAIAD/0J/NU2N7blRtt80rbcaJuf0DaftC2ftC032uaT2ubGtvB7nQDAQycA8NAJADx0AgAPnQDAQycA8NAJADx0AgAPnQDAQ3/Cr7YtP2FbPqltPmlbbrTNjW250TY32ubGtvyEtoFbJwDw0AkAPHQCAA+dAMBDJwDw0AkAPHQCAA+dAMBDJwDw0J/8Y7blX9I2N7blk9rmm7XNjW35Cdtyo21ubMuNbfmktvlm28J7JwDw0AkAPHQCAA+dAMBDJwDw0AkAPHQCAA+dAMBDJwDw0J/8Em3De21zY1tutM2NbbnRNje25Ubb3NiW36BtbmzLN2sbvscJADx0AgAPnQDAQycA8NAJADx0AgAPnQDAQycA8NAJADzU/RX+eW1zY1s+qW1ubMuNtrmxLZ/UNr/BtsCnnQDAQycA8NAJADx0AgAPnQDAQycA8NAJADx0AgAPnQDAQ3/y5drmk7blk9rmJ2zLJ23LJ7XNjW250Taf1DaftC032ubGtnxS2/yEtrmxLZ/UNje25UbbfLNt+WYnAPDQCQA8dAIAD50AwEMnAPDQCQA8dAIAD50AwEMnAPDQn/wS23KjbX7CtnxS23yzbbnRNje25Zu1zY1tudE2n7QtN9rmJ7TNjW35Zttyo21ubMtvcAIAD50AwEMnAPDQCQA8dAIAD50AwEMnAPDQCQA8dAIAD3V/5R/SNje25Ubb/IRt+WZt8xtsyye1zY1tudE2/Ne2fLO2ubEtv8EJADx0AgAPnQDAQycA8NAJADx0AgAPnQDAQycA8NAJADzU/ZUv1jY3tuWbtc2NbbnRNje25ZPa5pO25Ubb3NiWG23zSdvyzdqG/9+2fFLb3NiW3+AEAB46AYCHTgDgoRMAeOgEAB46AYCHTgDgoRMAeOgEAB76k39M2/yEbbnRNje25Ubb3NiWT9qWG23zE7blm7XNT9iWT2qbG9tyo23+JW1zY1u+2QkAPHQCAA+dAMBDJwDw0AkAPHQCAA+dAMBDJwDw0AkAPNT9lV+gbW5syye1zY1t+Qltc2NbvlnbfNK23GibG9tyo20+aVs+qW0+aVtutM2NbbnRNje25Ubb/IRt+Q1OAOChEwB46AQAHjoBgIdOAOChEwB46AQAHjoBgIdOAOChP/lybfNJbXNjW25sy422+aRt+aS2ubEtP2Fbvlnb3NiWG23zSW3zzbblJ7TNjW35pLb5l5wAwEMnAPDQCQA8dAIAD50AwEMnAPDQCQA8dAIAD50AwEPdX/libXNjW260zY1tudE2n7QtN9rmxrZ8Utvc2JYbbXNjW260zY1t+aS2+Zdsyye1zY1tudE2P2FbPqltbmzLNzsBgIdOAOChEwB46AQAHjoBgIdOAOChEwB46AQAHjoBgIe6v/LF2uYnbMsntc1P2JZPaptP2pYbbfPNtuVG29zYlk9qmxvbcqNtbmzLJ7XNjW250TY3toX/3wkAPHQCAA+dAMBDJwDw0AkAPHQCAA+dAMBDJwDw0AkAPPQnv8S23Gibn7Atn9Q2P2FbPqltbmzLN2ubG9tyo20+aVt+g235pG35pLb5pG35DU4A4KETAHjoBAAeOgGAh04A4KETAHjoBAAeOgGAh04A4KHur/xD2uaTtuWT2ubGttxomxvb8klt8xtsyye1zY1tudE2v8G2/IS2+Wbb8hucAMBDJwDw0AkAPHQCAA+dAMBDJwDw0AkAPHQCAA+dAMBD3V/5Ym1zY1s+qW1+wrbcaJufsC032ubGttxomxvbcqNtPmlbvlnb/IRt+WZt80nb8kltc2NbvtkJADx0AgAPnQDAQycA8NAJADx0AgAPnQDAQycA8NAJADz0J19uWz6pbW5syye1zY22+aRtudE2n7QtN9rmJ2zLN2ub36BtfsK2fLO2+ZecAMBDJwDw0AkAPHQCAA+dAMBDJwDw0AkAPHQCAA+dAMBDf/Ll2uYntM2NbbmxLZ/UNr/Bttxomxttc2NbbrTNjW250TaftC0/oW1ubMuNtrmxLTfa5sa2fLNt+Q1OAOChEwB46AQAHjoBgIdOAOChEwB46AQAHjoBgIdOAOChP/ly2/JJbXNjW260zW+wLTfa5sa2fNK2fLO2ubEtN9rmN2ibG9vyzdrmk7blX3ICAA+dAMBDJwDw0AkAPHQCAA+dAMBDJwDw0AkAPHQCAA91f+Uf0jaftC032ubGttxomxvb8s3a5sa23GibG9vySW3zG2zLN2ubG9tyo20+aVtutM0nbcs3OwGAh04A4KETAHjoBAAeOgGAh04A4KETAHjoBAAeOgGAh/7ky7XNb7AtN9rmJ7TNT9iWG23zSW3zSdtyo21ubMsntc1PaJuf0DaftC0/YVt+gxMAeOgEAB46AYCHTgDgoRMAeOgEAB46AYCHTgDgoRMAeOhPvty2/Eu25ZPa5idsy422ubEt36xtbmzLjbb5pG35pLb5pG35CW3zSW1zY1v+JScA8NAJADx0AgAPnQDAQycA8NAJADx0AgAPnQDAQycA8FD3V75Y2/Bf2/JJbcN/bcsntc2NbbnRNje25Ubb3NiWG21zY1tutM2NbbnRNt9sW36DEwB46AQAHjoBgIdOAOChEwB46AQAHjoBgIdOAOChEwB46E9+iW35Ddrmk9rmxrbcaJtP2pYbbXNjW260zY22ubEtN7blk7blRtv8BtvyE7blk9rmRtvc2JZvdgIAD50AwEMnAPDQCQA8dAIAD50AwEMnAPDQCQA8dAIAD/3JP6ZtfsK2/Eu25Ubb/IRt+WZt8y9pm9+gbfivEwB46AQAHjoBgIdOAOChEwB46AQAHjoBgIdOAOChEwB46E/41bblRtv8hG250TY32ubGttxomxvbcqNtPmlbbrTNT9iWG23zzdrmJ2zLb3ACAA+dAMBDJwDw0AkAPHQCAA+dAMBDJwDw0AkAPHQCAA/9Cfy1LTfa5idsyzdrmxvbcqNtfsK23GibG9tyY1tutM2NbbnRNp+0LfzXCQA8dAIAD50AwEMnAPDQCQA8dAIAD50AwEMnAPDQCQA89Cf/mG35l7TNjW35CW1zY1tutM2NbbmxLTfa5kbbfFLbfLO2+WbbwnsnAPDQCQA8dAIAD50AwEMnAPDQCQA8dAIAD50AwEMnAPBQ91e+WNvwX9tyo20+aVtutM2NbbnRNt9sW260zY1tudE2N7blJ7TNb7AtP6FtbmzLNzsBgIdOAOChEwB46AQAHjoBgIdOAOChEwB46AQAHjoBgIe6vwIAj5wAwEMnAPDQCQA8dAIAD50AwEMnAPDQCQA8dAIAD50AwEMnAPDQCQA8dAIAD50AwEMnAPDQCQA8dAIAD50AwEMnAPDQCQA8dAIAD50AwEMnAPDQCQA8dAIAD50AwEMnAPDQCQA8dAIAD50AwEMnAPDQCQA8dAIAD50AwEMnAPDQCQA8dAIAD50AwEMnAPDQCQA89D8xIR9NufAlegAAAABJRU5ErkJggg==">
+<p><button id="sample">Add sample soap</button></p>
+<small>Root reads QR JSON with a name and optional size. Amazon India product links and GTIN codes can match imported ASIN or GTIN columns. Other codes need a one-time match.</small></details>
+<details id="match" hidden><summary>Identify this code</summary><p>There’s no product name in this code. Choose a matching inventory item so Root can recognise it next time.</p><select aria-label="Matching product" id="known"></select><button id="bind">Remember and add</button></details>
+</dialog>
+<dialog id="inventory" aria-labelledby="invTitle"><div class="top"><h2 id="invTitle">Inventory</h2><button aria-label="Close inventory" data-close>✕</button></div>
+<div class="row"><select id="filterShelf" aria-label="Filter by your section or category"></select><button id="inventoryFolders">＋ Categories</button></div><p id="total"></p><div class="row"><button id="allItems">All items</button><button id="unfiled">Unfiled</button><button id="reviewQueue">Check material</button></div><p id="learnStatus" role="status"></p>
+<input type="search" id="search" aria-label="Search inventory" placeholder="Search products, sources or categories">
+<div class="row"><select id="stage" aria-label="Filter by status"><option value="">All stages</option><option value="New purchase">In stock</option><option>Usable leftover</option><option>Waste to sort</option><option>Reused</option><option>Recycled</option><option>Discarded</option><option>Used</option></select></div><details><summary>Material and waste filters</summary><select id="category" aria-label="Filter by material or handling type"><option value="">All handling types</option></select></details>
+<small>Choose your category to teach ROOT. Material and handling checks are separate.</small>
+<ul id="records"></ul></dialog>
+<footer>ROOT / WM-AI 2.O · Saved in this browser. Check local collection rules before disposal.</footer>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const storageKey = "wm-ai-2-o";
+const source = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=2&reg=48";
+let writable=true;
+let studio = { practice: "My space", records: [] };
+try { const saved = JSON.parse(localStorage.getItem(storageKey)); if (Array.isArray(saved?.records)) studio = saved; }
+catch { writable=false; $("status").textContent = "Inventory could not be loaded in this browser."; }
+if(!studio.places){
+ const old=studio.practice;
+ studio.practice='My space';studio.places=[studio.practice];
+ studio.records=studio.records.map(r=>({...r,place:studio.practice}));
+ studio.examples=(studio.examples||[]).filter(e=>e.profile===old).map(e=>({...e,profile:studio.practice}));
+}
+function save(next) {
+  if(!writable)return false;
+  try {
+    next=fileRecords(indexRecords(next));
+    localStorage.setItem(storageKey, JSON.stringify(next));
+    studio = next;
+    render();
+    return true;
+  } catch {
+    $("status").textContent = "Could not save to this browser’s storage.";
+    return false;
+  }
+}
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+
+const groups=[
+ ['Special handling',/batter|paint|solvent|resin|chemical|medicine|aerosol|oil\b|cleaner|pesticide|sharps|syringe|bleach|hazard|contaminat|mould|mold|uncured|unknown residue|broken glass/i,'Ask your local waste authority about this specific product and any residue before sorting it.'],
+ ['Electronics',/electronics?|phone|charger|cable|laptop|earbud|keyboard|adapter|tablet|monitor|headset/i,'Check repair or manufacturer take-back options, then look for an electronics collection point.'],
+ ['Sanitary',/diaper|sanitary pad|tampon/i,'Separate sanitary waste.'],
+ ['Personal care',/soap|shampoo|toothpaste/i,'Sort empty packaging by its material.'],
+ ['Glass',/\bglass\b/i,'An intact, clean glass jar can hold small supplies. Check local glass collection by container type.'],
+ ['Plastic',/plastic|\bpet\b|hdpe|polypropylene|polyethylene/i,'Check the resin mark and whether local collection accepts that shape and plastic type. A clean, intact tub can organise small items.'],
+ ['Metal',/metal|aluminium|aluminum|steel|tin can/i,'Check whether your collector accepts this metal and container type.'],
+ ['Paper & cardboard',/paper|cardboard|carton|cardstock|notebook|corrugated|newspaper/i,'Check local paper recycling for clean, dry, uncoated pieces. Ask separately about lined or soiled packaging.'],
+ ['Textiles',/cloth|fabric|canvas|linen|cotton|denim|textile|shirt|jeans|yarn|towel/i,'Repair or donate wearable fabric. Clean scraps can become patches or go to a textile collection service.'],
+ ['Food & garden',/vegetable|fruit|peels?|grounds|food scraps?|leaves|banana|apple core|coffee beans|tea leaves/i,'Check which scraps your compost or organics service accepts. Separate the packaging first.'],
+ ['Wood',/wood|timber|plywood/i,'Reuse suitable untreated offcuts as spacers. Ask your collector about treated or coated wood.'],
+ ['Rubber',/rubber/i,'Check local collection for this rubber product.'],
+ ['Food & drink',/food/i,'Check the contents and the packaging separately.'],
+ ['Art supplies',/crayon/i,'Identify the materials and residues before deciding how to sort this.'],
+ ['Needs review',/.*/,'Check the material, condition and local collection rules before deciding where it belongs.']
+];
+const stages=['New purchase','Usable leftover','Waste to sort','Reused','Recycled','Discarded','Used'];
+const stageName=t=>t===stages[0]?'In stock':t;
+// Local, supervised retrieval classifier. Prototypes are hand-labelled inventory
+// examples, not disposal instructions. Fit the token index once, entirely offline.
+const REVIEW='Needs review';
+const catalogue={
+ 'Electronics':'phone|smartphone|iphone|ipad|macbook|camera|laptop|tablet|charger|charging cable|earphone|headphone|earbud|usb cable|keyboard|mouse|monitor|television|power adapter|wire|printer|router|remote control|smartwatch|e waste|electronic|cable|computer|pendrive|speaker|usb drive',
+ 'Personal care':'soap|shampoo|conditioner|toothpaste|toothbrush|shower gel|face wash|body wash|moisturiser|deodorant stick|handwash|hand wash|hairbrush|lip balm|sunscreen|comb|tooth paste|sabun|साबुन',
+ 'Glass':'glass|glass jar|glass bottle|glass tumbler|glass vial|glass container|borosilicate|glass pane|कांच|काँच|kaanch',
+ 'Plastic':'plastic|plastic tube|plastic tub|plastic bottle|plastic bag|plastic wrapper|pet bottle|polyethylene|polythene|polypropylene|hdpe|ldpe|pvc|polystyrene|thermocol|bubble wrap|cling film|nylon bag|प्लास्टिक',
+ 'Metal':'metal|aluminium|copper|steel|tin can|iron|brass|foil|steel bottle|aluminium foil|silver|tin|soda can|stainless steel|aluminium can|aluminum|धातु|लोहा',
+ 'Paper & cardboard':'paper|chart paper|newspaper|notebook|cardboard|cardstock|corrugated cardboard|paperboard|magazine|book|paper bag|paper tube|envelope|kraft paper|cardboard box|sketchbook|paper scrap|कागज|कागज़|गत्ता|kagaz|gatta',
+ 'Textiles':'cotton|shirt|cloth|denim|fabric|linen|wool|jeans|towel|sweater|tshirt|t shirt|textile|canvas|yarn|silk|saree|sock|jute|fleece|polyester|कपड़ा|kapda',
+ 'Food & garden':'egg shell|vegetable|fruit|peel|banana peel|food scrap|coffee grounds|tea leaves|apple core|flower|garden waste|leaf|food waste|kitchen waste|eggshell|leftover rice|vegetable scraps|grass clippings|छिलका',
+ 'Wood':'wood|wooden|plywood|timber|bamboo|wood offcut|wooden spoon|wooden stick|sawdust|teak|wooden craft stick|lakdi|लकड़ी',
+ 'Rubber':'rubber|rubber band|rubber sheet|tyre|tire|latex rubber|bicycle tyre',
+ 'Food & drink':'milk|egg|bread|rice|banana|apple|mango|flour|sugar|butter|chocolate|yogurt|curd|paneer|lentil|coffee|tea|biscuit|juice|oats|salt|wheat|atta|dal|potato|tomato|दूध|चावल',
+ 'Art supplies':'crayon|pencil|sketch pen|marker|eraser|paintbrush|paint brush|palette|stencil|pastel|chalk|glue stick|sketching kit|watercolour pencil|charcoal pencil'
+};
+const lex=s=>String(s||'').normalize('NFKC').toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu)||[];
+function singular(t){
+ if(/^(glass|brass|grass|jeans|stainless|headphoneset|thermos|lens|canvas|gas|scissors|electronics|news|abs|plus)$/.test(t))return t;
+ if(t==='electronics')return 'electronic';
+ if(t==='leaves')return 'leaf';
+ if(t==='cookies'||t==='brownies'||t==='smoothies'||t==='pies')return t.slice(0,-1);
+ if(/ies$/.test(t))return t.slice(0,-3)+'y';
+ if(/(box|brush|glass|wash|match)es$/.test(t))return t.slice(0,-2);
+ if(t==='pads'||t==='soaps'||t==='tubs'||t==='bags'||t==='jars'||t==='cans'||t==='eggs'||t==='pens'||t==='cups')return t.slice(0,-1);
+ return t.length>4?t.replace(/([^s])s$/,'$1'):t
+}
+const wordsOf=s=>lex(s).map(singular);
+const keyFor=s=>wordsOf(s).join(' ');
+const safety=/\b(battery|batteries|batterie|battries|batery|battrey|battr[yie]+|power bank|powerbank|lithium|paint(?! brush\b)|painted|solvent|resin|chemical|medicine|medication|pesticide|insecticide|aerosol|bleach|cleaner|oil|sharp|sharps|syringe|needle|mercury|thermometer|bulb|cfl|tube light|tubelight|hazardous|contaminated|unknown residue|mould|mold|mouldy|moldy|uncured|expired drug|ink cartridge|toner cartridge|printer cartridge|broken glass|shattered glass|broken mirror|nail polish|acid|thinner|varnish)\b|बैटरी|दवा|पेंट/iu;
+const sanitary=/\b(diaper|nappy|sanitary (pad|towel|napkin)|tampon|condom)\b/;
+const mixed=/\b(mixed|multilayer|multi layer|laminated|lined|coated|tetra pak|tetrapak|composite|milk carton|beverage carton|paper cup|chip packet|chips packet|sachet)\b/;
+const fillers=/^(a|an|the|my|our|one|old|clean|large|small|new|empty|used|dry|big|red|green|blue|black|white|mini|broken|pack|of|size|cm|kg|ml|g|l|\d+(ml|kg|g|l|cm)?)$/;
+const generic=/^(container|packaging|bottle|bag|jar|cup|tube|tub|box|wrapper|pot|piece|scrap|lid|packet|wrap|can|sheet|stick|bar|case|holder|residue|label|cover|item|kit|roll|cap|drive|offcut|waste|strip|brush|water|care|glassware|hand|ice|cream|body|wash|pet|control|charging|gel|hair|face|paste|woodwork|stick|stainless)$/;
+function terms(text){
+ const t=wordsOf(text).filter(x=>!fillers.test(x));
+ return [...new Set([...t,...t.slice(1).map((w,i)=>t[i]+' '+w)])]
+}
+function train(data){
+ const docs=[],df=new Map(),seen=new Map(),index=new Map();
+ for(const [label,lines] of Object.entries(data)){
+  if(!groups.some(g=>g[0]===label))throw Error('Missing category '+label);
+  for(const name of lines.split('|')){
+   const id=keyFor(name);
+   if(!id||seen.get(id)===label)continue;
+   if(seen.has(id))throw Error('Conflicting labels for '+name);
+   seen.set(id,label);
+   const t=terms(name);docs.push({label,name,t});
+   for(const w of t)df.set(w,(df.get(w)||0)+1)
+  }
+ }
+ const weight=w=>(1+Math.log((docs.length+1)/(1+df.get(w))))*(w.includes(' ')?1.4:generic.test(w)?0.12:1);
+ for(const doc of docs){
+  doc.norm=Math.hypot(...doc.t.map(weight));
+  for(const w of doc.t){if(!index.has(w))index.set(w,[]);index.get(w).push(doc)}
+ }
+ return {index,weight,count:docs.length}
+}
+const model=train(catalogue);
+function retrieve(text){
+ const query=terms(text).filter(w=>model.index.has(w)),scores=new Map(),best=new Map();
+ const length=Math.hypot(...query.map(model.weight));
+ for(const w of query)for(const doc of model.index.get(w)){
+  if(generic.test(w))continue;
+  scores.set(doc,(scores.get(doc)||0)+model.weight(w)**2)
+ }
+ for(const [doc,dot] of scores){
+  const score=dot/(length*doc.norm);
+  if(score>(best.get(doc.label)?.score||0))best.set(doc.label,{score,label:doc.label,example:doc.name})
+ }
+ return [...best.values()].sort((a,b)=>b.score-a.score)
+}
+const decision=(label,why,kind='model')=>({label,why,kind});
+const review=why=>decision(REVIEW,why,'review');
+function guard(text){
+ if(safety.test(text)||/\bglass\b.*\b(broken|shattered|cracked)\b/.test(text))return decision('Special handling','Check the contents or condition before disposal.','protected');
+ if(sanitary.test(text))return decision('Sanitary','A sanitary item needs separate handling.','protected')
+}
+const identity=i=>keyFor([i.name,i.detail].filter(Boolean).join(' '));
+function canLearn(i){
+ const text=identity(i);
+ // A bare container or mixed assembly isn't a reusable product identity.
+ return wordsOf(text).some(w=>!generic.test(w)&&!fillers.test(w))&&!mixed.test(text)&&!/\b(with|and|or|plus)\b/.test(text)
+}
+function classify(i,state=studio){
+ const text=identity(i),profile=i.place||state.practice;
+ const locked=guard(text);if(locked)return locked;
+ if(i.override&&groups.some(g=>g[0]===i.override))return decision(i.override,'Your choice for this unit.','unit');
+ const examples=(state.examples||[]).filter(e=>e.profile===profile&&groups.some(g=>g[0]===e.category));
+ const exact=canLearn(i)&&examples.find(e=>identity(e)===text);
+ if(exact)return decision(exact.category,'You chose this category in '+profile+'.','exact');
+ const hits=retrieve(text);
+ if(mixed.test(text)||/\b(and|with|or|plus)\b/.test(text)&&hits.length>1)
+  return review('This may have more than one material. Check each part.');
+ const materials=hits.filter(h=>['Glass','Metal','Plastic','Paper & cardboard','Textiles','Wood','Rubber'].includes(h.label));
+ if(materials.length>1)return review('I found several materials. Check which part you mean.');
+ const stripped=s=>wordsOf(s).filter(x=>!fillers.test(x)).join(' ');
+ const near=canLearn(i)&&examples.find(e=>stripped(identity(e))===stripped(text)&&stripped(text)&&!generic.test(stripped(text)));
+ if(near)return decision(near.category,'Similar to your correction for “'+near.name+'” in '+profile+'.','similar');
+ const first=hits[0],second=hits[1];
+ if(/\b(iphone|ipad|macbook|smartphone|laptop|charger|tablet|keyboard)\b/.test(text)&&!/\b(cover|case|box|bag|stand|holder|packaging|sleeve|skin|wrapper)\b/.test(text))
+  return decision('Electronics','Recognised device type.');
+ if(/\b(copper|aluminium|aluminum|steel) wire\b/.test(text))return decision('Metal','Material match · metal wire');
+ if(/\b(phone|smartphone|iphone|laptop|tablet|computer|camera|pencil)\s+(cover|case|box|stand|holder|sleeve)\b/.test(text)&&!materials.length)
+  return review('What material is the accessory made of?');
+ if(/\b(box|jar|tube|bottle|wrapper|bag|container|tub|packet|cup|lid|packaging|carton)\b/.test(text)&&!materials.length&&!/\b(tin can|soda can|bubble wrap)\b/.test(text))
+  return review('What is the packaging made of?');
+ if(materials.length===1&&(!second||/\b(box|jar|tube|bottle|wrapper|bag|container|tub|packet|cup|lid|packaging|carton|cover|case)\b/.test(text)))
+  return decision(materials[0].label,'Material match · '+materials[0].example);
+ if(/\b(peel|egg shell|eggshell|core|coffee ground|food scrap|tea leaf|food waste|leftover rice)\b/.test(text))return decision('Food & garden','Matches a food or garden scrap.');
+ if(!first||first.score<.5)return review('I need the material or product type.');
+ if(second&&first.score-second.score<.18)return review('Two categories look possible. Please check the item.');
+ return decision(first.label,'Closest labelled example · '+first.example)
+}
+function categoryFor(i){return classify(i).label}
+function indexRecords(state){
+ const cache=new Map();
+ return {...state,records:state.records.map(i=>{
+  const key=JSON.stringify([i.place,i.name,i.detail,i.override]);
+  if(!cache.has(key))cache.set(key,classify(i,state).label);
+  const category=cache.get(key);
+  return category===i.category?i:{...i,category}
+ })}
+}
+function remember(state,i,category){
+ const profile=i.place||state.practice;
+ if(guard(identity(i)))return state;
+ if(!canLearn(i)||category===REVIEW||i.override)return {...state,records:state.records.map(r=>r.id===i.id?{...r,override:category||null}:r)};
+ const examples=(state.examples||[]).filter(e=>e.profile!==profile||identity(e)!==identity(i));
+ if(category&&category!==REVIEW&&groups.some(g=>g[0]===category)&&!guard(identity(i)))
+  examples.unshift({name:i.name,detail:i.detail||'',category,profile});
+ return {...state,examples}
+}
+// User-defined filing is independent of the material and handling model.
+// These are word associations for inference. They never create categories.
+const associations=[
+ ['beverage|drink|drinks|refreshment|peya|पेय','juice|soft drink|energy drink|drink|hot chocolate|chocolate milk|7up|cola|coke|pepsi|sprite|fanta|soda|lemonade|coffee|tea|chai|lassi|milkshake|shake|smoothie|buttermilk|milk|water|maaza|frooti|thums up|coconut water|nimbu pani|limca|jaljeera|जूस|चाय|दूध'],
+ ['freeze|frozen|freezer|freezing|फ्रोज़न','frozen|freeze|ice cream|icecream|ice cube|kulfi|popsicle|gelato|sorbet|french fries|ice lolly|frozen peas|फ्रोजन|आइसक्रीम'],
+ ['snack|munchies|nibbles|namkeen|नाश्ता|स्नैक्स','chip|crisps|biscuit|cookie|popcorn|brownie|cracker|chocolate|namkeen|kurkure|lays|doritos|nacho|pretzel|wafer|bhujia|samosa|chivda|makhana|granola bar|चिप्स|बिस्कुट'],
+ ['fruit|फल','apple|banana|mango|grape|orange|pear|watermelon|pineapple|papaya|kiwi|guava|सेब|केला'],
+ ['vegetable|veggies|veg|सब्जी','peas|carrot|potato|spinach|broccoli|onion|tomato|cabbage|cauliflower|capsicum|cucumber|आलू'],
+ ['dairy|दूध','milk|cheese|butter|curd|yogurt|yoghurt|paneer|cream|ghee|दही'],
+ ['spice|masala','turmeric|chilli|cumin|pepper|cardamom|haldi|jeera|coriander'],
+ ['pantry|staple|grain|grocery','flour|rice|lentil|oats|atta|dal|wheat|pasta|sugar|salt'],
+ ['stationery|writing|school','pencil|marker|notebook|pen|crayon|eraser|sketchbook|ruler|sharpener|stapler|highlighter'],
+ ['craft|art|painting|drawing','crayon|paintbrush|canvas|sketchbook|paint|acrylic|watercolour|glue|pastel|chart paper|palette|charcoal'],
+ ['toiletries|toiletry|hygiene|bathroom','soap|shampoo|toothpaste|toothbrush|conditioner|body wash|handwash|sunscreen|face wash'],
+ ['tech|gadget|device|electronic','phone|charger|cable|laptop|keyboard|computer|tablet|headphone|earbud|adapter'],
+ ['clothing|clothes|apparel|wardrobe','jeans|shirt|dress|sock|sweater|tshirt|trouser|saree'],
+ ['cleaning|cleaner','detergent|dishwash|cleaner|mop|broom|sponge|bleach|dish soap'],
+ ['tool|hardware','hammer|screwdriver|spanner|wrench|pliers|drill|screw|nail']
+];
+const fold=s=>s.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+const pathName=c=>[c.section,c.name].filter(Boolean).join(' › ');
+const folders=(state=studio,place=state.practice)=>(state.folders||[]).filter(c=>c.place===place);
+const shelfOf=(id,state=studio,place=state.practice)=>folders(state,place).find(c=>c.id===id);
+const shelfKey=i=>keyFor([i.brand,i.name].filter(Boolean).join(' '));
+const shelfTokens=s=>wordsOf(s).filter(w=>!fillers.test(w)&&!/^(item|product|stuff|supply|supplie|thing|other|box|pack|packet|bottle|bag|container|everyday|daily|misc|shelf|section|category|my|favourite|favorite|general|stock|and|for|the)$/.test(w));
+const containsPhrase=(s,p)=>p&&(' '+s+' ').includes(' '+p+' ');
+const linksByWord=new Map();
+for(const [labels,examples] of associations){
+ const values=examples.split('|').map(keyFor);
+ for(const term of labels.split('|'))linksByWord.set(keyFor(term),values)
+}
+// Each relation connects product phrases to a concept and its parent context.
+// These vocabulary links do not create inventory categories.
+const conceptData=`
+Bathroom;oral care|dental|teeth|oral hygiene;toothpaste|mouthwash|toothbrush|dental floss|floss|tongue scraper|interdental brush|tooth powder|electric toothbrush|दंत मंजन
+Bathroom;hair care|haircare|hair;shampoo|conditioner|hair mask|hair serum|hair oil|hairbrush|comb|hair dryer|hair gel|henna|शैम्पू
+Bathroom;skin care|skincare|skin|face;moisturiser|moisturizer|sunscreen|face wash|face cream|body lotion|serum|face cleanser|lip balm|night cream|body butter
+Bathroom;bathing|bath|body care|shower|body wash;soap|bath soap|hand wash|handwash|shower gel|body wash|bath salt|loofah|bath sponge|bubble bath|साबुन
+Bathroom;bath linen|linen|towels|textiles;bath towel|towel|bath mat|washcloth|hand towel|bathrobe|shower curtain
+Bathroom;sanitation|toilet supplies|sanitary|hygiene products;toilet paper|tissue roll|sanitary pads|diaper|tampon|wet wipes|toilet roll
+Bathroom;cleaning|washroom cleaning|cleaners;toilet brush|toilet cleaner|tile cleaner|drain cleaner|bathroom cleaner|disinfectant|glass cleaner|mop|floor cleaner
+Bathroom;grooming|shaving;shaver|shaving cream|aftershave|trimmer|shaving foam|nail clipper|beard comb
+Garden;seeds|seedlings|planting;seeds|seed packet|seedling|sapling|bulbs for planting|tomato seeds|marigold seeds|बीज
+Garden;plants|flowers|nursery;rose plant|fern|succulent|money plant|cactus|basil plant|tulsi|aloe vera plant|orchid|mint plant
+Garden;soil|compost|potting mix|soil care|growing media;potting mix|potting soil|cocopeat|coco peat|compost|vermicompost|mulch|perlite|topsoil|soil|garden soil|मिट्टी
+Garden;fertiliser|fertilizer|plant food|nutrients;plant food|fertiliser|fertilizer|manure|plant nutrient|neem cake|खाद
+Garden;watering|irrigation|water supplies;watering can|drip line|sprinkler|hose pipe|garden hose|hose reel|drip emitter|spray bottle|drip kit
+Garden;garden tools|gardening tools|tools|hand tools;trowel|rake|spade|garden fork|garden gloves|pruning shears|hoe|wheelbarrow|gardening gloves|lawn mower
+Garden;planters|pots|containers|pottery;terracotta pot|flowerpot|flower pot|planter|seed tray|grow bag|hanging pot|nursery pot|गमला
+Garage;tools|hand tools|toolbox;hammer|screwdriver|spanner|wrench|pliers|socket set|torque wrench|measuring tape|allen key|ratchet|mallet|workbench
+Garage;power tools|machinery;power drill|electric sander|air compressor|cordless drill|electric screwdriver
+Garage;hardware|fasteners|fixings;bolt|screw|washer|nut and bolt|wall plug|rivet|hinge|hex nut|nail|fastener|zip tie
+Garage;vehicle parts|auto parts|car parts|spares|automotive;wiper blade|spark plug|air filter|oil filter|car tyre|car battery|brake pad|windshield wiper|tyre|hubcap
+Garage;car care|washing|vehicle care;car shampoo|car wax|microfiber cloth|microfibre cloth|car polish|wheel cleaner|wash mitt
+Garage;fluids|oils|lubricants;engine oil|motor oil|grease|coolant|lubricant|brake fluid|gear oil
+Garage;electrical|electrics;extension cord|extension board|fuse|light bulb|cable tie|insulation tape|work light|multimeter
+Garage;storage|shelving;tool chest|storage bin|shelf bracket|pegboard|parts organiser
+Mall;fashion|apparel|garments|clothing;t shirt|jeans|dress|jacket|sweater|kurta|saree|blouse|trousers|hoodie|shirt|skirt|blazer
+Mall;footwear|shoes;running shoes|trainers|sneakers|sandals|boots|heels|slippers|loafers|shoes|flip flops
+Mall;electronics|tech|gadgets;smartphone|laptop|tablet|smartwatch|headphones|earbuds|usb cable|charger|power bank|television|earphones|computer mouse|keyboard|monitor|iphone
+Mall;accessories|bags|leather goods;wallet|handbag|backpack|sunglasses|belt|purse|duffel bag|scarf|luggage|suitcase
+Mall;cosmetics|beauty|makeup;lipstick|eyeliner|mascara|blush|foundation|lip gloss|eye shadow|perfume|nail polish|compact powder
+Mall;home decor|homeware|furniture|home goods;curtain|cushion|duvet|bed sheet|bedsheet|rug|vase|photo frame|table lamp|chair|sofa|dining table|mattress
+Mall;appliances|home appliances;refrigerator|washing machine|microwave|mixer grinder|induction cooktop|electric kettle|air fryer|ceiling fan
+Mall;toys|games|kids;toy car|doll|jigsaw puzzle|board game|teddy bear|building blocks|toy train|soft toy
+Mall;sports|fitness|sporting goods;football|basketball|yoga mat|tennis racket|cricket bat|badminton racket|dumbbell|skipping rope
+Mall;books|bookstore|reading;novel|textbook|comic book|dictionary|workbook|magazine|paperback
+Mall;jewellery|jewelry;necklace|earrings|pendant|bracelet|bangle
+Cafe;coffee|beans|coffee beans|coffee bar;coffee beans|arabica|robusta|roasted beans|coffee grounds|ground coffee|espresso|cappuccino|latte|americano|mocha|cold brew|coffee powder|filter coffee
+Cafe;tea|tea bar|infusions;tea leaves|tea bags|matcha|darjeeling tea|chai|green tea|masala chai|earl grey|chamomile tea
+Cafe;milk|dairy|milk alternatives;dairy milk|milk|oat milk|almond milk|soy milk|whole milk|whipping cream|cream cheese|skim milk
+Cafe;syrups|flavours|flavors|sweeteners;vanilla syrup|caramel syrup|hazelnut syrup|chocolate sauce|honey|sugar sachet|maple syrup|brown sugar|sweetener
+Cafe;bakery|pastries|baked goods;croissant|muffin|bagel|brownie|pastry|cookie|banana bread|cinnamon roll|sourdough|donut|doughnut
+Cafe;disposables|takeaway|takeout|packaging;paper cup|cup lid|coffee cup|takeaway cup|straw|paper straw|napkin|tissue paper|stirrer|takeaway box|cup sleeve|paper bag|cake box|coffee filter
+Cafe;equipment|machines|barista tools;coffee grinder|espresso machine|milk frother|coffee machine|tamper|milk pitcher|coffee scale|blender|coffee press|pour over dripper
+Cafe;beverages|drinks|cold drinks;lemonade|iced tea|cold coffee|iced coffee|smoothie|fruit juice|milkshake|juice|iced latte|espresso tonic
+Restaurant;produce|vegetables|fresh produce|greens;tomato|onion|potato|lettuce|carrot|capsicum|garlic|cucumber|broccoli|cabbage|spinach|lemon|ginger|fresh basil|fresh coriander|प्याज|आलू|टमाटर
+Restaurant;pantry|dry goods|staples|grains|groceries;basmati rice|rice|flour|pasta|lentils|chickpeas|salt|atta|dal|maida|sugar|oats|bread crumbs|चावल
+Restaurant;spices|seasoning|masala;turmeric|cumin|coriander powder|cardamom|black pepper|garam masala|red chilli powder|clove|cinnamon|oregano|paprika|haldi|jeera|हल्दी
+Restaurant;protein|meat|poultry|seafood;chicken breast|mutton|fish fillet|prawns|tofu|eggs|salmon|chicken|fish|shrimp|lamb
+Restaurant;dairy|chilled;paneer|butter|milk|cream|cheddar|mozzarella|cheese|yogurt|curd|ghee|पनीर
+Restaurant;frozen|freezer|freeze;frozen peas|frozen vegetables|frozen fries|ice cream|frozen paratha|frozen corn|frozen momos
+Restaurant;condiments|sauces|dressing;ketchup|mayonnaise|soy sauce|mustard|chilli sauce|hot sauce|vinegar|salad dressing|tomato sauce|pesto
+Restaurant;cookware|kitchenware|utensils;frying pan|saucepan|stockpot|wok|ladle|spatula|mixing bowl|pressure cooker|kadai|tawa|whisk|baking tray
+Restaurant;tableware|crockery|cutlery|dinnerware;dinner plate|plate|soup bowl|fork|spoon|tumbler|serving dish|wine glass|saucer
+Restaurant;cleaning|housekeeping|sanitation;dish soap|dishwasher tablets|dishwashing liquid|kitchen sponge|scrub pad|floor cleaner|kitchen cleaner|dishcloth|bin liner|trash bag
+Restaurant;packaging|takeout|takeaway;food container|paper bag|pizza box|cling film|aluminium foil|takeaway box|meal tray|foil container
+`.trim().split('\n').map(row=>row.split(';'));
+const cleanFold=s=>fold(String(s||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const contextOf=s=>cleanFold(s).replace(/\bgardening\b/g,'garden').replace(/\b(?:coffee shop|coffeehouse)\b/g,'cafe').replace(/\b(?:washroom|restroom)\b/g,'bathroom').replace(/\bworkshop\b/g,'garage').replace(/\b(?:store|retail)\b/g,'mall');
+const concepts=conceptData.map(([domain,names,terms])=>({domain:domain.toLowerCase(),names:names.split('|').map(keyFor),terms:terms.split('|').map(keyFor)}));
+const profileFor=(state=studio,place=state.practice)=>(state.profiles||[]).find(p=>p.place===place)||{place,reviewFirst:false,keepChat:false,events:[],chats:[]};
+function withProfile(state,patch,place=state.practice){
+ return {...state,profiles:[{...profileFor(state,place),...patch,place},...(state.profiles||[]).filter(p=>p.place!==place)]}
+}
+const confidenceNames=['Uncertain','Tentative','Likely','Direct'];
+function folderPlan(state,place){
+ const choices=folders(state,place),map=new Map(),byId=new Map(choices.map(c=>[c.id,c])),memory=new Map(),policy=new Map(),prefs=profileFor(state,place);
+ function link(phrase,entry){
+  if(!phrase)return;
+  const first=phrase.split(' ')[0];
+  if(!map.has(first))map.set(first,[]);
+  map.get(first).push({...entry,phrase})
+ }
+ for(const c of choices){
+  const id=c.id,names=shelfTokens(c.name),label=keyFor(cleanFold(c.name)),context=contextOf(c.section+' '+place);
+  const matches=concepts.filter(g=>g.names.includes(label)||g.names.some(n=>label===g.domain+' '+n));
+  const scoped=matches.filter(g=>containsPhrase(context,g.domain));
+  for(const g of scoped.length?scoped:matches){
+   for(const t of g.terms)link(t,{id,kind:'concept',domain:g.domain,local:scoped.length>0})
+  }
+  if(names.length)link(names.join(' '),{id,kind:'name',names});
+  for(const h of c.hints||[])link(keyFor(h),{id,kind:'hint'});
+  if(!scoped.length)for(const w of names)for(const t of linksByWord.get(w)||[])link(t,{id,kind:'related'});
+ }
+ for(const e of state.lessons||[]){
+  if(e.place!==place||!byId.has(e.to))continue;
+  memory.set((e.section?cleanFold(e.section)+'|':'')+e.key,e.to);
+  if(e.section)continue;
+  const ref=[...new Set(shelfTokens(e.key))];
+  if(ref.some(w=>!generic.test(w)))link(ref.join(' '),{id:e.to,kind:'similar',names:ref})
+ }
+ // Compare agreement on distinct reviewed products. Repeated votes on one
+ // product cannot disable a method for the entire section.
+ const seen=new Set();
+ for(const e of prefs.events||[]){
+  if(!e.from||!e.to||!byId.has(e.from)||!byId.has(e.to)||!['concept','related','similar','name','hint'].includes(e.method))continue;
+  const k=e.from+'|'+e.method,obs=k+'|'+e.key;
+  if(seen.has(obs))continue;
+  seen.add(obs);
+  const v=policy.get(k)||{ok:0,n:0};v.n++;if(e.from===e.to)v.ok++;policy.set(k,v)
+ }
+ return {choices,byId,map,memory,policy,prefs}
+}
+function suggest(i,state=studio,plan=folderPlan(state,i.place||state.practice)){
+ const none=(why,extra={})=>({id:'',why,band:0,method:'unknown',...extra});
+ if(!plan.choices.length)return none('Create your own categories to start organising.');
+ const key=shelfKey(i),section=cleanFold(i.section),name=keyFor(i.name);
+ const allowed=id=>plan.byId.has(id)&&(!section||cleanFold(plan.byId.get(id).section)===section);
+ if(i.filing!==undefined&&(!i.filing||allowed(i.filing)))return {id:i.filing,why:'Your selection',band:i.filing?3:0,method:'selection'};
+ const learned=(section&&plan.memory.get(section+'|'+key))||plan.memory.get(key);
+ if(learned&&allowed(learned))return {id:learned,why:'Remembered from a previous choice',band:3,method:'memory'};
+ const fullPack=/\b(?:packet|bag|box|bottle|tub|can|carton|jar) of\b/.test(name)&&!/(?:empty|discarded|used)/.test(name);
+ const packaging=!fullPack&&/\b(empty|wrapper|peel|residue|scrap|waste|carton|packaging|lid|tub|shell|can|jar|bottle|packet|bag|box)\b/.test(name);
+ const protectedType=guard(name),waste=i.type===stages[2],tokens=shelfTokens(key),type=i.category?keyFor(i.category):'';
+ const best=new Map();
+ function match(edge,score,why){
+  const id=edge.id;
+  if(!best.has(id)||best.get(id).score<score)best.set(id,{id,score,why,method:edge.kind})
+ }
+ for(const word of new Set((key+' '+type).split(' '))){
+  for(const edge of plan.map.get(word)||[]){
+   if(!allowed(edge.id))continue;
+   const t=edge.phrase,k=edge.kind;
+   if(k==='name'){
+    if(packaging&&!edge.names.some(w=>/^(wrapper|waste|packaging|recycling|container|scrap)$/.test(w)))continue;
+    if(edge.names.every(w=>tokens.includes(w)))match(edge,76+edge.names.length,'Matches the category name');
+    else if(type&&containsPhrase(type,t))match(edge,42,'Matches the product type');
+    continue
+   }
+   if(k==='similar'){
+    if(!waste&&!packaging&&tokens.length<=edge.names.length+2&&edge.names.every(w=>tokens.includes(w)))match(edge,86,'Similar to your choice · '+t);
+    continue
+   }
+   if(!containsPhrase(key,t))continue;
+   const size=t.split(' ').length;
+   if(k==='hint'){match(edge,96+size,'Matches your example · '+t);continue}
+   if(waste||/\b(empty|discarded|wrapper|residue|scrap|waste)\b/.test(name))continue;
+   if(k==='concept'){
+    if(packaging&&size<2||protectedType&&!guard(t))continue;
+    match(edge,56+size*5+(size>1?8:0)+(edge.local?10:0),edge.domain+' · '+t);
+   }else if(!packaging&&!protectedType){
+    const tags=shelfTokens(plan.byId.get(edge.id).name);
+    const cold=tags.some(w=>['freeze','freezer','frozen'].includes(w))&&/\b(frozen|freeze)\b/.test(name);
+    const drink=tags.some(w=>['drink','beverage'].includes(w))&&/\b(juice|smoothie|cola|shake)\b/.test(name);
+    match(edge,cold?89:drink?72:50+size*4,'Related product · '+t)
+   }
+  }
+ }
+ const rank=[...best.values()].sort((a,b)=>b.score-a.score);
+ if(!rank.length)return none(section?'No match in this section. Check its name or teach an example.':'No clear match yet. Choose a category to teach ROOT.');
+ const a=rank[0],gap=rank[1]?a.score-rank[1].score:100;
+ if(gap<4)return none('More than one category fits. Choose one to teach ROOT.',{method:'tie'});
+ const evidence=plan.policy.get(a.id+'|'+a.method);
+ const band=a.score>=95?3:a.score>=54&&gap>=7?2:1;
+ const watch=evidence&&evidence.n>=4&&evidence.ok*2<evidence.n;
+ if(watch||plan.prefs.reviewFirst&&band<2)return none(watch?'Repeated corrections here. Please verify the suggestion.':'Review requested for a tentative match.',{candidate:a.id,method:a.method,band:1});
+ return {...a,band}
+}
+function fileRecords(state){
+ const plans=new Map(),cache=new Map();
+ return {...state,records:state.records.map(i=>{
+  const place=i.place||state.practice;
+  if(!plans.has(place))plans.set(place,folderPlan(state,place));
+  const key=JSON.stringify([place,i.brand,i.name,i.category,i.filing,i.type]);
+  if(!cache.has(key))cache.set(key,suggest(i,state,plans.get(place)));
+  const next=cache.get(key);
+  return {...i,folder:next.id,folderReason:next.why}
+ })}
+}
+function recordJudgment(state,i,id){
+ const place=i.place||state.practice,key=shelfKey(i);
+ if(!key||!shelfOf(id,state,place))return state;
+ const before=suggest({...i,filing:undefined},state);
+ const from=before.id||before.candidate||'',method=before.method;
+ const tip=from===id?'Keep this match.':!from?'Use this label when this product returns.':method==='similar'?'A similar name meant something different. Prefer the exact choice.':'The earlier match was corrected. Prefer the selected category.';
+ const e={key,name:[i.brand,i.name].filter(Boolean).join(' '),from,to:id,method,why:before.why,band:before.band,tip,at:Date.now(),section:i.section||''};
+ const prefs=profileFor(state,place);
+ return withProfile(state,{events:[e,...prefs.events].slice(0,600)},place)
+}
+function learnFolder(state,i,id){
+ const place=i.place||state.practice,key=shelfKey(i);
+ if(!key||!shelfOf(id,state,place))return state;
+ const section=i.section||'';
+ const lessons=(state.lessons||[]).filter(e=>e.place!==place||e.key!==key||cleanFold(e.section)!==cleanFold(section));
+ lessons.unshift({place,key,to:id,section});
+ return {...recordJudgment(state,i,id),lessons}
+}
+function assignFolder(i,id){
+ if(id&&!shelfOf(id))return false;
+ let next=studio;
+ if(id)next=learnFolder(next,i,id);
+ else next={...next,lessons:(next.lessons||[]).filter(e=>e.place!==studio.practice||e.key!==shelfKey(i)||e.section)};
+ next={...next,records:next.records.map(r=>r.id===i.id?{...r,filing:id||''}:r)};
+ return save(next)
+}
+function findFolder(name){
+ const query=fold(name.replace(/\s*(?:>|\/|→)\s*/g,' › '));
+ const matches=folders().filter(c=>fold(c.name)===query||fold(pathName(c))===query);
+ if(matches.length===1)return matches[0];
+ const byPath=folders().filter(c=>c.section&&fold(c.section+' '+c.name)===query);
+ return byPath.length===1?byPath[0]:null
+}
+function partsOf(raw){return raw.split(/[,;\n]+/).map(s=>s.trim().replace(/\s+/g,' ')).filter(Boolean)}
+function defineFolders(section,raw,examples='',edit=''){
+ section=section.trim().replace(/\s+/g,' ');
+ if(!section&&!edit){const pair=raw.match(/^(.+?)\s*(?:>|:|›|→)\s*(.+)$/);if(pair){section=pair[1].trim();raw=pair[2]}}
+ section=folders().find(c=>fold(c.section)===fold(section))?.section||section;
+ const names=partsOf(raw),hints=partsOf(examples),place=studio.practice;
+ const error=text=>({error:text});
+ if(!names.length||names.length>35||[...names,...(section?[section]:[])].some(x=>!clean(x,60)||/[›→]/.test(x)))return error('Use 1–35 names, each up to 60 characters. Leave out arrows.');
+ if((edit||hints.length)&&names.length!==1)return error('Edit or teach one category at a time.');
+ if(hints.some(h=>!clean(h,90)))return error('Shorten each example to 90 characters.');
+ if(edit&&!shelfOf(edit))return error('Choose a category in this place.');
+ const list=[...(studio.folders||[])],added=[];
+ for(const name of names){
+  const exists=list.find(c=>c.place===place&&fold(c.section)===fold(section)&&fold(c.name)===fold(name)&&c.id!==edit);
+  if(exists){if(edit||names.length===1)return error('That category already exists in this section.');continue}
+  const c={id:edit||uid(),place,section,name,hints};
+  if(edit)list[list.findIndex(x=>x.id===edit)]=c;else list.push(c);
+  added.push(c)
+ }
+ if(!added.length)return error('Those categories already exist.');
+ if(!save({...studio,folders:list}))return error('Could not save. Check browser storage.');
+ pendingAction=null;intake=null;
+ return {added,info:(edit?'Updated ':'Created ')+added.map(pathName).join(', ')+'.'}
+}
+function removeFolder(id){
+ if(!shelfOf(id))return false;
+ const result=save({...withProfile(studio,{events:profileFor().events.filter(e=>e.to!==id&&e.from!==id)}),folders:studio.folders.filter(c=>c.id!==id),lessons:(studio.lessons||[]).filter(e=>e.to!==id),
+ records:studio.records.map(i=>i.folder===id||i.filing===id?{...i,filing:undefined}:i)});
+ if(result){intake=null;pendingAction=null}
+ return result
+}
+
+studio=fileRecords(indexRecords(studio));
+
+const sources=[
+ ['India · Four waste streams',source,'Government guide • How to separate household waste at the source.'],
+ ['Global Waste Management Outlook','https://www.unep.org/ietc/resources/report/global-waste-management-outlook-2024','UNEP report • Explore future waste projections and prevention.'],
+ ['What a Waste 3.0','https://www.worldbank.org/ext/en/topic/urban-development/solid-waste-management','World Bank book & data • Compare waste systems across countries.'],
+ ['Common recyclables','https://www.epa.gov/recycle/how-do-i-recycle-common-recyclables','US EPA reference • Materials and contamination. Local services vary.'],
+ ['From bin to new product','https://www.epa.gov/circulareconomy/us-recycling-system','US EPA guide • Collection, processing and manufacturing.'],
+ ['Home composting','https://www.epa.gov/recycle/composting-home','US EPA guide • How food scraps and dry leaves break down.'],
+ ['The Circular Economy Show','https://www.ellenmacarthurfoundation.org/circular-economy-podcast/overview','Podcast • How businesses design for reuse and recovery.'],
+ ['Taking on plastic pollution','https://www.unep.org/en/news-and-stories/video/close-how-one-young-person-taking-plastic-pollution','UNEP short documentary • A youth advocate from Bangladesh follows global plastics negotiations.']
+];
+for(const [title,url,desc] of sources){
+ const a=el('a',title+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';
+ a.append(el('small',desc));$('links').append(a);
+}
+function answer(text,ref){return {text,source:sources[ref]?.[1],title:sources[ref]?.[0]}}
+const topics=[
+ [/batter(y|ies)|power bank/i,'batteries','Keep batteries separate from household bins. Ask an authorised battery collection service which types it accepts.','Use a dedicated collection service. Leave damaged batteries to a qualified handler.',3],
+ [/\bpaint\b|solvent|chemicals?|bleach|medicine|thermometer|bulbs?|unknown residue|contaminat|syringe|sharps|uncured|mould|mold/i,'special care','Keep this separate. In India, paint cans, bulbs and medicines go to authorised agencies or designated centres. Check your exact item with the local authority.','Skip reuse and ordinary recycling. Ask the authorised collector about this exact product.',0],
+ [/diaper|napp(y|ies)|sanitary (pad|towel|napkin)|tampon|condom/i,'sanitary waste','In India, securely wrap used sanitary items and store them separately for sanitary waste collection.','Keep used sanitary items out of recycling and compost.',0],
+ [/broken glass|shattered|mirror|ceramic|crockery/i,'fragile items','Keep this out of ordinary bottle and jar recycling. Ask your collector for their separate handling instructions.','Check with the collection service before handling this as a recyclable.',3],
+ [/phone|laptop|charger|electronic|headphone|earbud|keyboard|cable|e[- ]?waste/i,'electronics','Try the manufacturer’s take-back service or an authorised e-waste collector. Keep electronics separate from ordinary bins.','If it still works, consider repair or donation. Remove personal data before passing it on.',3],
+ [/plastic (bags?|film|wrap)|wrappers?|sachets?|chips packets?|bubble wrap/i,'flexible packaging','Keep clean film separate from rigid packaging. Check for a collection point that accepts that exact film or multilayer wrapper.','Reuse a clean, intact bag for carrying items. Avoid buying an extra bag.',3],
+ [/ice[ -]?cream (tub|container|box)|yogh?urt (pot|tub|cup)|plastic tubs?\b/i,'tubs','Is it rigid plastic or coated paper? A clean plastic tub goes with dry waste in India. Check whether your collector accepts tubs and lids separately. Coated paper needs its own acceptance check.','If it’s a clean, intact plastic tub, dry it and use it for spare chargers, buttons or stationery. Want me to save it for reuse?',0],
+ [/paper cup|lined cup|beverage carton|milk carton|tetra pak|coated paper/i,'coated packaging','These may have bonded layers. Empty the container and check whether your local service accepts lined cups or cartons separately.','Choose a returnable container next time if one is available.',3],
+ [/plastic|pet bottles?|hdpe|shampoo bottle|polypropylene|water bottle/i,'plastic','Empty it and remove residue. Keep it dry. A resin number identifies the material but does not guarantee local recycling. Check that the collector accepts this shape.','Use a clean, intact household container for non-food storage. Never reuse chemical packaging.',3],
+ [/glass|jam jar|jar\b/i,'glass','Sort empty glass bottles and jars with dry waste in India. Ask about lid separation. Window glass and ceramics need separate checks.','An intact, washed jar makes a good holder for pens or buttons.',0],
+ [/tin can|soda can|metal|alumin|steel|foil/i,'metal','Empty cans and separate them as dry waste. Check local acceptance for clean foil. Paint and chemical cans need separate handling.','Try a reusable container next time. Keep sharp-edged cans out of craft projects.',0],
+ [/pizza box|greasy paper|soiled cardboard/i,'food-stained cardboard','Separate clean cardboard from greasy or food-covered parts. Ask your collector whether those parts are accepted for composting.','Use the clean lid as a template or for a packing insert.',3],
+ [/paper|cardboard|notebook|carton|newspaper/i,'paper and cardboard','Keep clean, dry paper separate from wet scraps. Flatten boxes and check the collector’s rules for coated paper.','Use clean card for drawer dividers or labels. Save blank paper backs for notes.',0],
+ [/textile|shirt|cloth|fabric|cotton|towel|jeans|denim|yarn/i,'textiles','Offer wearable pieces for donation or check which fabrics a textile collector accepts.','Repair small tears or turn clean worn cotton into cleaning cloths.',3],
+ [/fruit|vegetable|peels?|food scrap|banana|tea leaves|coffee grounds|apple core|kitchen waste|flowers?|leftovers?/i,'food scraps','Separate food scraps as wet waste. Fruit and vegetable scraps can go into a suitable compost system. Keep packaging out.','For suitable plant scraps, mix in dry leaves and maintain airflow and moisture. Avoid meat, fats and dairy in a basic backyard pile.',5],
+ [/wood|rubber/i,'wood or rubber','These are dry waste under India’s rules. Check local drop-off options, especially for treated wood or tyres.','Save clean, untreated offcuts for small repairs.',0]
+];
+function topicOf(q){
+ const locked=guard(keyFor(q));
+ if(locked)return locked.label==='Sanitary'?topics[2]:topics[0][0].test(q)?topics[0]:topics[1];
+ return topics.find(t=>t[0].test(q))
+}
+let topic=null,mode='',pendingAction=null,lastReply=null,quiz=false;
+function here(){return studio.records.filter(i=>i.place===studio.practice)}
+function refreshPlaces(){
+ $('placeLabel').textContent=studio.practice;$('placeList').replaceChildren();
+ for(const p of studio.places){
+  const b=el('button',p,p===studio.practice?'primary':'');
+  b.onclick=()=>{$('placeNote').textContent=changePlace(p,false);if(studio.practice===p)$('places').close()};
+  $('placeList').append(b);
+ }
+}
+function changePlace(label,create){
+ const name=clean(label,32);
+ if(!name)return 'Use a place name up to 32 characters.';
+ const existing=studio.places.find(p=>p.toLowerCase()===name.toLowerCase());
+ if(!existing&&!create)return 'That place is missing. Say create place followed by the name.';
+ if(watchTimer)disconnect();
+  for(const id of ['brain','bulk','shelves','inventory','add'])if($(id).open)$(id).close();
+  $('productName').value='';$('productName').oninput();$('learnStatus').textContent='';
+ if(!save({...studio,practice:existing||name,places:existing?studio.places:[...studio.places,name]}))return 'I couldn’t save the place.';
+ resetTurn();$('followups').replaceChildren();$('chatlog').replaceChildren();
+ refreshPlaces();return 'You’re in '+studio.practice+'.';
+}
+$('place').onclick=()=>$('places').showModal();
+$('newPlace').onsubmit=e=>{e.preventDefault();const val=$('placeName').value.trim();$('placeNote').textContent=changePlace(val,true);if(studio.practice.toLowerCase()===val.toLowerCase()){$('places').close();$('placeName').value=''}};
+function advice(i,reuse=i.type===stages[1]){
+ const d=classify(i),text=i.name+' '+(i.detail||'');
+ if(d.label===REVIEW)return d.why+' Confirm the category in inventory first.';
+ if(d.label==='Special handling'||d.label==='Sanitary')return groups.find(g=>g[0]===d.label)[2];
+ if(/\bplastic tubes?\b/i.test(text))return 'Check the contents, residue and material layers before choosing a collection route.';
+ const t=topicOf(text);
+ if(t&&!['exact','similar','unit'].includes(d.kind)&&!(/\bjar\b/i.test(text)&&d.label!=='Glass'))return t[reuse?3:2];
+ return groups.find(g=>g[0]===d.label)[2];
+}
+
+const counts=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
+function parseItem(s){
+ const m=s.trim().match(/^(?:(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|a|an)\s+)?(.+)$/i);
+ if(!m)return {};
+ let n=m[1]?.toLowerCase();return {n:!n||/^an?$/.test(n)?1:/^\d+$/.test(n)?Number(n):counts.indexOf(n),name:clean(m[2].replace(/\s+(?:to|in|into) (?:my |the )?(?:inventory|stock)$/i,''),100)};
+}
+const normal=s=>s.toLowerCase().replace(/[^a-z0-9\p{L}]+/gu,' ').trim().split(/\s+/).map(x=>x==='batteries'?'battery':x==='glass'?'glass':x.length>3?x.replace(/s$/,''):x);
+const matches=(i,words)=>words.every(t=>normal([i.brand,i.name].filter(Boolean).join(' ')).includes(t));
+const fullName=i=>i.brand&&!i.name.toLowerCase().includes(i.brand.toLowerCase())?i.brand+' '+i.name:i.name;
+function summary(rows){
+ const list=new Map();
+ for(const i of rows){const label=fullName(i)+(i.size?' ('+i.size+')':'');list.set(label,(list.get(label)||0)+1)}
+ return [...list].map(([name,n])=>n+' × '+name).join(', ');
+}
+function day(offset=0){
+ const d=new Date();d.setDate(d.getDate()+offset);
+ return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+}
+function propose(prompt,apply){
+ pendingAction={apply,expires:Date.now()+60000};
+ return answer(prompt+' Say yes or cancel.');
+}
+function stockReply(q){
+ const amazon=/amazon/.test(q),when=/yesterday/.test(q)?day(-1):/today/.test(q)?day():'';
+ const purchase=/bought|purchased|ordered/.test(q),delivery=/arrived|delivered|deliveries/.test(q);
+ let rows=here().filter(i=>amazon?i.origin==='Amazon India':i.type===stages[0]);
+ const exclude=new Set(normal('bought todays hey root hi hello please tell me that if do did can could would you i my we us our have has had that those these is are there available any some got left still in on at of from for the a an and how many much count number quantity brand which what whats show list check inventory stock stocked item product purchase purchased bought order ordered today yesterday amazon india delivery deliveries delivered arrived added all right now hand currently remaining bars bar'));
+ const words=normal(q).filter(t=>t&&!exclude.has(t));
+ if(words.length)rows=rows.filter(i=>matches(i,words));
+ let qualifier=amazon?'from Amazon India':'in stock';
+ if(when){
+  const scope=purchase?'purchaseDate':delivery?'deliveryDate':'logged';
+  const label=scope==='purchaseDate'?'purchased':scope==='deliveryDate'?'delivered':'logged';
+  const suffix=when===day()?'today':'yesterday';
+  const dated=rows.filter(i=>i[scope]===when);
+  const unknown=rows.filter(i=>!i[scope]);
+  if(!dated.length&&unknown.length&&scope!=='logged'){
+   const logged=unknown.filter(i=>i.logged===when);
+   return answer('I can’t verify the '+(purchase?'purchase':'delivery')+' date. '+(logged.length?'Logged '+suffix+' '+qualifier+' — '+summary(logged)+'.':'No matching entries logged '+suffix+'.'));
+  }
+  rows=dated;qualifier+=' '+label+' '+suffix;
+ }
+ if(!rows.length)return answer(amazon?'I don’t see matching Amazon India imports here. I can only check imported deliveries, not your live account.':'I couldn’t find '+(words.join(' ')||'any items')+' in stock in '+studio.practice+'.');
+ const still=rows.filter(i=>i.type===stages[0]).length;
+ return answer((amazon?'I found ':'You have ')+rows.length+' '+(rows.length===1?'unit':'units')+' '+qualifier+' — '+summary(rows)+'.'+(amazon&&still!==rows.length?' '+still+' still in stock.':''));
+}
+let intake=null;
+function clarification(item,text){
+ if(/\b(not|maybe|possibly|either|or|unsure|unknown)\b/i.test(text)&&!guard(keyFor(text)))return REVIEW;
+ const q=keyFor(text.replace(/^(?:it(?:'s| is|s)|they are|made of|it is made of|the material is|its made of)\s+/i,''));
+ if(/^(skip|unknown|unsure|not sure|i dont know|i don t know|review|save for review|mixed|mixed material)$/.test(q))return REVIEW;
+ const label=groups.find(g=>keyFor(g[0])===q)?.[0];
+ if(label)return label;
+ const candidate=classify({name:q});
+ if(candidate.label===REVIEW)return null;
+ return candidate.label
+}
+function explainItem(item){
+ const d=classify(item);
+ return fullName(item)+' → '+d.label+'. '+d.why
+}
+let draftSection=null;
+function categoryCommand(original){
+ if(/^(?:show|open) (?:the )?(learning log|memory|bulk catalogue)$/i.test(original)){(original.toLowerCase().includes('bulk')?$('openBulk'):$('openBrain')).onclick();return answer('Opened.')}
+ if(/^(what should (you|root) learn|what needs review|what should i review)/i.test(original)){const gap=gapList()[0];return answer(gap?'Check '+gap.i.name+' first. '+gap.r.why:'No open stock questions here.')}
+ if(draftSection){
+  const draft=draftSection;draftSection=null;
+  if(/^(cancel|stop|no)$/i.test(original))return answer('Cancelled. Nothing changed.');
+  if(draft.place===studio.practice&&Date.now()<draft.until&&!/^(create|add|list|show|open|switch|how|what|mark|check|classify) /i.test(original)){
+   const res=defineFolders(draft.name,original.replace(/\s+and\s+/gi,', '));return answer(res.error||res.info)
+  }
+ }
+ const create=original.match(/^(?:create|add|make)(?: a| new)? (?:section|category|categories)\s+(.+)$/i);
+ if(create){
+  const raw=create[1],under=raw.match(/^(.+?)\s+(?:under|in|inside)\s+(.+)$/i);
+  const split=raw.match(/^(.+?)\s*(?:>|→|:|\/|\bwith(?: categories)?\s+)\s*(.+)$/i);
+  if(/\bsection\b/i.test(original)&&!split&&!under){draftSection={name:raw,place:studio.practice,until:Date.now()+60000};return answer('What categories belong in '+raw+'? Separate them with commas, or say cancel.')}
+  const section=under?under[2]:split?split[1]:'',names=(under?under[1]:split?split[2]:raw).replace(/\s+and\s+/gi,', ');
+  const result=defineFolders(section,names);
+  return answer(result.error||result.info)
+ }
+ if(/^(show|list|open|manage)( my)? (categories|sections)$/i.test(original)){
+  if(/^(open|manage)/i.test(original))openFolders();
+  return answer(folders().map(pathName).join(', ')||'No categories here yet. Try “Create section Kitchen with Beverages, Freeze items, Snacks”.')
+ }
+ const show=original.match(/^(?:show|list|what(?:’s|'s| is| do (?:we|i) have))(?: all| my)?(?: items| products| stock)? (?:in|under) (.+)$/i);
+ if(show){
+  const query=fold(show[1]),category=findFolder(show[1]);
+  const matches=folders().filter(c=>category?c.id===category.id:fold(c.section)===query);
+  if(matches.length){
+   const rows=here().filter(i=>matches.some(c=>c.id===i.folder)&&i.type===stages[0]);
+   return answer(rows.length?rows.length+' in stock · '+summary(rows):'Nothing in stock there yet.')
+  }
+ }
+ return null
+}
+function folderDescription(e){
+ if(e.fixedFolder)return pathName(shelfOf(e.fixedFolder));
+ const guess=suggest(e);
+ return guess.id?pathName(shelfOf(guess.id)):'Unfiled'
+}
+
+function prepareAddition(batch,position=0){
+ while(position<batch.length){
+  const entry=batch[position],d=classify(entry);
+  if(folders().length&&entry.type===stages[0]){
+   if(!entry.fixedFolder&&!entry.skipFolder&&!suggest(entry).id){
+    intake={filing:true,batch,position,expires:Date.now()+60000,place:studio.practice};
+    return answer('Where should I file '+entry.name+'? Choose '+folders().slice(0,6).map(c=>findFolder(c.name)?c.name:pathName(c)).join(', ')+', or say “skip” to leave it unfiled.')
+   }
+  }else if(d.label===REVIEW&&!entry.choice){
+   intake={batch,position,expires:Date.now()+60000,place:studio.practice};
+   return answer(entry.name+' — '+d.why+' Say a material like glass, plastic or metal. Say “skip” to save for review, or “cancel”.')
+  }
+  position++
+ }
+ const place=studio.practice;
+ const items=batch.map(e=>e.n+' × '+e.name+' ('+(folders().length?folderDescription(e):e.choice||classify(e).label)+')').join(', ');
+ const learning=batch.some(e=>e.choice&&e.choice!==REVIEW&&canLearn(e));
+ turn.action={kind:'add',batch};
+ return propose('Add '+items+' · '+stageName(batch[0].type)+' · '+place+'?'+(learning?' I’ll remember the category here.':''),()=>{
+  if(studio.practice!==place)return 'The place changed. Nothing saved.';
+  let next=studio;const records=[];
+  for(const e of batch){
+   if(e.fixedFolder)next=learnFolder(next,e,e.fixedFolder);
+   if(e.choice&&e.choice!==REVIEW&&canLearn(e))next=remember(next,e,e.choice);
+   for(let j=0;j<e.n;j++)records.push({...record(e.name,'','Conversation',e.type),purchaseDate:e.purchaseDate,filing:e.fixedFolder||undefined,override:e.choice&&!canLearn(e)?e.choice:null})
+  }
+  return save({...next,records:[...records,...next.records]})?'Added '+items+'.':'I couldn’t save that.'
+ })
+}
+function continueIntake(message){
+ const current=intake;intake=null;
+ if(!current||current.place!==studio.practice||Date.now()>current.expires)return answer('That request expired. Please start again.');
+ if(/^(no|cancel|stop|never mind)$/i.test(message))return answer('Cancelled. Nothing saved.');
+ if(/^(add |store |create |switch |open |show |mark |check |what |how |classify |sort |do we |i bought )/i.test(message))return null;
+ const item=current.batch[current.position];
+ if(current.filing){
+  const found=findFolder(message.replace(/^(?:(?:put|file) (?:it|them) )?(?:in|under) /i,''));
+  if(!found&&!/^(skip|unknown|unsure|unfiled|not sure)$/i.test(message)){
+   intake=current;
+   return answer('Please choose a category by name or section, like '+pathName(folders()[0])+', or say “skip”.')
+  }
+  for(const other of current.batch)if(shelfKey(other)===shelfKey(item)){
+   other.fixedFolder=found?.id;other.skipFolder=!found
+  }
+  return prepareAddition(current.batch,current.position+1)
+ }
+ const label=clarification(item,message);
+ if(!label){intake=current;return answer('I’m unsure about '+item.name+'. Say its material, “skip” or “cancel”.')}
+ item.choice=label;
+ for(const other of current.batch)if(identity(other)===identity(item))other.choice=label;
+ return prepareAddition(current.batch,current.position+1)
+}
+function addByName(raw,purchase){
+ const waste=/^(waste|trash)[: ]/i.test(raw),left=/^(leftover|scrap)[: ]/i.test(raw);
+ const type=waste?stages[2]:left?stages[1]:stages[0];
+ let fixedFolder;
+ const suffix=raw.match(/^(.+?)\s+(?:to|in|under|into)\s+(.+)$/i);
+ if(suffix&&folders().length&&!/^(?:my |the )?(inventory|stock)$/i.test(suffix[2])){
+  const target=findFolder(suffix[2]);
+  if(!target)return answer('I couldn’t identify “'+suffix[2]+'”. Name an existing category or create one first.');
+  raw=suffix[1];fixedFolder=target.id
+ }
+ const parts=raw.replace(/^(?:waste|trash|leftover|scrap)[: ]+/i,'').split(/\s*,\s*(?:and\s+)?|\s+and\s+(?=(?:\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+)/i);
+ const batch=parts.map(s=>({...parseItem(s),type,fixedFolder,purchaseDate:purchase?day():''}));
+ if(batch.some(e=>!e.name||!Number.isInteger(e.n)||e.n<1)||batch.reduce((n,e)=>n+e.n,0)>100)
+  return answer('Give me a name for each item and add up to 100 units at a time.');
+ if(batch.some(e=>/\band\b/i.test(e.name)))return answer('Separate items with commas or give each a quantity, like “add two jars and one notebook”.');
+ return prepareAddition(batch)
+}
+
+// Conversation turns use local language retrieval for read-only intents.
+// Writes always pass through a separate explicit confirmation state.
+const intentExamples={
+ drinks:['anything to drink','what drinks do we have','what can i drink','what beverages are left','i am thirsty','im thirsty','got any drinks','do we have something to sip','what can i offer my guests to drink','peene ko kya hai'],
+ snacks:['i am hungry','im hungry','something to snack on','got any snacks','what snacks do i have','anything to munch on','what can i nibble on','kuch khane ko hai'],
+ reuse:['what can i make from leftovers','what could i reuse','show me my scraps','what can i use again','any ideas for my leftovers','i feel like making something','can we make something with scraps'],
+ overwhelmed:['this is a mess','i dont know where to start','help me get organised','im overwhelmed','my room is a mess','where should i start','this is overwhelming'],
+ hello:['how are you','whats up','hey there','hi buddy','hello friend','how is it going','how are you doing','kaise ho','hows it going'],
+ why:['why do you think so','how do you know','how did you know that','where did you get that from','why did you say that'],
+ count:['how many are left','how much is left','how many now','whats left now','how many of those','how many of them','how many are there','and now','what about the rest','kitne bache hain'],
+ repeat:['i missed that','come again','say that again','can you repeat that','repeat that','repeat'],
+ reset:['new topic','start over','forget this conversation','lets start again','clear context'],
+ thanks:['thanks buddy','thank you so much','cheers','much appreciated','that helped','youre the best','thanks a ton','shukriya']
+};
+function intentVector(s){
+ const w=wordsOf(s),features=[...w,...w.slice(1).map((b,j)=>w[j]+' '+b)];
+ return new Set(features)
+}
+const localIntents=(()=>{
+ const examples=[],df=new Map();
+ for(const [name,phrases] of Object.entries(intentExamples))for(const phrase of phrases){
+  const v=intentVector(phrase);examples.push({name,v});
+  for(const x of v)df.set(x,1+(df.get(x)||0))
+ }
+ const weight=x=>(1+Math.log((examples.length+1)/((df.get(x)||0)+1)))**2;
+ const length=v=>Math.sqrt([...v].reduce((a,x)=>a+weight(x),0));
+ for(const e of examples)e.len=length(e.v);
+ return q=>{
+  const v=intentVector(q),len=length(v);if(!len)return '';
+  const scores={};
+  for(const e of examples){
+   let score=0;for(const x of e.v)if(v.has(x))score+=weight(x);
+   scores[e.name]=Math.max(scores[e.name]||0,score/(e.len*len))
+  }
+  const sorted=Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+  return sorted[0][1]>.58&&sorted[0][1]-sorted[1][1]>.10?sorted[0][0]:''
+ }
+})();
+function blankTurn(){return {place:studio.practice,ids:[],pool:[],why:'',action:null,clarify:null,undo:null,step:0,at:Date.now(),idea:null}}
+let turn=blankTurn();
+let hostedHistory=[],pendingHosted=null;
+function resetTurn(){
+ if(pendingHosted){
+  cancelHosted();
+  if(active&&!startingVoice)listenSoon();
+ }
+ hostedHistory=[];
+ turn=blankTurn();intake=null;draftSection=null;topic=null;mode='';quiz=false;lastReply=null;pendingAction=null
+}
+function follow(text,buttons=[],ref){return {...answer(text,ref),buttons}}
+const inStock=()=>here().filter(i=>i.type===stages[0]);
+const rowKey=i=>fullName(i)+(i.size?' ('+i.size+')':'');
+function byIds(ids){const set=new Set(ids);return here().filter(i=>set.has(i.id))}
+function rememberRows(rows,why,keep=false){
+ turn.ids=rows.map(i=>i.id);if(!keep)turn.pool=turn.ids;
+ turn.why=why;turn.idea=null;topic=null;mode='';
+}
+function naturalList(rows){
+ const unique=new Map();
+ for(const i of rows)unique.set(rowKey(i),1+(unique.get(rowKey(i))||0));
+ const entries=[...unique].slice(0,5).map(([k,n])=>n+' × '+k);
+ if(unique.size>5)entries.push((unique.size-5)+' more kinds');
+ return entries.length>1?entries.slice(0,-1).join(', ')+' and '+entries.at(-1):entries[0]||''
+}
+function listed(rows,why,keep=false,lead=''){
+ rememberRows(rows,why,keep);
+ const n=rows.length;
+ if(!n)return follow('I couldn’t find that in '+studio.practice+'. Want to check the full list?',['Check stock']);
+ const kinds=new Set(rows.map(rowKey)).size;
+ const buttons=kinds===1?['I used one','When did I buy it?','How do you know?']:['Which did I buy yesterday?','How do you know?'];
+ const intro=lead||(keep?'You still have ':turn.step%2?'You’ve got ':'I found ');
+ const units=n+(n===1?' unit':' units');
+ const text=kinds===1&&rows[0].size?intro+naturalList(rows)+' left.':kinds===1?intro+units+' of '+rowKey(rows[0])+' left.':intro+units+' in stock — '+naturalList(rows)+'.';
+ const out=follow(text,buttons);
+ const amounts=new Map();
+ for(const i of rows)amounts.set(rowKey(i),(amounts.get(rowKey(i))||0)+1);
+ const say=[...amounts].slice(0,4).map(([label,num])=>{
+  const cleanName=label.replace(/\\s*\\((.*?)\\)/g,', $1');
+  if(num===1)return 'one '+cleanName;
+  if(/\\bsoap$/i.test(label))return num+' bars of '+cleanName;
+  if(/\\b(notebook|pencil|charger|spanner|jar|trowel|egg|towel)$/i.test(label))return num+' '+cleanName+'s';
+  return num+' of '+cleanName
+ });
+ out.speech=(keep?'You’ve still got ':lead==='I found '?'I found ':'You have ')+say.join(', and ')+(kinds>4?', plus a few more on screen.':'.');
+ return out
+}
+function dateTurn(q){
+ const purchase=/buy|bought|purchase|order/.test(q),delivery=/deliver|arriv/.test(q);
+ if(!purchase&&!delivery)return null;
+ const field=purchase?'purchaseDate':'deliveryDate',label=purchase?'purchase':'delivery';
+ const when=q.includes('yesterday')?day(-1):q.includes('today')?day():'';
+ const relative=/\b(which|those|them|ones?|it|that|these|they|this)\b/.test(q);
+ let base=relative?byIds(turn.ids):here();
+ if(/amazon/.test(q))base=base.filter(i=>i.origin==='Amazon India');
+ const named=askedWords(q).filter(w=>!['which','when','buy','purchase','purchased','order','arrived','arrive','delivery','delivered','bought','today','yesterday','amazon','india','did','one','those','these','them','yesterday','were','was','they','get','came','from','date','on'].includes(w));
+ if(named.length)base=base.filter(i=>productMatch(i,named));
+ if(!base.length)return follow(relative?'Which product did you mean? I need a name to check its date.':'I couldn’t find matching records here.');
+ const hit=base.filter(i=>i[field]&&(!when||i[field]===when));
+ const missing=base.filter(i=>!i[field]).length;
+ const suffix=missing?' I can’t verify the '+label+' date for '+missing+' '+(missing===1?'entry':'entries')+'.':'';
+ if(!hit.length&&!when)return follow('I don’t have a recorded '+label+' date for '+naturalList(base)+'.');
+ if(!hit.length)return follow((when?'No confirmed '+label+' for '+(when===day()?'today':'yesterday')+'.':'I don’t have a recorded '+label+' date.')+suffix);
+ rememberRows(hit,'I checked the saved '+label+' dates. A date of entry alone doesn’t tell me when you bought something.',relative);
+ const dates=[...new Set(hit.map(i=>i[field]))];
+ const lines=dates.slice(0,4).map(d=>naturalList(hit.filter(i=>i[field]===d))+' '+(d===day()?'today':d===day(-1)?'yesterday':'on '+d));
+ return follow((hit.some(i=>i.sample)?'In the sample records, ':'')+(purchase?'You bought ':'You received ')+lines.join('. ')+'.'+suffix,['How many are left?','How do you know?'])
+}
+const omit=new Set(normal('please tell me that is was do i have left how many much in stock stocks inventory any got still we you available are there at home my the a an what whats which did of to for on hand remaining currently check some can could would and about only just keep our need should get buy more another yet already again if right now brand brands show list all this it them those with bars bar count quantity kitchenware'));
+function askedWords(q){return normal(q).filter(t=>t&&!omit.has(t))}
+function productMatch(i,ws){
+ const tok=new Set(normal([i.brand,i.name,i.size].filter(Boolean).join(' ')));
+ return ws.every(t=>tok.has(t))
+}
+function stockTurn(q){
+ const stock=inStock(),ws=askedWords(q);
+ const label=q.replace(/^(?:what(?:s| do (?:we|i) have)|show|check|list|anything)(?: stock| items)? (?:in|under) /,'');
+ const cat=folders().filter(c=>[c.name,c.section,pathName(c)].some(v=>v&&fold(v)===label));
+ const rows=cat.length?stock.filter(i=>cat.some(c=>c.id===i.folder)):stock.filter(i=>productMatch(i,ws));
+ if(!rows.length){
+  rememberRows([],'I looked in the current inventory.');
+  return follow(ws.length?'I couldn’t find '+ws.join(' ')+' in '+studio.practice+'. It might be listed under another name.':'There’s nothing in stock in '+studio.practice+' yet. Try “Add two notebooks”.',['Open inventory'])
+ }
+ const buying=/\b(should|need|buy|pick up)\b/.test(q);
+ return listed(rows,'I counted only items still in stock in '+studio.practice+'. I left out used items and waste.',false,buying?'Before you shop, you already have ':'')
+}
+function useTurn(rows,n=1,verb='Used'){
+ const live=rows.filter(i=>i.type===stages[0]);
+ if(!Number.isInteger(n)||n<1)return follow('How many did you use? Give me a positive whole number.');
+ if(!rows.length)return follow('Which item did you mean? Tell me its name so I can check.');
+ if(new Set(live.map(rowKey)).size>1){
+  turn.clarify={ids:live.map(i=>i.id),n,verb};
+  return follow('Which one did you mean? I see '+naturalList(live)+'.',[...new Set(live.map(rowKey))].slice(0,4))
+ }
+ if(live.length<n)return follow('I only see '+live.length+' left in stock. I haven’t changed anything.');
+ const chosen=live.slice(0,n),label=rowKey(chosen[0]);
+ const place=studio.practice;
+ const siblings=inStock().filter(i=>rowKey(i)===label);
+ rememberRows(siblings,'I checked the current stock for '+label+'.',true);
+ turn.action={kind:'use',n,verb,ids:turn.ids};
+ return propose('Mark '+n+' × '+label+' as '+stageName(verb).toLowerCase()+'? You’d have '+(siblings.length-n)+' left.',()=>{
+  const ids=new Set(chosen.map(i=>i.id));
+  if(place!==studio.practice||byIds([...ids]).filter(i=>i.type===stages[0]).length!==n)return 'The stock changed. Please check again.';
+  if(!save({...studio,records:studio.records.map(i=>ids.has(i.id)?{...i,type:verb}:i)}))return 'I couldn’t save that.';
+  turn.undo={place,ids:[...ids],verb,label,at:Date.now()};
+  turn.why='I counted the remaining stock after the change you confirmed.';
+  return 'Done. '+(verb==='Used'?'Marked '+n+' as used. ':'Saved for reuse. ')+(siblings.length-n)+' left in stock for '+label+'.'
+ })
+}
+function undoTurn(){
+ const u=turn.undo;
+ if(!u||u.place!==studio.practice||Date.now()-u.at>300000)return follow('I have no recent usage change to undo in this place.');
+ return propose('Put '+u.ids.length+' × '+u.label+' back in stock?',()=>{
+  const live=byIds(u.ids);
+  if(live.length!==u.ids.length||live.some(i=>i.type!==u.verb))return 'Those records have changed. I left them alone.';
+  const ok=save({...studio,records:studio.records.map(i=>u.ids.includes(i.id)?{...i,type:stages[0]}:i)});
+  if(ok)turn.undo=null;
+  return ok?'Restored '+u.label+' to stock.':'I couldn’t save that.'
+ })
+}
+
+function talkTurn(input){
+ const original=input.trim().replace(/[.?!]+$/,'').replace(/[’]/g,"'").replace(/^(?:(?:hey|hi) )?root[, ]+/i,'').trim();
+ const q=original.toLowerCase().replace(/'/g,'').replace(/[,;]+/g,' ').replace(/\s+/g,' ').trim()
+ .replace(/^(?:hey |hi |okay |ok |so |um |uh |well |listen )(?=.{6})/,'').replace(/^(?:could|would|can) you (?:please )?/,'').replace(/^please /,'').replace(/ (?:please|buddy|mate|thanks)$/,'');
+ const yes=/^(yes|yeah|yep|yup|sure|please do|go ahead|ok|okay|confirm|haan|हाँ|do it|sounds good|absolutely|yessir)(?: (?:please|do it|go ahead|thats right))?$/i.test(q);
+ const no=/^(?:no|nope|cancel|nevermind|never mind|forget it|leave it|stop|scratch that|dont|dont do it|wait|hold on)(?: thanks| for now)?$/.test(q);
+ if(/^(?:start over|forget this conversation|new topic|clear context|lets start again)$/.test(q)){resetTurn();return follow('Fresh start. Your saved inventory is unchanged.',['Check stock','Reuse ideas'])}
+ if(/^(?:repeat|repeat that|come again|say that again|i missed that)$/.test(q)&&lastReply)return lastReply;
+ if(no){intake=null;pendingAction=null;turn.action=null;turn.clarify=null;topic=null;mode='';draftSection=null;return follow('No problem. Nothing changed.')}
+ if(pendingAction){
+  const req=pendingAction,action=turn.action;
+  pendingAction=null;turn.action=null;
+  if(Date.now()>req.expires&&yes)return follow('That request expired. Ask me again and I’ll recheck the stock.');
+  if(yes){
+   const before=studio.records;
+   const result=req.apply();
+   if(action?.kind==='add'&&studio.records!==before){
+    const ids=new Set(before.map(i=>i.id));rememberRows(here().filter(i=>!ids.has(i.id)),'These are the items you just added.');
+   }
+   return follow(result,action?.kind==='use'&&turn.undo?['How many are left?','Undo that']:[])
+  }
+  const fix=q.match(/^(?:(?:no|wait) )?(?:actually|make (?:it|that)|i meant|sorry|change (?:it|that) to|no) (?:make (?:it|that) )?(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)(?: instead)?$/);
+  if(action&&fix){
+   const n=Number(fix[1])||counts.indexOf(fix[1]);
+   if(n<1||n>100)return follow('Pick a quantity between 1 and 100. Nothing changed.');
+   if(action.kind==='use')return useTurn(byIds(action.ids),n,action.verb);
+   if(action.kind==='add'&&action.batch.length===1)return prepareAddition([{...action.batch[0],n}]);
+   return follow('Which item should I change? Please give me the updated list.')
+  }
+  if(/^(yes|yeah|yep|sure|ok|okay|haan|हाँ|no|wait|actually)\b/.test(q))return follow('I’ll hold off. Tell me the change again so I get it right.')
+ }
+ if(intake||draftSection)return basicReply(original);
+ if(turn.clarify){
+  const c=turn.clarify;turn.clarify=null;
+  const choices=byIds(c.ids);
+  const ws=askedWords(q).filter(x=>!['mean','meant','one','second','first','last'].includes(x));
+  const labels=[...new Set(choices.map(rowKey))];
+  const order=q.match(/^(?:the )?(first|second|last)(?: one)?$/);
+  const selection=order?choices.filter(i=>rowKey(i)===labels[order[1]==='first'?0:order[1]==='second'?1:labels.length-1]):ws.length?choices.filter(i=>productMatch(i,ws)):[];
+  if(selection.length)return useTurn(selection,c.n,c.verb);
+  if(!/^(?:add|show|switch|how|what|check|open|do|create|i bought)/.test(q)){
+   turn.clarify=c;return follow('I didn’t catch which one. Pick '+labels.slice(0,4).join(' or ')+', or say cancel.',labels.slice(0,4))
+  }
+ }
+ if(turn.askJar){
+  turn.askJar=false;
+  if(guard(keyFor(q)))return basicReply('Can I reuse a '+q+' jar?');
+  if(/glass/.test(q)&&/jam|food|pickle|sauce|honey|clean/.test(q))return talkTurn('Can I reuse a glass jar?');
+  if(/^(its |it is |a )?glass$/.test(q)){if(turn.jarFood){turn.jarFood=false;return talkTurn('Can I reuse a glass jar?')}turn.askJar=true;turn.jarGlass=true;return follow('What did it hold? Food jars and chemical containers need different advice.')};
+  if(/jam|pickle|honey|sauce/.test(q)){if(turn.jarGlass){turn.jarGlass=false;return talkTurn('Can I reuse a glass jar?')}turn.askJar=true;turn.jarFood=true;return follow('Got it. What’s the jar made of?')}
+ }
+ if(yes&&topic)return basicReply(original);
+ if(yes&&turn.idea)return talkTurn('another idea');
+ if(yes)return follow('What would you like me to do? There’s no change waiting for approval.');
+ if(/^(?:undo|undo that|undo it|put it back|i made a mistake)$/.test(q))return undoTurn();
+ if(/^(?:okay )?(?:hi|hello|hey|yo|namaste|hi there|hey there|hey root|hii|morning|good morning|good afternoon|good evening|hello root)$/.test(q))
+  return follow(turn.step%2?'Hey! What are we sorting out today?':'Hey, good to see you. Need a hand finding something?',['Check stock','Reuse ideas']);
+ if(/^(?:thanks|thank you|cheers|shukriya)(?: |$)/.test(q))return follow(turn.nickname?'Anytime, '+turn.nickname+'!':turn.step%2?'Anytime!':'Glad that helped.');
+ if(/^(?:i am |im )?(?:frustrated|confused|stuck|lost|tired|overwhelmed)(?: .*)?$/.test(q)||/^(?:this is confusing|you got that wrong|you misunderstood|thats wrong)/.test(q))
+  return follow('Let’s slow down. Give me one item and we’ll take it from there.',['Check stock','What needs review?']);
+ if(/^(?:call me|my name is) /.test(q)){
+  const name=original.replace(/^(?:call me|my name is) /i,'');
+  if(/^[\p{L}\p{M} -]{1,32}$/u.test(name)){turn.nickname=name;return follow('Nice to meet you, '+name+'. I’ll use that name in this chat.')}
+ }
+ if(/^(?:whats my name|what is my name|what should you call me)$/.test(q))return follow(turn.nickname?'You asked me to call you '+turn.nickname+'.':'I don’t know yet. What should I call you?');
+ if(/^(?:what can you do|help me|what do you do|who are you)$/.test(q))return follow('I’m ROOT. I can check your shelves, remember where you put things and help you use up scraps. What’s on your mind?',['Check stock','Reuse ideas','Open learning log']);
+ if(/^(?:where am i|which place am i in|what place is this|which place are we in)$/.test(q))return follow('We’re in '+studio.practice+'.',['Show my places']);
+ if(/^(?:switch to|change to|create|add (?:a )?(?:place|section|category)|open|show (?:items|places|categories)|quiz|classify|identify|categorize|categorise|mark |set |move |start camera|stop camera|scan )/.test(q)){
+  if(/^(?:mark|move|set|quiz|classify|identify|categor)/.test(q)){rememberRows([],'')}
+  return basicReply(original.replace(/^(?:(?:could|can|would) you )?(?:please )?/i,''))
+ }
+ if(/^(?:i |we )?(?:didnt|did not|dont|do not|never) (?:use|finish|buy|add|mark|remove|save|drink|eat)/.test(q))return follow('Got it. I haven’t changed anything.');
+ const used=q.match(/^(?:ive |i |we |weve |just )?(?:just |already )?(?:used up|used|finished|drank|ate|consumed|went through|emptied|took|had) (.+)$/);
+ if(used&&!/what|should|reuse|recycle|do with|ice cream tub/.test(used[1])){
+  const name=used[1].replace(/\s+(?:today|just now|earlier)$/,'').replace(/^(?:the )?last /,'');
+  const count=name.match(/^(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|a|an|both)(?:\s|$)/);
+  if(/^(?:zero|none|half|some|several|a few|all|minus|[-+]|\d+[.])/.test(name))return follow('Tell me a positive whole number of units. Nothing changed.');
+  const amount=count?(count[1]==='both'?2:/^\d+$/.test(count[1])?Number(count[1]):Math.max(1,counts.indexOf(count[1]))):1;
+  const ws=askedWords(name.replace(/^(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|both)\b/,'')).filter(w=>!['one','these','those','from','bottle','can'].includes(w));
+  const stock=ws.length?inStock().filter(i=>productMatch(i,ws)):byIds(turn.ids);
+  return useTurn(stock,amount)
+ }
+ if(/^(?:i |we )?(?:just )?(?:picked up|got|bought|purchased|brought home) .+|^(?:add|stock|store|log|record|put down) /i.test(q)&&!/\bamazon\b/.test(q)&&!/^got (any|some) /.test(q)){
+  const raw=original.replace(/^(?:(?:hey|okay|ok|so|um|uh|well)[, ]+)?(?:(?:could|would|can) you )?(?:please )?(?:i |we )?(?:just )?(?:picked up|got|bought|purchased|brought home|add|store|stock|record|log|put down)\s+/i,'').replace(/[, ]+(?:please|thanks|buddy)$/i,'');
+  if(/^(it|that|them|this|those|one more|another one)$/i.test(raw)){
+   const names=[...new Set(byIds(turn.ids).map(fullName))];
+   if(names.length!==1)return follow('Which product should I add?');
+   return addByName(names[0],false)
+  }
+  if(/ (yesterday|last week)$/i.test(raw))return follow('I can log stock now, but I can’t backdate a purchase in chat. Import a dated record to keep the purchase date.');
+  return addByName(raw,/\b(?:bought|purchased|picked up)\b/.test(q))
+ }
+ if(/^(?:what|which|when|did|how many|was|were)\b/.test(q)&&/\b(?:bought|buy|purchased|purchase|delivered|arrived|order|ordered|delivery)\b/.test(q)&&!/(?:reuse|dispose|what should|what can|what do i do|should i buy|need to buy)/.test(q)){
+  return dateTurn(q)
+ }
+ if(/amazon/.test(q))return basicReply(q);
+ const intent=localIntents(q);
+ if(intent==='why'||/^(why|which records|how do you know)$/.test(q))return follow(turn.why||'Which answer did you mean? I can explain a stock count or how I matched an item.');
+ if(intent==='count'||/^(how many|how much|how many left|and now|whats left|any left|how many of those are left|how many do we have left)$/.test(q)){
+  if(!turn.ids.length)return follow('What should I count? Try “How many soaps are left?”');
+  const rows=byIds(turn.ids);if(!rows.length)return follow('Those records are gone. Let’s check the inventory again.');
+  const labels=new Set(rows.map(rowKey));
+  const selected=inStock().filter(i=>labels.has(rowKey(i)));
+  if(!selected.length)return follow('You have 0 left in stock for '+[...labels].join(' and ')+'.');
+  return listed(selected,'I counted the matching units still in stock.',true)
+ }
+ if(/^(?:what about|how about|and|just|only|no i meant|i meant|actually)\s+/.test(q)&&!/reuse|recycl|compost|waste|throw|dispos|sort|another idea/.test(q)){
+  const detail=q.replace(/^(?:what about|how about|and|just|only|no i meant|i meant|actually)\s+/,'').replace(/^(?:the )?(.+?) ones?$/,'$1');
+  if(/^(today|yesterday)$/.test(detail)&&turn.pool.length){turn.ids=turn.pool;return dateTurn('which did i buy '+detail)}
+  if(/^(the )?other$/.test(detail))return listed(byIds(turn.pool).filter(i=>!turn.ids.includes(i.id)&&i.type===stages[0]),'I excluded the item we just discussed.',true);
+  const ws=askedWords(detail);
+  const rows=byIds(turn.pool).filter(i=>i.type===stages[0]&&productMatch(i,ws));
+  if(ws.length&&rows.length)return listed(rows,'I filtered the previous list by '+detail+'.',true);
+  if(ws.length)return stockTurn(detail)
+ }
+ if(/^(?:im |i am |doing )?(?:fine|great|good|pretty good|not bad)(?: today)?$/.test(q))return follow('Glad to hear it. What are we tackling today?',['Check stock','Reuse ideas']);
+ if(intent==='hello')return follow('I’m here and ready to help. How’s your day going?');
+ if(intent==='thanks')return follow('Anytime!');
+ if(intent==='overwhelmed')return follow('Let’s make it small. Pick one thing on your desk and tell me what it is. We’ll start there.');
+ if(intent==='drinks'||intent==='snacks'||/\b(?:anything|something) to (?:drink|eat|sip)\b/.test(q)||/^(?:do we have |any |what )?(?:drinks|beverages|snacks)(?: left| do we have)?$/.test(q)){
+  const drink=intent==='drinks'||/\b(drink|drinks|beverages|sip)\b/.test(q);
+  const terms=linksByWord.get(drink?'beverage':'snack')||[];
+  const rows=inStock().filter(i=>{
+   const words=keyFor(fullName(i));
+   const c=shelfOf(i.folder);
+   return !guard(words)&&!/\b(empty|wrapper|residue|scrap|tub|cleaner|shampoo|filter|machine|bottle cap|soap|glass jar|cup|bag|grinder|mug|pitcher|water bottle|powder)\b/.test(words)&&
+    (terms.some(t=>containsPhrase(words,t))||c&&(drink?/beverage|drink/i:/snack/i).test(c.name))
+  });
+  return listed(rows,'I matched '+(drink?'drinks':'snacks')+' by name and your categories, then checked what’s still in stock.',false,'I found ')
+ }
+ if(/^(?:what(?:s| do (?:we|i) have)|show|list)(?: items| stock)? (?:in|under) /.test(q)&&!/\b(stock|inventory)\b/.test(q)){
+  const x=categoryCommand(original);if(x)return stockTurn(q)
+ }
+ if(/^(?:have (?:we|i) got|got any|is there|are there|do (?:i|we|you) have|does my|check|tell me|show my stock|how (?:many|much)|whats (?:in|left)|what do (?:we|i) have|any |should (?:i|we) buy|do (?:i|we) need|is .+ in stock|are .+ left|what have (?:we|i) got|can i find)/.test(q)&&!/(?:recycl|reuse|waste|compost|dispose|throw away|review|quiz|how much.*problem)/.test(q)){
+  return stockTurn(q.replace(/^can i find /,''))
+ }
+ if(q==='what can i reuse'||intent==='reuse'||/^(?:reuse ideas|what can i make|what can i do) (?:from|with) (?:my )?(?:scraps|leftovers)$/.test(q)){
+  const leftovers=here().filter(i=>i.type===stages[1]);
+  if(!leftovers.length)return follow('I don’t see any saved leftovers yet. What are you holding?');
+  rememberRows(leftovers,'I checked the items you marked as usable leftovers.');
+  return follow(leftovers.slice(0,3).map(i=>fullName(i)+' — '+advice(i,true)).join('\n'))
+ }
+ if(/^(?:any other ideas?|give me another idea|another idea|something else|one more idea|another one)$/.test(q)&&turn.idea){
+  const idea=turn.idea;idea.pos=(idea.pos+1)%idea.lines.length;return follow(idea.lines[idea.pos],['Another idea','Save it for reuse'])
+ }
+ if(/^(save|keep|set aside|put aside) (?:it|that|this)(?: for (?:reuse|later))?$/.test(q)&&turn.idea){
+  const idea=turn.idea;
+  const rows=here().filter(i=>idea.match.test(i.name)&&!guard(identity(i))&&!/broken|cracked/.test(identity(i)));
+  const activeRows=rows.filter(i=>i.type===stages[0]);
+  if(rows.some(i=>i.type===stages[1]))return follow('You already have a '+idea.label+' saved for reuse. I haven’t added another.');
+  if(activeRows.length)return useTurn(activeRows,1,stages[1]);
+  return propose('Save one '+idea.label+' for reuse?',()=>save({...studio,records:[record(idea.label,'','Conversation',stages[1]),...studio.records]})?'Saved for reuse.':'I couldn’t save that.')
+ }
+ if(/\b(?:jar|cardboard box)\b/.test(q)&&/reuse|repurpose|upcycle|idea|make with/.test(q)&&!guard(keyFor(q))&&!/broken|cracked|dirty|greasy|soiled|chemical|medicine|paint|mould|contaminat|plastic jar/.test(q)){
+  const jar=/\bjar\b/.test(q);
+  if(jar&&!/glass/.test(q)){turn.jarFood=false;turn.jarGlass=false;turn.askJar=true;return follow('What’s the jar made of, and what was in it?')}
+  rememberRows([],'I used the material and condition you mentioned.');
+  turn.idea={pos:0,label:jar?'glass jar':'cardboard box',match:jar?/\bglass\b.*\bjar\b/i:/cardboard box/i,lines:jar?
+   ['If it’s a clean, intact food jar, give it a second job as a pen holder. Want another idea?','Use that clean jar to keep buttons or beads visible on your desk.','Sort loose screws in the jar and label the lid.']:
+   ['Cut clean, dry cardboard into strips for drawer dividers.','Use the flat sides as templates for your next craft project.','Make a desk organiser from a clean box and leftover paper.']};
+  return follow(turn.idea.lines[0],['Another idea','Save it for reuse'])
+ }
+ if(/^(?:can i reuse it|what can i do with it|can i recycle it|how do i dispose of it)$/.test(q)&&turn.ids.length){
+  const rows=byIds(turn.ids);if(new Set(rows.map(fullName)).size!==1)return follow('Which item do you mean? '+naturalList(rows));
+  if(!topicOf(fullName(rows[0])))return follow('What is '+fullName(rows[0])+' made of? I can’t tell from its name.');
+  return talkTurn(q.replace(/ it$/,' '+fullName(rows[0])))
+ }
+ if(guard(keyFor(q))||topicOf(q)||/sort my waste|reuse ideas|recycling guide/.test(q)){turn.idea=null;turn.ids=[];turn.pool=[];turn.why=''}
+ const result=basicReply(original);
+ if(result.text.startsWith('Tell me the material and condition'))return {
+  ...follow('I’m not sure I understood that. Are we looking for something in stock, or figuring out what to do with an item?',['Check stock','Sort my waste','Reuse ideas']),
+  openEnded:!guard(keyFor(q))&&!/\b(?:dispos\w*|throw away|which bin|what bin|drop[- ]?off|collection cent(?:er|re))\b/.test(q)
+ };
+ return result
+}
+function reply(message){
+ if(turn.place!==studio.practice||Date.now()-turn.at>300000)resetTurn();
+ turn.step++;turn.at=Date.now();
+ const out=talkTurn(message);
+ if(pendingAction)out.buttons=['Yes','Cancel'];
+ if(intake)out.buttons=intake.filing?[...folders().slice(0,3).map(pathName),'Skip','Cancel']:['Glass','Plastic','Metal','Skip','Cancel'];
+ lastReply=out;return out
+}
+
+function basicReply(message){
+ const original=message.trim().replace(/[.?!]+$/,'').replace(/^(?:hey )?root[, ]+/i,'').trim();
+ const q=original.toLowerCase().replace(/[’']/g,'').replace(/\btodays\b/g,'today');
+ const yes=/^(yes|yeah|yep|sure|please do|go ahead|ok|okay|confirm|haan|हाँ)\b/.test(q);
+ if(intake){const result=continueIntake(original);if(result)return result}
+ if(pendingAction){
+  const req=pendingAction;pendingAction=null;
+  if(yes)return answer(Date.now()>req.expires?'That request expired. Please ask again.':req.apply());
+  if(/^(no|cancel|stop|never mind)/.test(q))return answer('Okay, nothing changed.');
+ }
+ if(/^(repeat|say that again)/.test(q))return lastReply||answer('Ask me about an item first.');
+ if(/^(hi|hey|hello|namaste|good morning|good evening)$/.test(q))return answer('Hi! What can I help you sort out today?');
+ if(/^(thanks|thank you)/.test(q))return answer('You’re welcome. I’m here if you need me.');
+ const categoryAnswer=categoryCommand(original);if(categoryAnswer)return categoryAnswer;
+ const find=original.match(/^(?:classify|categorize|categorise|identify|what category (?:is|are|does)|which category (?:is|are|does))\s+(?:(?:a|an|the|my)\s+)?(.+?)(?: belong to| go in)?$/i);
+ if(find){const item={name:find[1]};return answer(folders().length?find[1]+' → '+folderDescription(item)+'. '+suggest(item).why:explainItem(item))}
+ if(/^(?:show|list|check) (?:items for review|unclassified items|review queue)$/.test(q)){
+  const waiting=here().filter(i=>categoryFor(i)===REVIEW);
+  return answer(waiting.length?waiting.length+' to review — '+summary(waiting)+'. Open inventory and choose Check material.':'No items need review in '+studio.practice+'.')
+ }
+ let m=original.match(/^(create|add|switch to|change to|use) (?:a |new )?(?:place |space |location )?(.+)$/i);
+ if(m&&(/^(create|switch to|change to|use place|add (?:a |new )?(?:place|space|location) )/.test(q))){
+  return answer(changePlace(m[2],/^(create|add)/.test(q)));
+ }
+ if(/^(list|show)( my)? places/.test(q))return answer(studio.places.join(', ')+'. You’re in '+studio.practice+'.');
+ if(/^(open|show) (?:the |my )?(inventory|scanner|scan|places|purchases)$/.test(q)){
+  const target=q.endsWith('inventory')?'openInv':q.endsWith('places')?'place':'openStock';
+  $(target).click();if(q.endsWith('purchases'))$('amazon').open=true;
+  return answer('Opened. Say close to go back.');
+ }
+ if(/^(close|go back|back)$/.test(q)){
+  for(const d of ['brain','bulk','shelves','inventory','places','add'])if($(d).open)$(d).close();
+  return answer('Back to the conversation.');
+ }
+ m=original.match(/^(?:please )?(?:add|store|stock|log|record|i bought|i got)\s+(.+)$/i);
+ if(m&&!/amazon/.test(q)){
+  return addByName(m[1],/^i bought/.test(q));
+ }
+ m=original.match(/^(?:mark|move|set) (.+?) (?:as |to |for )?(used|recycled|reused|discarded|waste|reuse|in stock)$/i);
+ if(m){
+  const {name,n}=parseItem(m[1]);const target=({used:'Used',recycled:'Recycled',reused:'Reused',discarded:'Discarded',waste:stages[2],reuse:stages[1],'in stock':stages[0]})[m[2].toLowerCase()];
+  const rows=here().filter(i=>stages.slice(0,3).includes(i.type)&&i.type!==target&&matches(i,normal(name||'')));
+  if(!name||!n||rows.length<n)return answer('I couldn’t match that quantity. Check the item name and stage.');
+  if(new Set(rows.map(fullName)).size>1&&n<rows.length)return answer('Which one? '+summary(rows));
+  const ids=new Set(rows.slice(0,n).map(r=>r.id));
+  return propose('Mark '+summary(rows.slice(0,n))+' as '+stageName(target)+'?',()=>save({...studio,records:studio.records.map(i=>ids.has(i.id)?{...i,type:target}:i)})?'Updated '+n+'.':'No change saved.');
+ }
+ if(/^(?:show|open) (?:the )?(?:guide|lessons|sources|learning|recycling guide)$/.test(q)){
+  $('learn').open=true;$('learn').scrollIntoView({block:'nearest'});return answer('The learning guide is open. Try “How does recycling work?” or “Quiz me”.');
+ }
+ if(/^(start camera|scan a product|scan an item|scan product|scan now)$/.test(q)){
+  if(!$('add').open)$('add').showModal();
+  if(!stream)$('camera').click();
+  return answer('Hold the QR code in front of your camera. Allow camera access if asked.');
+ }
+ if(/^(stop camera|stop scanning)$/.test(q)){stop();return answer('Camera stopped.')}
+ if(/^(?:show |tell me |what are )?(?:voice )?commands|^help$/.test(q))return answer('Ask how to sort a bottle, say “Add two soaps”, “Check stock”, “Open inventory” or “Create place Pantry”. Say “Stop listening” to end.');
+ if(/why.*(sort|separat|clean|dry|contaminat)|wishcycl/.test(q))return answer('Imagine a wet banana peel pressed into a clean newspaper. The paper can soak up food and become difficult to process. Separate wet scraps first. When you’re unsure about a package, check the collection rules before mixing it in.',3);
+ if(/reuse (vs|or|versus)|difference.*reuse|reduce.*reuse|waste hierarchy/.test(q))return answer('Think of a glass jar. Reduce by skipping a purchase you don’t need. Reuse by storing buttons in the jar. Recycling breaks down the glass to make something new. Keeping a useful jar intact avoids that extra processing.',4);
+ if(/how.*(paper|plastic|glass|metal|alumin).*recycl|how.*recycl.*(paper|plastic|glass|metal|alumin)/.test(q)&&!/can i|should i|do i/.test(q)){
+  if(/plastic/.test(q))return answer('In mechanical recycling, processors sort compatible plastics, clean and shred them, then melt suitable flakes into material for new products. Mixed layers can be hard to separate. That’s why two similar-looking packets may have different routes.',4);
+  if(/paper/.test(q))return answer('Paper mills mix recovered paper with water to release its fibres. Screens remove unwanted pieces, and the pulp is pressed and dried into new sheets. Keeping paper clean makes that easier.',4);
+  if(/glass/.test(q))return answer('A processor sorts container glass, removes unwanted materials and crushes it into cullet. A furnace melts the cullet to make new glass. Ceramics can spoil this process.',4);
+  return answer('Sorting equipment separates metals. Magnets pick up steel, while other equipment separates aluminium. Processors melt suitable scrap and shape it into material for new cans or other products.',4);
+ }
+ if(/quiz me|test me/.test(q)){quiz=true;return answer('In India, which stream takes a household paint can — wet, dry, sanitary or special care?',0)}
+ if(quiz&&/wet|dry|sanitary|special/.test(q)){quiz=false;return answer((/special/.test(q)?'That’s right! ':'It’s special care. ')+'Paint cans go to authorised collection points, even though the package may look like ordinary metal.',0)}
+ if(/how big|waste crisis|waste problem|how much waste|global waste|scale of waste/.test(q))return answer('The World Bank estimates 2.56 billion tonnes of municipal waste in 2022. That’s about 7 million tonnes each day. Start by checking what you already have before buying more.',2);
+ if(/compost/.test(q)&&!/plastic|battery|paint|glass/.test(q))return answer('Think of compost as feeding a living community. Combine fruit and vegetable scraps with dry leaves, keep it slightly damp and let air in. Leave out meat, dairy and oils in a simple backyard pile.',5);
+ if(/how (does|do|is).*recycl.*(work|process|done)|teach me (about )?recycling|what is recycling/.test(q))return answer('A collector picks up separated materials. A facility sorts them, then processors turn them into inputs like paper pulp or plastic flakes. Manufacturers use those inputs again. Food residue can spoil an otherwise useful batch.',4);
+ if(/^(sort my waste|waste log|reuse ideas|recycling guide|how (?:do i|to) sort waste)$/.test(q)){
+  mode=q==='reuse ideas'?'reuse':'sort';topic=null;
+  const rows=here().filter(i=>i.type===stages[2]||(mode==='reuse'&&i.type===stages[1]));
+  if(rows.length&&q!=='recycling guide')return answer(rows.slice(0,4).map(i=>fullName(i)+' — '+advice(i,mode==='reuse')).join('\n'));
+  if(mode==='reuse')return answer('Tell me what’s left. A clean jar can hold pens, and a cardboard box can become drawer dividers. What do you have?');
+  return answer('In India, separate wet scraps, dry materials, wrapped sanitary waste and special-care items. Local recycling rules vary. What are you sorting?',0);
+ }
+ if(/amazon|\bwhats in|\bstocks?\b|inventory|do (we|i|you) have|how many|what (do we have|have)|have we got|any .*left/.test(q)&&!/what (?:should|can|do) i do|recycle|reuse|dispose|throw away/.test(q))return stockReply(q);
+ if(/\bplastic tubes?\b/i.test(q)&&!guard(keyFor(q))){topic=null;mode='';return answer('What did the plastic tube contain, and is there any residue? Check its layers before sorting.')}
+ const next=topicOf(q);
+ if(!next&&!/^(yeah|yes|okay|ok|sure|please|why|no)\b/.test(q)&&!/(?:\bit\b|\bthat\b|another|future|keep|more|save)/.test(q))topic=null;
+ if(next){
+  if(topic?.[1]==='tubs'&&/^(its |it is |a )?(rigid )?plastic$/.test(q)){topic=topics.find(t=>t[1]==='tubs');return answer('Empty the plastic tub, remove residue and keep it dry. Check local acceptance for the tub and lid. Would you like a reuse idea?',0)}
+  topic=next;
+ }
+ if(topic&&(next||yes||/\bit\b|reuse|another|future|keep|recycl|why|more|save/.test(q))){
+  const t=topic;
+  if(t[1]==='tubs'&&(/save it|keep it|used? .*future|use it later/.test(q)||(yes&&mode==='offered'))){
+   const found=here().find(i=>i.type===stages[0]&&topicOf(i.name)===t);
+   return propose('Save one '+(found?found.name:'ice cream tub')+' for reuse?',()=>{
+    const records=found?studio.records.map(i=>i.id===found.id?{...i,type:stages[1]}:i):[record('Ice cream tub','','Conversation',stages[1]),...studio.records];
+    return save({...studio,records})?'Saved for reuse. Ask for reuse ideas whenever you need them.':'I couldn’t save that.';
+   });
+  }
+  const reuse=/reuse|repurpose|upcycle|another use/.test(q)||yes||(mode==='reuse'&&!/recycl|sort/.test(q));
+  mode=reuse?'offered':'sort';
+  return answer(t[reuse?3:2],t[4]);
+ }
+ return answer('Tell me the material and condition, like “clean glass jar”. I can also check stock or explain how recycling works.');
+}
+for(const [g] of groups){$('category').add(new Option(g));$('newCategory').add(new Option(g))}
+let editing='',shelfFor=null;
+function fillFolders(node,selected='',filter=false){
+ node.replaceChildren(new Option(filter?'All categories':'Unfiled',''));
+ if(filter)node.add(new Option('Unfiled','?'));
+ const choices=folders().sort((a,b)=>pathName(a).localeCompare(pathName(b)));
+ if(filter)for(const section of new Set(choices.map(c=>c.section).filter(Boolean)))node.add(new Option(section+' · all',':'+fold(section)));
+ for(const c of choices)node.add(new Option(pathName(c),c.id));
+ if(!filter)node.add(new Option('＋ New category…','+'));
+ node.value=choices.some(c=>c.id===selected)||(filter&&(selected==='?'||choices.some(c=>c.section&&':'+fold(c.section)===selected)))?selected:''
+}
+function updateShelves(){
+ $('gapNumber').textContent=folders().length?'· '+here().filter(i=>!i.folder&&i.type===stages[0]).length+' unfiled':'';
+ const choices=folders(),n=here().filter(r=>!r.folder).length;
+ $('shelfHeadline').textContent=choices.length?studio.practice+' · '+choices.length+' categor'+(choices.length===1?'y':'ies'):'Organise your inventory';
+ $('shelfSub').textContent=choices.length?(n?n+' unfiled · Review in inventory':'All items filed'):'Add a section and several categories in one go.';
+ $('manageShelves').textContent=choices.length?'Categories':'＋ Categories';
+ fillFolders($('filterShelf'),$('filterShelf').value,true);
+ $('unfiled').textContent='Unfiled · '+n;
+ $('unfiled').hidden=!choices.length;
+ if($('shelves').open)renderTree()
+}
+function renderTree(){
+ const tree=$('shelfTree'),rows=here(),sections=new Map();
+ $('sectionOptions').replaceChildren();tree.replaceChildren();
+ $('shelfLocation').textContent='In '+studio.practice+' · '+rows.filter(r=>!r.folder).length+' items unfiled';
+ for(const c of folders()){
+  const key=fold(c.section);
+  if(!sections.has(key)){
+   sections.set(key,[]);
+   if(c.section)$('sectionOptions').append(new Option(c.section,c.section))
+  }
+  sections.get(key).push(c)
+ }
+ for(const children of sections.values()){
+  const section=children[0].section;
+  const header=el('div','','top'),plus=el('button','＋ Add','addShelf');
+  header.append(el('h3',section||'Without section'),plus);tree.append(header);
+  plus.onclick=()=>{resetFolderForm();$('sectionName').value=section;$('shelfNames').focus()};
+  for(const c of children){
+   const row=el('div','','leaf'),body=el('div'),edit=el('button','Edit'),del=el('button','Remove');
+   const n=rows.filter(r=>r.folder===c.id).length;
+   body.append(el('strong',c.name),el('small',n+' item'+(n===1?'':'s')+(c.hints?.length?' · '+c.hints.join(', '):'')));
+   edit.setAttribute('aria-label','Edit '+pathName(c));del.setAttribute('aria-label','Remove '+pathName(c));
+   edit.onclick=()=>{editing=c.id;$('sectionName').value=c.section;$('shelfNames').value=c.name;$('shelfHints').value=(c.hints||[]).join(', ');$('hintLabel').hidden=false;$('shelfSubmit').textContent='Save changes';$('cancelEdit').hidden=false;$('shelfNames').focus()};
+   del.onclick=()=>{
+    if(!confirm('Remove '+pathName(c)+' and its learned matches? All products will stay in inventory.'))return;
+    if(removeFolder(c.id)){resetFolderForm();$('shelfNote').textContent='Category removed. Products kept.';renderTree()}
+   };
+   row.append(body,edit,del);tree.append(row)
+  }
+ }
+}
+function resetFolderForm(){
+ editing='';$('shelfNames').value=$('sectionName').value=$('shelfHints').value='';
+ $('hintLabel').hidden=false;$('shelfSubmit').textContent='Create categories';$('cancelEdit').hidden=true;$('shelfNote').textContent=''
+}
+function openFolders(from=null){
+ draftSection=null;shelfFor=from;resetFolderForm();renderTree();$('shelves').showModal();$('sectionName').focus()
+}
+$('manageShelves').onclick=$('inventoryFolders').onclick=$('addFolders').onclick=()=>openFolders();
+$('shelfNames').oninput=()=>{$('hintLabel').hidden=partsOf($('shelfNames').value).length>1};
+$('cancelEdit').onclick=resetFolderForm;
+$('shelfForm').onsubmit=e=>{
+ e.preventDefault();
+ const result=defineFolders($('sectionName').value,$('shelfNames').value,$('hintLabel').hidden?'':$('shelfHints').value,editing);
+ if(result.error){$('shelfNote').textContent=result.error;return}
+ const section=$('sectionName').value;
+ resetFolderForm();$('sectionName').value=section;$('shelfNote').textContent=result.info;renderTree();
+ if(shelfFor&&result.added.length===1){
+  const id=result.added[0].id;
+  if(shelfFor==='manual'){fillFolders($('fileTo'),id);$('shelfReason').textContent='Your selection'}
+  else if(!assignFolder(shelfFor,id)){$('shelfNote').textContent='Category added, but the item could not be filed.';return}
+  shelfFor=null;$('shelves').close()
+ }
+};
+$('shelves').onclose=()=>{
+ shelfFor=null;
+ if(!$('storeItem').hidden&&$('productName').value){
+  const id=$('fileTo').value;
+  if(!shelfOf(id))previewFolder();else fillFolders($('fileTo'),id)
+ }
+};
+function previewFolder(){
+ const item={name:$('productName').value.trim()};
+ const match=suggest(item);
+ fillFolders($('fileTo'),match.id);$('shelfReason').textContent=match.why;
+}
+$('fileTo').onchange=()=>{
+ if($('fileTo').value==='+'){previewFolder();openFolders('manual')}
+ else $('shelfReason').textContent=$('fileTo').value?'ROOT will remember this choice here.':'Leave unfiled.'
+};
+$('filterShelf').onchange=()=>render();
+$('unfiled').onclick=()=>{$('allItems').onclick();$('filterShelf').value='?';render()};
+function folderMatches(i,v){
+ if(!v)return true;
+ if(v==='?')return !i.folder;
+ if(v.startsWith(':'))return fold(shelfOf(i.folder)?.section||'')===v.slice(1);
+ return v===i.folder
+}
+function folderField(i){
+ const label=el('label','Your category','shelfField'),sel=el('select');sel.setAttribute('aria-label','Your category for '+i.name);
+ fillFolders(sel,i.folder);
+ sel.onchange=()=>{
+  if(sel.value==='+'){sel.value=i.folder||'';openFolders(i);return}
+  const id=sel.value;
+  if(!assignFolder(i,id)){sel.value=i.folder||'';return}
+  $('learnStatus').textContent=id?'Remembered '+i.name+' in '+pathName(shelfOf(id))+'.':'Left '+i.name+' unfiled.'
+ };
+ label.append(sel,el('small',i.folderReason||''));return label
+}
+
+function markCategory(item,category){
+ if(!save(remember(studio,item,category)))return false;
+ $('learnStatus').textContent=category?(!canLearn(item)||item.override||category===REVIEW?'Updated one unit of ':'Remembered ')+item.name+' as '+category+' in '+studio.practice+'.':'Restored the automatic match for '+item.name+'.';
+ return true
+}
+$('reviewQueue').onclick=()=>{
+ $('search').value=$('stage').value='';
+ $('filterShelf').value='';$('category').value=REVIEW;render()
+};
+$('allItems').onclick=()=>{$('filterShelf').value=$('search').value=$('stage').value=$('category').value='';render()};
+$('checkName').onsubmit=e=>{e.preventDefault();if(!$('storeItem').hidden)$('storeItem').focus();else showPrediction()};
+function showPrediction(){
+ const name=clean($('productName').value,100);if(!name)return;
+ const d=classify({name});
+ $('prediction').textContent=explainItem({name});
+ $('newCategory').value=d.label;$('newCategory').disabled=d.kind==='protected';
+ previewFolder();$('filePreview').hidden=false;$('chooseCategory').hidden=false;$('storeItem').hidden=false
+};
+$('productName').oninput=()=>{if(clean($('productName').value,100)){showPrediction();return} $('filePreview').hidden=true;$('prediction').textContent='';$('chooseCategory').hidden=$('storeItem').hidden=true};
+$('storeItem').onclick=()=>{
+ const name=clean($('productName').value,100),n=Number($('units').value);
+ if(!name||!Number.isInteger(n)||n<1||n>100)return report('Enter a product and 1 to 100 units.');
+ const item=record(name,'','Manual',$('scanType').value),d=classify(item);
+ const label=d.kind==='protected'?d.label:$('newCategory').value;
+ let next=studio;
+ if(label!==d.label){
+  if(!canLearn(item)||label===REVIEW)item.override=label;else next=remember(studio,item,label)
+ }
+ const chosen=$('fileTo').value,guess=suggest(item);
+ if(chosen!==guess.id){
+  if(chosen&&!shelfOf(chosen))return report('Check your category again.');
+  item.filing=chosen;
+  if(chosen)next=learnFolder(next,item,chosen)
+ }
+ const rows=Array.from({length:n},()=>({...item,id:uid()}));
+ if(!save({...next,records:[...rows,...next.records]}))return report('Nothing saved. Check browser storage.');
+ report('Added '+n+' × '+name+' · '+(folders().length?folderDescription(item):categoryFor(item)),true);
+ $('productName').value='';$('units').value='1';$('productName').oninput()
+};
+
+function render(){
+ updateShelves();
+ const list=$('records'),q=$('search').value.trim().toLowerCase();
+ const rows=here().map(i=>[i,i.category||categoryFor(i)]);
+ $('reviewQueue').textContent='Check material · '+rows.filter(([,c])=>c===REVIEW).length;
+ $('total').textContent=stages.map(t=>[t,rows.filter(([i])=>i.type===t).length]).filter(([t,n])=>n||stages.indexOf(t)<3).map(([t,n])=>n+' '+stageName(t).toLowerCase()).join('  ·  ');
+ list.replaceChildren();
+ for(const [i,c] of rows){
+  if(!folderMatches(i,$('filterShelf').value))continue;
+  if(($('stage').value&&$('stage').value!==i.type)||($('category').value&&$('category').value!==c)||![fullName(i),i.detail,i.size,i.origin,c,stageName(i.type),i.folder?pathName(shelfOf(i.folder)):''].join(' ').toLowerCase().includes(q))continue;
+  const row=el('li'),controls=el('div','','row'),stage=el('select'),group=el('select'),remove=el('button','Remove');
+  stage.setAttribute('aria-label','Stage for '+i.name);group.setAttribute('aria-label','Material or product type for '+i.name);
+  stages.forEach(t=>stage.add(new Option(stageName(t),t)));stage.value=i.type;
+  groups.forEach(([g])=>group.add(new Option(g)));group.value=c;
+  const d=classify(i);group.disabled=d.kind==='protected';
+  stage.onchange=()=>{if(!save({...studio,records:studio.records.map(r=>r.id===i.id?{...r,type:stage.value}:r)}))stage.value=i.type};
+  group.onchange=()=>{if(!markCategory(i,group.value))group.value=c};
+  remove.onclick=()=>{if(confirm('Remove '+i.name+' from inventory?'))save({...studio,records:studio.records.filter(r=>r.id!==i.id)})};
+  const material=el('details');material.append(el('summary','Handling · '+c),group);controls.append(stage,material,remove);
+  row.append(el('strong',fullName(i)),el('small',[i.size,i.detail,i.origin,i.date].filter(Boolean).join(' · ')),controls);
+  row.append(folderField(i));
+  material.append(el('small',d.why,c===REVIEW?'unsure':'why'));
+  if(d.kind==='exact'||d.kind==='unit'){const undo=el('button','Forget correction');undo.onclick=()=>markCategory(i,null);material.append(undo)}
+  if([stages[1],stages[2]].includes(i.type))row.append(el('p',advice(i)));
+  list.append(row);
+ }
+ if(!list.children.length)list.append(el('li',rows.length?'No matches. Try another filter.':'Tap Add to record your first product.'));
+}
+$('search').oninput=$('category').onchange=$('stage').onchange=render;
+$('openStock').onclick=()=>$('add').showModal();
+$('openInv').onclick=()=>{$('filterShelf').value=$('search').value=$('stage').value=$('category').value='';render();$('inventory').showModal()};
+$('review').onclick=()=>{$('add').close();$('openInv').click()};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.querySelectorAll('.prompts button').forEach(b=>b.onclick=()=>{$('message').value=b.textContent;$('chat').requestSubmit()});
+
+const demoQR='{"name":"Dove soap","size":"100 g"}';
+const uid=()=>crypto.randomUUID?.()||Date.now()+'-'+Math.random();
+function record(name,size,origin,type=stages[0]){
+ return {id:uid(),place:studio.practice,logged:day(),name,size,origin,type,date:new Date().toLocaleDateString('en-IN'),detail:''};
+}
+function report(text,review=false){
+ $('result').textContent=text;$('review').hidden=!review;
+ if(!$('add').open)$('status').textContent=text;
+}
+function clean(v,max=150){
+ return typeof v==='string'&&v.trim().length<=max&&!/[\x00-\x1f<>]/.test(v)?v.trim():'';
+}
+async function fingerprint(value){
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));
+ return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
+}
+let pending='',stream,run=0;
+function addOne(product,origin,links=studio.links){
+ const item=record(product.name,product.size||'',origin,$('scanType').value);item.brand=product.brand||'';
+ if(save({...studio,links,records:[item,...studio.records]})){
+  report('Added '+item.name+' · '+(folders().length?folderDescription(item):categoryFor(item))+' · '+stageName(item.type),true);
+  $('match').hidden=true;
+ }else report('Storage unavailable. Nothing added.');
+}
+async function scan(raw,origin='QR'){
+ $('match').hidden=true;
+ if(!raw||raw.length>4096)return report('Unreadable code. Try another label.');
+ const key=await fingerprint(raw.trim());
+ let product=studio.links?.[key];
+ if(!product){
+  const label=raw.trim();
+  const asin=label.match(/^https:\/\/(?:www\.)?amazon\.in\/(?:[^?#]*\/)?(?:dp|gp\/product)\/([a-z0-9]{10})(?:[/?#]|$)/i)?.[1]?.toUpperCase();
+  const gtin=label.match(/^(?:https:\/\/id\.gs1\.org\/01\/)?(\d{8}|\d{12,14})(?:[/?#]|$)/)?.[1]?.padStart(14,'0');
+  if(asin||gtin)product=here().find(i=>(asin&&i.asin===asin)||(gtin&&i.gtin===gtin));
+ }
+ if(!product){
+  try{
+   const p=JSON.parse(raw);
+   const name=clean(p?.name||p?.productName||p?.product);
+   if(name)product={name,size:clean(p.size,70),brand:clean(p.brand,60)};
+  }catch{}
+ }
+ if(product)return addOne(product,origin);
+ pending=key;
+ const known=$('known');known.replaceChildren(new Option('Choose a product',''));
+ for(const item of here())known.add(new Option(item.name+' '+(item.size||''),item.id));
+ $('match').hidden=false;$('match').open=true;
+ report('Unknown code. Match it to an item below or import the purchase first. No item added.');
+}
+$('bind').onclick=()=>{
+ const i=studio.records.find(r=>r.id===$('known').value);
+ if(!i||!pending)return report('Choose an item first.');
+ const product={name:i.name,size:i.size,brand:i.brand};
+ addOne(product,'Saved QR',{...studio.links,[pending]:product});
+};
+function stop(){
+ run++;stream?.getTracks().forEach(t=>t.stop());stream=null;
+ $('preview').srcObject=null;$('preview').hidden=true;$('camera').textContent='Start camera';
+}
+$('add').onclose=stop;
+window.addEventListener('pagehide',stop);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+$('sample').onclick=()=>{stop();scan(demoQR,'Sample QR')};
+$('choose').onclick=()=>{stop();$('photo').click()};
+let decodeReady;
+async function decoder(){
+ if(window.BarcodeDetector&&await BarcodeDetector.getSupportedFormats().then(a=>a.includes('qr_code')).catch(()=>false)){
+  const detector=new BarcodeDetector({formats:['qr_code']});
+  return async image=>(await detector.detect(image))[0]?.rawValue;
+ }
+ if(!decodeReady){
+  if(!confirm('This browser needs an extra QR reader. Load jsQR 1.4.0 from jsDelivr in an isolated frame? Images are processed locally.'))throw Error('Use a browser with QR detection or try the sample.');
+  decodeReady=new Promise((resolve,reject)=>{
+   const frame=el('iframe');frame.hidden=true;frame.setAttribute('sandbox','allow-scripts');
+   const timer=setTimeout(()=>{frame.remove();window.removeEventListener('message',loaded);decodeReady=null;reject(Error('Reader unavailable. Check your connection or try the sample.'))},12000);
+   function loaded(e){
+    if(e.source!==frame.contentWindow||e.data!=='ready')return;
+    clearTimeout(timer);window.removeEventListener('message',loaded);
+    resolve(image=>{
+     const canvas=el('canvas'),ctx=canvas.getContext('2d');
+     const w=image.videoWidth||image.width,h=image.videoHeight||image.height,k=Math.min(1,1100/Math.max(w,h));
+     canvas.width=Math.round(w*k);canvas.height=Math.round(h*k);
+     ctx.drawImage(image,0,0,canvas.width,canvas.height);
+     const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
+     return new Promise((done,fail)=>{
+      const ch=new MessageChannel();
+      const timeout=setTimeout(()=>{ch.port1.close();fail(Error('QR reader timed out.'))},5000);
+      ch.port1.onmessage=ev=>{clearTimeout(timeout);ch.port1.close();done(typeof ev.data==='string'?ev.data:'')};
+      frame.contentWindow.postMessage(pixels,'*',[ch.port2]);
+     });
+    });
+   }
+   window.addEventListener('message',loaded);
+   frame.srcdoc='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"><script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"><\/script><script>onmessage=e=>{const p=e.data;e.ports[0].postMessage(jsQR(p.data,p.width,p.height)?.data||"")};if(window.jsQR)parent.postMessage("ready","*")<\/script>';
+   document.body.append(frame);
+  });
+ }
+ return decodeReady;
+}
+$('photo').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ const token=++run;let bitmap;
+ try{
+  report('Reading image…');const read=await decoder();bitmap=await createImageBitmap(file);
+  const code=await read(bitmap);if(token!==run)return;
+  if(code)await scan(code);else report('No QR found. Try a closer, sharper image.');
+ }catch(err){if(token===run)report(err.message)}finally{bitmap?.close()}
+};
+$('camera').onclick=async()=>{
+ if(stream){stop();return report('Camera stopped.')}
+ const token=++run;
+ try{
+  report('Preparing reader…');const read=await decoder();if(token!==run)return;
+  const media=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+  if(token!==run){media.getTracks().forEach(t=>t.stop());return}
+  stream=media;const v=$('preview');v.srcObject=media;v.hidden=false;$('camera').textContent='Stop camera';
+  await v.play();report('Centre one product QR in the frame.');
+  const until=Date.now()+45000;
+  while(token===run&&Date.now()<until){
+   const code=await read(v);if(token!==run)return;
+   if(code){stop();await scan(code);return}
+   await new Promise(r=>setTimeout(r,250));
+  }
+  if(token===run){stop();report('No QR found. Try a photo.')}
+ }catch(err){if(token===run){stop();report(err.message+' Try a QR image or the sample.')}}
+};
+
+const sampleOrders=[
+ {orderId:'DEMO-001',name:'Glass jar',quantity:2,status:'Delivered'},
+ {orderId:'DEMO-002',name:'Cotton towel',quantity:1,status:'Delivered'},
+ {orderId:'DEMO-003',name:'Laptop',quantity:1,status:'Cancelled'}
+];
+function parseOrders(text,bulk=false){
+ text=text.replace(/^\uFEFF/,'').trim();
+ if(text.startsWith('['))return JSON.parse(text);
+ const rows=[];let row=[],value='',quoted=false;
+ for(let i=0;i<=text.length;i++){
+  const ch=text[i]||'\n';
+  if(ch==='"'){
+   if(quoted&&text[i+1]==='"'){value+='"';i++}else quoted=!quoted;
+  }else if(!quoted&&(ch===','||ch==='\n')){
+   row.push(value.trim());value='';
+   if(ch==='\n'){rows.push(row);row=[]}
+  }else value+=ch;
+ }
+ if(quoted||!rows.length)throw Error('Invalid CSV');
+ const header=rows.shift().map(s=>s.toLowerCase().replace(/[^a-z]/g,''));
+ const column=(...keys)=>header.findIndex(k=>keys.includes(k));
+ if(bulk){
+  const n=column('name','product','productname','title','item','itemname'),count=column('quantity','qty','stock','units');
+  if(n<0)throw Error('A name column is required.');
+  return rows.filter(r=>r.length!==1||r[0]).map((r,k)=>{if(r.length!==header.length)throw Error('Check columns on data row '+(k+1));return {name:r[n],sku:r[column('sku','id','code')],quantity:count<0?1:r[count],brand:r[column('brand')],section:r[column('section','department')]}})
+ }
+ const id=column('orderid','amazonorderid'),name=column('name','productname','title','itemtitle'),qty=column('quantity','qty'),status=column('status','shipmentstatus','orderstatus');
+ if(Math.min(id,name,qty,status)<0)throw Error('Missing columns');
+ return rows.filter(r=>r.length===header.length).map(r=>({orderId:r[id],name:r[name],quantity:r[qty],status:r[status],size:r[column('size')],asin:r[column('asin')],gtin:r[column('gtin','ean','upc')],brand:r[column('brand')],purchaseDate:r[column('purchasedate','orderdate')],deliveryDate:r[column('deliverydate')]}));
+}
+async function importOrders(rows,sample=false){
+ if(!Array.isArray(rows)||rows.length>2000)throw Error('Invalid feed');
+ const entries=[];let skipped=0;
+ for(const row of rows){
+  const name=clean(row?.name,280),id=clean(row?.orderId,100),n=Number(row?.quantity);
+  if(!name||!id||!Number.isInteger(n)||n<1||n>100||clean(row?.status).toLowerCase()!=='delivered'){skipped++;continue}
+  const hash=await fingerprint(JSON.stringify([sample?'demo':'amazon.in',id,name.toLowerCase()]));
+  const asin=/^[a-z0-9]{10}$/i.test(clean(row.asin))?row.asin.trim().toUpperCase():'';
+  const gtin=/^(?:\d{8}|\d{12,14})$/.test(row.gtin)?String(row.gtin).padStart(14,'0'):'';
+  const iso=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v?v:'';
+  entries.push({name,hash,n,size:clean(row.size,70),asin,gtin,brand:clean(row.brand,60),purchaseDate:iso(row.purchaseDate),deliveryDate:iso(row.deliveryDate)});
+ }
+ const seen=new Set(studio.imported||[]),items=[];
+ for(const {name,hash,n,size,asin,gtin,brand,purchaseDate,deliveryDate} of entries){
+  if(seen.has(hash)){skipped++;continue}
+  seen.add(hash);
+  if(items.length+n>2000)throw Error('Too many units');
+  for(let i=0;i<n;i++)items.push({...record(name,size,sample?'Sample delivery':'Amazon India'),asin,gtin,brand,purchaseDate,deliveryDate});
+ }
+ if(items.length&&!save({...studio,imported:[...seen],records:[...items,...studio.records]}))return report('Could not save deliveries.');
+ report(items.length+' units added · '+items.filter(i=>categoryFor(i)===REVIEW).length+' need review · '+skipped+' duplicate or ineligible rows skipped.',true);
+}
+$('sampleOrders').onclick=()=>importOrders(sampleOrders,true);
+$('importFile').onclick=()=>$('orders').click();
+let watchTimer,lastFile='',busy=false,watchSession=0;
+async function readFile(file,session){
+ if(file.size>3000000)throw Error('File too large');
+ const text=await file.text();
+ if(session!==undefined&&(session!==watchSession||text===lastFile))return;
+ await importOrders(parseOrders(text));
+ if(session!==undefined)lastFile=text;
+}
+$('orders').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{await readFile(f)}catch{report('Use a CSV or JSON array with orderId, name, quantity and status. Limit 3 MB and 2,000 units.')}
+};
+function disconnect(){
+ clearInterval(watchTimer);watchTimer=null;watchSession++;lastFile='';
+ $('watch').textContent='Watch file';$('watchInfo').textContent='File watching stopped.';
+}
+$('watch').onclick=async()=>{
+ if(watchTimer)return disconnect();
+ if(!window.showOpenFilePicker)return report('File watching unavailable. Use Import CSV or JSON.');
+ try{
+  const [handle]=await showOpenFilePicker({multiple:false,types:[{description:'Amazon delivery feed',accept:{'application/json':['.json'],'text/csv':['.csv']}}]});
+  const session=++watchSession;
+  const check=async()=>{
+   if(busy||session!==watchSession)return;
+   busy=true;
+   try{await readFile(await handle.getFile(),session)}
+   catch{disconnect();report('Sync paused. Check file access and format.')}
+   finally{busy=false}
+  };
+  $('watchInfo').textContent='Watching '+handle.name+' every 30 seconds until stopped or this page closes.';
+  $('watch').textContent='Stop watching';watchTimer=setInterval(check,30000);await check();
+ }catch(err){if(err.name!=='AbortError')report('Cannot watch this file here. Try Import CSV or JSON.')}
+};
+
+function metrics(target,values){
+ target.replaceChildren();
+ for(const [number,label] of values){const card=el('div');card.append(el('b',String(number)),el('small',label));target.append(card)}
+}
+function statReport(profile=profileFor()){
+ const recent=new Map();
+ for(const e of profile.events)if(e.method!=='memory'&&!recent.has(cleanFold(e.section)+'|'+e.key))recent.set(cleanFold(e.section)+'|'+e.key,e);
+ const graded=[...recent.values()].filter(e=>e.from);
+ const ok=graded.filter(e=>e.from===e.to).length;
+ return {n:graded.length,ok,graded,first:recent.size-graded.length}
+}
+function gapList(){
+ const seen=new Map(),plan=folderPlan(studio,studio.practice);
+ for(const i of here()){
+  if(i.type!==stages[0])continue;
+  const key=shelfKey(i);
+  if(seen.has(key)){seen.get(key).qty++;continue}
+  if(plan.memory.has(key))continue;
+  const r=suggest(i,studio,plan);
+  seen.set(key,{i,r,qty:1})
+ }
+ return [...seen.values()].sort((a,b)=>a.r.band-b.r.band||b.qty-a.qty)
+}
+function reviewRow(i,r,qty,source,after){
+ const row=el('div','','reviewRow'),category=shelfOf(r.id||r.candidate);
+ row.append(el('strong',[i.brand,i.name].filter(Boolean).join(' ')+' × '+qty));
+ if(source)row.append(el('small',source));
+ row.append(el('small',confidenceNames[r.band]+' · '+r.why,'why'));
+ const tools=el('div','','row'),field=el('select'),accept=el('button',category?'Confirm':'Teach');
+ field.setAttribute('aria-label','Category for '+i.name);
+ field.add(new Option('Choose category',''));
+ for(const c of folders())if(!i.section||cleanFold(i.section)===cleanFold(c.section))field.add(new Option(pathName(c),c.id));
+ field.value=category?.id||'';
+ accept.disabled=!field.value;
+ field.onchange=()=>{accept.disabled=!field.value;accept.textContent=field.value===category?.id?'Confirm':'Teach'};
+ accept.onclick=()=>{
+  if(!field.value||!shelfOf(field.value))return;
+  if(!save(learnFolder(studio,i,field.value))){accept.textContent='Save failed';return}
+  after()
+ };
+ tools.append(field,accept);row.append(tools);return row
+}
+let reviewPage=0;
+function renderBrain(){
+ const p=profileFor(),report=statReport(p),queue=gapList(),events=p.events;
+ $('brainScope').textContent=studio.practice+' · feedback stays on this device';
+ metrics($('signals'),[[report.n?report.ok+'/'+report.n:'—','Agreed'],[report.n-report.ok,'Corrected'],[report.first,'New labels'],[queue.filter(x=>!x.r.id).length,'Open questions']]);
+ $('strictMode').checked=!!p.reviewFirst;$('journalMode').checked=!!p.keepChat;
+ const todo=$('todo');todo.replaceChildren();
+ if(reviewPage>=queue.length)reviewPage=0;
+ if(!queue.length||!folders().length)todo.append(el('p',!folders().length?'Create categories first. You can name them anything.':'No pending stock questions. Import a catalogue to review more products.'));
+ else for(const {i,r,qty} of queue.slice(reviewPage,reviewPage+4))todo.append(reviewRow(i,r,qty,'',()=>{renderBrain();$('brainMessage').textContent='Saved your choice for '+i.name+'.'}));
+ $('nextReview').hidden=queue.length<=4||!folders().length;
+ const matrix=new Map(),skills=$('skills');skills.replaceChildren();
+ for(const e of report.graded){const label=shelfOf(e.from);if(!label)continue;const k=pathName(label);const v=matrix.get(k)||{ok:0,n:0};v.n++;if(e.from===e.to)v.ok++;matrix.set(k,v)}
+ for(const [name,v] of [...matrix].sort((a,b)=>a[1].ok/a[1].n-b[1].ok/b[1].n))skills.append(el('p',name+' · '+v.ok+' of '+v.n+' agreed'));
+ if(!matrix.size)skills.append(el('p','Confirm or correct suggestions to see performance by category.'));
+ const log=$('reflection');log.replaceChildren();
+ for(const e of events.slice(0,12)){
+  const a=shelfOf(e.from),b=shelfOf(e.to),row=el('div','','reviewRow');
+  row.append(el('strong',e.name),el('small',(a?pathName(a):'Unfiled')+' → '+(b?pathName(b):'Removed category')),el('small',e.method+' · '+e.why),el('small',e.tip+' · '+new Date(e.at).toLocaleDateString('en-IN'),'why'));log.append(row)
+ }
+ $('journal').replaceChildren();
+ for(const e of p.chats.slice(0,30))$('journal').append(el('p',e.question),el('small',e.answer));
+ listMemory()
+}
+function listMemory(){
+ const q=fold($('findLesson').value),rows=$('lessonList');rows.replaceChildren();
+ const current=(studio.lessons||[]).filter(e=>e.place===studio.practice&&fold(e.key).includes(q));
+ for(const e of current.slice(0,30)){
+  const row=el('div','','leaf'),btn=el('button','Forget'),correct=el('select');
+  correct.setAttribute('aria-label','Correct learned category for '+e.key);
+  for(const c of folders())if(!e.section||cleanFold(e.section)===cleanFold(c.section))correct.add(new Option(pathName(c),c.id));
+  correct.value=e.to;correct.onchange=()=>{if(save(learnFolder(studio,{name:e.key,section:e.section},correct.value)))renderBrain()};
+  row.append(el('div',(e.section?e.section+' · ':'')+e.key+' → '+(shelfOf(e.to)?pathName(shelfOf(e.to)):'Removed')),correct,btn);
+  btn.onclick=()=>{
+   const p=profileFor(),next=withProfile(studio,{events:p.events.filter(x=>x.key!==e.key||cleanFold(x.section)!==cleanFold(e.section))});
+   if(save({...next,lessons:next.lessons.filter(t=>t!==e)}))renderBrain()
+  };rows.append(row)
+ }
+ rows.append(el('small',current.length>30?'Showing 30 of '+current.length+'. Narrow the search.':current.length+' saved choices. Existing manual assignments stay in inventory.'))
+}
+function rememberExchange(question,reply){
+ const p=profileFor();
+ if(!p.keepChat)return;
+ const next=withProfile(studio,{chats:[{question:question.slice(0,500),answer:reply.slice(0,800),at:Date.now()},...p.chats].slice(0,30)});
+ if(writable)try{localStorage.setItem(storageKey,JSON.stringify(next));studio=next}catch{$('status').textContent='Conversation history could not be saved.'}
+}
+$('openBrain').onclick=()=>{reviewPage=0;$('brainMessage').textContent='';$('findLesson').value='';renderBrain();$('brain').showModal()};
+$('nextReview').onclick=()=>{reviewPage+=4;renderBrain()};
+$('findLesson').oninput=listMemory;
+$('strictMode').onchange=()=>{save(withProfile(studio,{reviewFirst:$('strictMode').checked}));renderBrain()};
+$('journalMode').onchange=()=>{const keepChat=$('journalMode').checked;save(withProfile(studio,keepChat?{keepChat}:{keepChat,chats:[]}));renderBrain()};
+$('clearLearning').onclick=()=>{
+ if(!confirm('Clear learned filing choices, feedback, preferences and chat history for this place? Explicit item assignments, material corrections and your category definitions stay.'))return;
+ if(save({...studio,lessons:(studio.lessons||[]).filter(e=>e.place!==studio.practice),profiles:(studio.profiles||[]).filter(p=>p.place!==studio.practice)}))renderBrain()
+};
+
+// Catalogue rows are kept at SKU granularity, outside the unit inventory.
+// IndexedDB stores only source rows. Predictions are derived after each load.
+const catalogues=new Map();
+let bulkRun=0,bulkPage=0,bulkRows=[],bulkMatches=[],bulkBusy=false,bulkReady=false,bulkPlace='';
+function readCatalogue(text){
+ if(text.length>20000000)throw Error('The catalogue exceeds 20 MB.');
+ text=text.replace(/^\uFEFF/,'').trim();
+ if(!text)throw Error('Empty file.');
+ const raw=text.startsWith('[')?JSON.parse(text):parseOrders(text,true);
+ if(!Array.isArray(raw)||!raw.length||raw.length>100000)throw Error('Use 1 to 100,000 data rows.');
+ return raw.map((r,n)=>{
+  const invalid=()=>{throw Error('Check data row '+(n+1)+'. Use a product name, valid text and a positive quantity.')};
+  if(!r||typeof r!=='object'||Array.isArray(r))invalid();
+  function field(s,max){
+   if(s==null||s==='')return '';
+   if(typeof s!=='string'&&typeof s!=='number')invalid();
+   const result=clean(String(s),max);if(!result)invalid();return result
+  }
+  const name=field(r.name??r.product,200),quantity=Number(r.quantity??r.qty??1);
+  if(!name||!Number.isFinite(quantity)||quantity<=0||quantity>1e9)invalid();
+  return {name,quantity,sku:field(r.sku,80),section:field(r.section,60),brand:field(r.brand,80)}
+ })
+}
+async function scoreRows(raw,state,place,progress=()=>{},valid=()=>true){
+ const plan=folderPlan(state,place),cache=new Map(),out=[];
+ for(let n=0;n<raw.length;n++){
+  const i=raw[n],key=JSON.stringify([i.section,i.brand,i.name]);
+  let guess=cache.get(key);
+  if(!guess){
+   guess=suggest(i,state,plan);
+   if(cache.size<20000)cache.set(key,guess)
+  }
+  out.push({item:i,r:guess});
+  if((n+1)%1200===0){
+   progress(n+1);
+   await new Promise(resolve=>setTimeout(resolve,0));
+   if(!valid())return null
+  }
+ }
+ return out
+}
+function catalogueDB(place,op='get',rows){
+ return new Promise((resolve,reject)=>{
+  const dbReq=indexedDB.open(storageKey+'-bulk-v1',1);
+  dbReq.onupgradeneeded=()=>dbReq.result.createObjectStore('catalogues');
+  dbReq.onerror=()=>reject(dbReq.error);
+  dbReq.onblocked=()=>reject(Error('Database busy'));
+  dbReq.onsuccess=()=>{
+   const db=dbReq.result,tx=db.transaction('catalogues',op==='get'?'readonly':'readwrite'),store=tx.objectStore('catalogues');
+   const req=op==='get'?store.get(place):op==='put'?store.put(rows,place):store.delete(place);
+   tx.oncomplete=()=>{db.close();resolve(req.result)};
+   tx.onabort=()=>{db.close();reject(tx.error)}
+  }
+ })
+}
+function busyBulk(value){
+ bulkBusy=value;
+ for(const id of ['loadBulk','bulkRemove','bulkExport','bulkSearch','bulkFilter','bulkBack','bulkNext'])$(id).disabled=value;
+ if(value)$('bulkList').replaceChildren()
+}
+async function refreshCatalogue(message=''){
+ const place=studio.practice,run=++bulkRun,raw=catalogues.get(place)||[];
+ busyBulk(true);
+ try{
+  const result=await scoreRows(raw,studio,place,n=>$('bulkStatus').textContent='Matching '+n.toLocaleString()+' of '+raw.length.toLocaleString()+'…',()=>run===bulkRun&&place===studio.practice);
+  if(!result||run!==bulkRun||place!==studio.practice)return;
+  bulkRows=result;
+  const unknown=result.filter(x=>!x.r.id).length;
+  const tentative=result.filter(x=>x.r.id&&x.r.band===1).length;
+  metrics($('bulkStats'),[[result.length.toLocaleString(),'Products'],[result.reduce((s,x)=>s+x.item.quantity,0).toLocaleString(),'Total quantity'],[tentative,'Tentative'],[unknown,'Unfiled']]);
+  $('bulkStatus').textContent=message||(!folders().length?'Create categories in this place first.':raw.length?'Sorted with your current categories.':'Choose a CSV or JSON product file.');
+  const selector=$('bulkFilter'),prev=selector.value;
+  selector.replaceChildren(new Option('All products',''),new Option('Needs review','review'),new Option('Unfiled','unfiled'));
+  for(const c of folders())selector.add(new Option(pathName(c),c.id));
+  selector.value=shelfOf(prev)||['review','unfiled'].includes(prev)?prev:'';
+  busyBulk(false);filterCatalogue()
+ }catch{busyBulk(false);$('bulkStatus').textContent='The catalogue could not be processed. Try a smaller file.'}
+}
+function filterCatalogue(){
+ const q=fold($('bulkSearch').value),filter=$('bulkFilter').value;
+ bulkMatches=bulkRows.filter(({item:i,r})=>(!q||[i.sku,i.brand,i.name,i.section].join(' ').toLowerCase().includes(q))&&
+  (!filter||(filter==='unfiled'?!r.id:filter==='review'?r.band<=1:r.id===filter)));
+ bulkPage=0;paintCatalogue()
+}
+function paintCatalogue(){
+ const list=$('bulkList'),pages=Math.max(1,Math.ceil(bulkMatches.length/15));
+ list.replaceChildren();
+ const start=bulkPage*15;
+ for(const {item:i,r} of bulkMatches.slice(start,start+15)){
+  const source=[i.sku,i.section].filter(Boolean).join(' · ');
+  list.append(reviewRow(i,r,i.quantity,source,()=>refreshCatalogue('Learned this product. Related matches have been recalculated.')))
+ }
+ $('bulkPage').textContent=bulkMatches.length.toLocaleString()+' rows · '+(bulkPage+1)+' / '+pages;
+ $('bulkBack').disabled=bulkPage===0;$('bulkNext').disabled=bulkPage+1>=pages;
+ $('bulkExport').disabled=!bulkRows.length;$('bulkRemove').disabled=!bulkRows.length
+}
+function csvCatalogue(rows,state=studio){
+ const col=v=>{const s=String(v??'');return '"'+(/^\s*[=+\-@]/.test(s)?"'":'')+s.replaceAll('"','""')+'"'};
+ const ids=new Map(folders(state).map(c=>[c.id,pathName(c)]));
+ return ['sku,name,brand,quantity,section,assignment,match,reason',...rows.map(({item:i,r})=>[i.sku,i.name,i.brand,i.quantity,i.section,ids.get(r.id)||'Unfiled',confidenceNames[r.band],r.why].map(col).join(','))].join('\r\n')
+}
+$('openBulk').onclick=async()=>{
+ const place=studio.practice;bulkPlace=place;bulkReady=false;
+ const stamp=++bulkRun;
+ $('bulkScope').textContent=place+' · CSV and JSON';
+ $('bulkSearch').value=$('bulkFilter').value='';$('bulkStatus').textContent='Loading…';$('bulkStats').replaceChildren();
+ $('bulk').showModal();busyBulk(true);
+ let msg='';
+ try{
+  if(!catalogues.has(place)){const rows=await catalogueDB(place);if(rows)catalogues.set(place,rows)}
+  bulkReady=true
+ }catch{msg='Local catalogue storage unavailable. Use Export CSV before leaving.'}
+ if(stamp===bulkRun&&place===studio.practice)await refreshCatalogue(msg)
+};
+$('loadBulk').onclick=()=>$('bulkFile').click();
+$('bulkFile').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f||bulkBusy)return;
+ const place=bulkPlace,run=bulkRun;
+ busyBulk(true);
+ try{
+  if(f.size>20000000)throw Error('Choose a file up to 20 MB.');
+  const rows=readCatalogue(await f.text());
+  if(run!==bulkRun||place!==studio.practice)return;
+  if(catalogues.get(place)?.length&&!confirm('Replace the current catalogue in '+place+' with '+rows.length+' products?')){busyBulk(false);paintCatalogue();return}
+  let msg='Saved '+rows.length+' catalogue rows on this device.';
+  try{if(!bulkReady)throw Error();await catalogueDB(place,'put',rows)}
+  catch{msg='This import is in memory only. Export CSV before reloading. A previous saved catalogue may still exist.'}
+  catalogues.set(place,rows);
+  if(place===studio.practice&&run===bulkRun){$('bulkFilter').value=$('bulkSearch').value='';await refreshCatalogue(msg)}
+ }catch(err){busyBulk(false);paintCatalogue();$('bulkStatus').textContent=err instanceof SyntaxError?'Invalid JSON file.':err.message}
+};
+$('bulkRemove').onclick=async()=>{
+ const place=bulkPlace;
+ if(!confirm('Clear this catalogue? Export first to keep a copy. Your saved category choices will remain.'))return;
+ busyBulk(true);
+ try{await catalogueDB(place,'delete')}catch{if(bulkReady){busyBulk(false);paintCatalogue();$('bulkStatus').textContent='Could not clear stored data.';return}}
+ catalogues.delete(place);await refreshCatalogue('Catalogue cleared from this session.')
+};
+$('bulkSearch').oninput=$('bulkFilter').onchange=filterCatalogue;
+$('bulkBack').onclick=()=>{bulkPage=Math.max(0,bulkPage-1);paintCatalogue()};
+$('bulkNext').onclick=()=>{bulkPage++;paintCatalogue()};
+$('bulkExport').onclick=()=>{
+ const a=el('a','Export');
+ a.download='ROOT-catalogue.csv';a.href=URL.createObjectURL(new Blob(['\ufeff',csvCatalogue(bulkRows)],{type:'text/csv;charset=utf-8'}));
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+};
+
+function messageNode(text,cls='',ref,title){
+ const msg=el('p',text,'msg '+cls);
+ if(ref){const a=el('a',(title||'Source')+' ↗');a.href=ref;a.target='_blank';a.rel='noopener noreferrer';msg.append(a)}
+ $('chatlog').append(msg);$('chatlog').scrollTop=$('chatlog').scrollHeight;
+}
+const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition,synth=window.speechSynthesis;
+let active=false,mic=null,epoch=0,timer=0,utter=null;
+let localSpeechLang='',retriedSpeechNetwork=false;
+let inputTrack=null,startingVoice=false;
+function state(label,mode=''){
+ $('voice').textContent=label;$('voice').className=mode==='error'?'error':'';
+ document.body.dataset.mode=mode;
+ $('talkLabel').textContent=active?'End conversation':'Talk to Root';
+ $('talk').setAttribute('aria-pressed',String(Boolean(active)));
+ $('interrupt').hidden=mode!=='speak';
+}
+function clearAudio(){
+ epoch++;clearTimeout(timer);
+ const old=mic;mic=null;
+ if(old)try{old.abort()}catch{}
+ if(inputTrack)inputTrack.enabled=false;
+ if(synth)synth.cancel();utter=null;$('draft').textContent='';
+}
+function hangup(reason='Conversation ended.',error=false){
+ active=false;startingVoice=false;pendingAction=null;turn.action=null;turn.clarify=null;intake=null;draftSection=null;$('followups').replaceChildren();clearAudio();
+ if(pendingHosted)cancelHosted();
+ const track=inputTrack;inputTrack=null;
+ if(track)track.stop();
+
+ state(reason,error?'error':'');
+}
+function voices(){
+ if(!synth)return;
+ const old=$('speaker').value;
+ $('speaker').replaceChildren(new Option('Automatic',''));
+ for(const v of synth.getVoices().filter(v=>/^en/i.test(v.lang)))$('speaker').add(new Option(v.name,v.voiceURI));
+ $('speaker').value=old||'';
+}
+if(synth){voices();synth.onvoiceschanged=voices}
+function listenSoon(delay=220){
+ const stamp=epoch;
+ timer=setTimeout(()=>{if(active&&epoch===stamp)listen()},delay);
+}
+function speak(text){
+ clearAudio();
+ if(!synth||!window.SpeechSynthesisUtterance){hangup('Audio playback unavailable. You can still type.',true);return}
+ const stamp=epoch;
+ state('Speaking…','speak');
+ const lang=$('accent').value||'en-IN',options=synth.getVoices();
+ const preferred=options.find(v=>v.voiceURI===$('speaker').value)||options.find(v=>v.lang===lang&&/natural|neural/i.test(v.name))||options.find(v=>v.lang===lang);
+ const lines=text.replace(/(\d+) × /g,'$1 ').replaceAll(' · ','. ').replaceAll(' › ',' in ').replaceAll('→','goes in').match(/.{1,165}(?:\s|$)|\S+/g)||[text];
+ function next(){
+  if(stamp!==epoch)return;
+  clearTimeout(timer);
+  if(!lines.length){utter=null;state(active?'Ready for you…':'');if(active)listenSoon();return}
+  const u=utter=new window.SpeechSynthesisUtterance(lines.shift());
+  u.lang=lang;if(preferred)u.voice=preferred;u.rate=Number($('rate').value)||1;
+  u.onend=()=>{if(utter===u)next()};
+  u.onerror=()=>{if(stamp===epoch&&utter===u)hangup('Playback stopped. Choose another voice or try again.',true)};
+  timer=setTimeout(()=>{if(stamp===epoch&&utter===u)hangup('Playback timed out. Try a different voice.',true)},30000);
+  synth.speak(u);
+ }
+ next();
+}
+function shortcuts(labels){
+ const row=$('followups');row.replaceChildren();
+ for(const label of labels||[]){
+  const b=el('button',label);b.type='button';b.onclick=()=>respond(label);row.append(b)
+ }
+}
+$('fresh').onclick=()=>{
+ if(active||utter)hangup();
+ resetTurn();$('message').value='';$('chatlog').replaceChildren();messageNode('Fresh start. What can I help with?');
+ $('followups').replaceChildren();
+};
+function respond(message){
+ if(!message)return;
+ if(pendingHosted){
+  const previous=pendingHosted;
+  cancelHosted();
+  showReply(previous.question,previous.fallback,previous.place,false);
+ }
+ messageNode(message,'user');
+ if(/^(stop( listening| talking)?|end (call|conversation|voice)|goodbye|bye)[.!? ]*$/i.test(message)){hangup();return}
+ const priorPlace=studio.practice,out=reply(message);
+ if(out.openEnded&&document.body.dataset.hostedChat==='on')return askHosted(message,out,priorPlace);
+ showReply(message,out,priorPlace);
+}
+function showReply(message,out,priorPlace,readAloud=true){
+ lastReply={...out,openEnded:false};
+ if(priorPlace===studio.practice)rememberExchange(message,out.text);
+ messageNode(out.text,'',out.source,out.title);
+ shortcuts(out.buttons);
+ if(readAloud&&!startingVoice&&(active||$('speak').checked))speak(out.speech||out.text);
+}
+function cancelHosted(){
+ pendingHosted.controller.abort();
+ pendingHosted=null;
+ $('hostedStatus').hidden=true;
+}
+async function askHosted(question,fallback,place){
+ const controller=new AbortController();
+ const request=pendingHosted={controller,question,fallback,place};
+ const user={role:'user',content:question.slice(0,500)};
+ const timeout=setTimeout(()=>controller.abort(),5200);
+ shortcuts([]);
+ $('hostedStatus').textContent='ROOT is thinking…';
+ $('hostedStatus').hidden=false;
+ if(active&&!startingVoice){clearAudio();state('Thinking…')}
+ let out=fallback;
+ try{
+  const response=await fetch('/api/chat',{
+   method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,
+   body:JSON.stringify({messages:[...hostedHistory,user]})
+  });
+  if(response.ok){
+   const data=await response.json();
+   if(typeof data.reply==='string'&&data.reply.trim())out=answer(data.reply.trim().slice(0,500));
+  }
+ }catch{
+  // Local guidance covers unavailable or slow hosted chat.
+ }finally{clearTimeout(timeout)}
+ if(pendingHosted!==request)return;
+ pendingHosted=null;
+ $('hostedStatus').hidden=true;
+ if(out!==fallback)hostedHistory=[...hostedHistory,user,{role:'assistant',content:out.text}].slice(-6);
+ showReply(question,out,place);
+}
+function listen(){
+ if(!active)return;
+ clearAudio();const stamp=epoch;
+ let final='',silent=false;
+ try{
+ const r=mic=new Recognition();
+ r.lang=localSpeechLang||$('accent').value||'en-IN';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+ if(localSpeechLang)r.processLocally=true;
+ r.onstart=()=>{if(stamp===epoch)state('Listening… Say “stop listening” to finish.','listen')};
+ r.onresult=e=>{
+  if(stamp!==epoch)return;
+  let part='';final='';
+  for(const res of Array.from(e.results)){if(res.isFinal)final+=res[0].transcript+' ';else part+=res[0].transcript}
+  $('draft').textContent=final+part;
+ };
+ r.onerror=e=>{
+  if(stamp!==epoch)return;
+  if(e.error==='no-speech'){silent=true;return}
+  if(e.error==='network'&&!localSpeechLang&&!retriedSpeechNetwork){
+   retriedSpeechNetwork=true;clearAudio();state('Reconnecting speech recognition…');listenSoon(800);return;
+  }
+  const dictation='On Windows, click the message box and press Windows + H to dictate, then Send.';
+  const errors={'not-allowed':'Microphone permission was denied. Allow the microphone in browser settings.','service-not-allowed':'Speech recognition is blocked here. '+dictation,'audio-capture':'No available microphone. Check your input device.','network':'The browser’s speech service is unavailable. '+dictation,'language-not-supported':'Try another accent in Voice settings.'};
+  hangup(errors[e.error]||'Speech stopped. You can restart or type.',true);
+ };
+ r.onend=()=>{
+  if(stamp!==epoch||!active)return;
+  clearTimeout(timer);mic=null;$('draft').textContent='';
+  if(!final.trim()||silent){
+   state('Ready when you are…');listenSoon(600);return;
+  }
+  respond(final.trim());
+ };
+ state('Connecting to your microphone…');
+ if(inputTrack){inputTrack.enabled=true;r.start(inputTrack)}else r.start();
+ if(stamp===epoch&&mic===r)timer=setTimeout(()=>{
+  if(stamp!==epoch||mic!==r)return;
+  if(!inputTrack){hangup('Listening timed out. Tap Talk to Root to restart.');return}
+  state('Refreshing speech recognition…');listen();
+ },45000);
+ }catch{hangup('Voice recognition could not start. Try another browser or type.',true)}
+}
+$('mic').onclick=$('talk').onclick=startConversation;
+function startConversation(){
+ if(active)return hangup();
+ if(!Recognition||!synth)return state('Browser voice is unavailable. On Windows, click the message box and press Windows + H to dictate.','error');
+ active=true;localSpeechLang='';retriedSpeechNetwork=false;
+ if(window.navigator?.mediaDevices?.getUserMedia||typeof Recognition.available==='function')return prepareVoice();
+ listen();
+}
+async function prepareVoice(){
+ clearAudio();
+ const stamp=epoch,accent=$('accent').value||'en-IN';
+ startingVoice=true;
+ state('Checking on-device speech…');
+ try{
+  let pack;
+  for(const lang of typeof Recognition.available==='function'?new Set([accent,'en-US']):[]){
+   const options={langs:[lang],processLocally:true};
+   const status=await Recognition.available(options);
+   if(stamp!==epoch||!active)return;
+   if(status==='available'){localSpeechLang=lang;break}
+   if(!pack&&(status==='downloadable'||status==='downloading'))pack=options;
+  }
+  if(!localSpeechLang&&pack&&typeof Recognition.install==='function'){
+   state('Downloading the browser’s speech pack…');
+   const installed=await Recognition.install(pack);
+   if(stamp!==epoch||!active)return;
+   if(installed)localSpeechLang=pack.langs[0];
+  }
+ }catch{
+  // The hosted speech engine remains available on browsers that restrict local packs.
+ }
+ if(stamp!==epoch||!active)return;
+ const devices=window.navigator?.mediaDevices;
+ if(devices?.getUserMedia){
+  state('Allow the microphone to start the conversation…');
+  try{
+   const stream=await devices.getUserMedia({audio:{echoCancellation:true},video:false});
+   if(stamp!==epoch||!active){stream.getTracks().forEach(track=>track.stop());return}
+   inputTrack=stream.getAudioTracks()[0];
+   if(!inputTrack){hangup('No available microphone. Check your input device.',true);return}
+   const track=inputTrack;
+   track.addEventListener('ended',()=>{
+    if(inputTrack===track)hangup('Microphone disconnected. Reconnect it and tap Talk to Root.',true);
+   });
+  }catch(error){
+   if(stamp!==epoch||!active)return;
+   hangup(error.name==='NotAllowedError'?'Microphone permission was denied. Allow the microphone in browser settings.':'Microphone unavailable. Check your input device.',true);
+   return;
+  }
+ }
+ startingVoice=false;listen();
+}
+$('interrupt').onclick=()=>{
+
+ clearAudio();if(active)listen();else state('');
+};
+$('testVoice').onclick=()=>{speak('Hi, I’m Root. What can we reuse today?')};
+$('chat').onsubmit=e=>{
+ e.preventDefault();const text=$('message').value.trim();if(!text)return;
+
+ $('message').value='';respond(text);
+};
+window.addEventListener('pagehide',()=>hangup());
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(active||utter))hangup('Voice paused while away.')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(active||utter))hangup()});
+refreshPlaces();render();
+$('hostedNotice').hidden=document.body.dataset.hostedChat!=='on';
+
+
+
+function lookup(query){
+ const q=query.toLowerCase();
+ if(/amazon|\bstocks?\b|inventory|do (we|i|you) have|how many|have we got/.test(q))return stockReply(q).text;
+ const t=topicOf(q);
+ return t?[t[2],t[3],sources[t[4]][0]].join(' '):'No specific match. Use India’s four streams and check local acceptance. No local verification.';
+}
+</script>
+</body>
+</html>
+
