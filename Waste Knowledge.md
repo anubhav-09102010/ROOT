@@ -51,3 +51,11 @@ The regression cases cover repeated saves for all three items, a record added wh
 Ask “Should I buy drawer dividers for my craft drawer?” or “Do we need to buy menu signs for our café counter?” ROOT checks stock and saved leftovers in the active place first. It describes why a suggested alternative might fit and gives the user a practical fit check. It excludes unsuitable leftover records and avoids offering craft scraps for food contact. For food packaging, see [FSSAI’s requirements](https://fssai.gov.in/upload/uploadfiles/files/Compendium_Packaging_Labelling_Regulations_28_01_2022.pdf#page=2).
 
 The tests cover craft and café scenarios, direct food contact, exact quantities, unsafe or unavailable records, and place isolation.
+
+## Recycling learning library
+
+Open **Recycling learning library** inside ROOT to read five short lessons with dated source notes. Each lesson includes an expandable follow-up. The lessons cover waste volumes, prevention, what happens after collection, checking local disposal rules in India, and home composting.
+
+Choose **Download offline lessons** to save a standalone HTML file. Its lesson text and follow-ups are built in. Source pages, reports, and media open online. The chat prompts use the same local lesson data.
+
+Core references include the [World Bank What a Waste report](https://www.worldbank.org/en/publication/what-a-waste), [India’s Solid Waste Management Rules](https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=84), and the US EPA’s [waste prevention](https://www.epa.gov/climate-change/what-you-can-do-about-climate-change-waste), [recycling system](https://www.epa.gov/circulareconomy/us-recycling-system), and [home composting](https://www.epa.gov/recycle/composting-home) guides.

@@ -416,6 +416,21 @@ async function run(){
  assert.match(reply('Should I buy drawer dividers?').text,/no suitable match/i);
  changePlace(purchaseTestPlace,false);
  assert.match(reply('How big is the waste problem').text,/2.56/);
+ const builtLessons=offlineLessons();
+ assert.equal(recyclingLessons.length,5);
+ assert.match(builtLessons,/^<!doctype html>/);
+ assert.doesNotMatch(builtLessons,/<script|<iframe|\bsrc=/i);
+ assert.equal($('lessons').innerHTML,lessonMarkup());
+ for(const lesson of recyclingLessons){
+  assert(builtLessons.includes(lesson.title));
+  assert(builtLessons.includes(lesson.date));
+  assert(builtLessons.includes(lesson.detail));
+  assert.equal(reply(lesson.question).source,sources[lesson.ref][1]);
+  assert.equal(reply(lesson.question).text,lesson.detail);
+ }
+ assert.deepEqual(reply('How can I prevent waste?').buttons,['What can I check before buying?']);
+ assert.match(reply('How do I check local disposal rules?').text,/wet, dry, sanitary and special-care/);
+ assert.match(reply('Teach me composting').text,/dry leaves/);
  assert.match(reply('What do I do with an old phone').text,/take-back/);
  assert.match(reply('Quiz me').text,/paint/);
  assert.match(reply('special care').text,/right/);

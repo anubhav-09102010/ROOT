@@ -93,9 +93,14 @@ footer{font-size:.8rem;color:#8fa8b8;padding:6px 0}
 #settings label{flex:auto}
 #settings select{max-width:260px}
 #learn{margin:18px 0 6px;padding:0;background:none;border:0}
-#learn summary{font-weight:600;color:#a4efd9;display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line)}
-#learn summary:after{content:'＋'}
-#learn[open] summary:after{content:'−'}
+#learn>summary{font-weight:600;color:#a4efd9;display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line)}
+#learn>summary:after{content:'＋'}
+#learn[open]>summary:after{content:'−'}
+#lessons{display:grid;gap:10px;margin:16px 0}
+#lessons article{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#10202d}
+#lessons h3{margin:0}
+#lessons p{margin:8px 0}
+#lessons a{overflow-wrap:anywhere}
 #links{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:14px 0}
 #links a{display:grid;text-decoration:none;padding:16px;border:1px solid var(--line);border-radius:15px;background:#10202d;gap:9px}
 #links a:hover{border-color:var(--cyan)}
@@ -164,10 +169,11 @@ body[data-mode="speak"] .orb{animation-duration:.55s}
 <div class="row"><label>English accent<select id="accent"><option value="en-IN">India</option><option value="en-GB">UK</option><option value="en-US">US</option></select></label><label>Voice<select id="speaker"><option value="">Automatic</option></select></label><label>Speed<select id="rate"><option value="0.85">Slower</option><option value="1" selected>Normal</option><option value="1.15">Faster</option></select></label><button id="testVoice">Test voice</button></div>
 <small>Try “Add three Dove soaps”, “How many soaps do we have?”, “What arrived from Amazon today?”, “Mark one Dove soap as used”, “Create place Pantry”, “Repeat that” or “Stop listening”. Use Interrupt to cut a reply short. Your browser may process speech online. Root does not save audio.</small>
 </details></section>
-<details id="learn"><summary>Learn how recycling works</summary>
-<p>Start with what you can prevent. Reuse what’s still useful, then sort what’s left for collection.</p>
-<div class="row prompts"><button>How big is the waste problem?</button><button>How does recycling work?</button><button>Teach me composting</button><button>Quiz me</button></div>
-<div id="links"></div></details>
+<details id="learn"><summary>Recycling learning library</summary>
+<div id="lessons"></div>
+<button type="button" id="downloadLessons">Download offline lessons</button>
+<div class="row prompts"><button>How big is the waste problem?</button><button>How can I prevent waste?</button><button>How does recycling work?</button><button>How do I check local disposal rules?</button><button>Teach me composting</button><button>Quiz me</button></div>
+<details><summary>Sources and further reading</summary><div id="links"></div></details></details>
 <dialog id="places" aria-labelledby="placeTitle"><div class="top"><h2 id="placeTitle">Your places</h2><button aria-label="Close places" data-close>✕</button></div><p>Choose a place to see its own stock and waste. New scans and imports go to the active place.</p><div id="placeList"></div>
 <form id="newPlace"><label>New place<input id="placeName" maxlength="32" required placeholder="Give this place a name"></label><button class="primary">Add place</button></form><p id="placeNote" role="status"></p></dialog>
 <dialog id="add" aria-labelledby="addTitle"><div class="top"><h2 id="addTitle">Add to inventory</h2><button aria-label="Close scanner" data-close>✕</button></div>
@@ -665,8 +671,8 @@ studio=fileRecords(indexRecords(studio));
 
 const sources=[
  ['India · Four waste streams',source,'Government guide • How to separate household waste at the source.'],
- ['Global Waste Management Outlook','https://www.unep.org/ietc/resources/report/global-waste-management-outlook-2024','UNEP report • Explore future waste projections and prevention.'],
- ['What a Waste 3.0','https://www.worldbank.org/ext/en/topic/urban-development/solid-waste-management','World Bank book & data • Compare waste systems across countries.'],
+ ['Global Waste Management Outlook 2024','https://wedocs.unep.org/items/36e16872-2f02-4447-a3c1-c939bf50ea92/full','UNEP report, 2024 • Future waste projections and prevention.'],
+ ['What a Waste 3.0','https://www.worldbank.org/en/publication/what-a-waste','World Bank report, 2026 • Compare municipal waste systems across countries.'],
  ['Common recyclables','https://www.epa.gov/recycle/how-do-i-recycle-common-recyclables','US EPA reference • Materials and contamination. Local services vary.'],
  ['From bin to new product','https://www.epa.gov/circulareconomy/us-recycling-system','US EPA guide • Collection, processing and manufacturing.'],
  ['Home composting','https://www.epa.gov/recycle/composting-home','US EPA guide • How food scraps and dry leaves break down.'],
@@ -681,13 +687,59 @@ const sources=[
  ['India · What counts as special-care waste','https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82','Official Gazette • Household paint containers, pesticides, lamps, medicines, batteries and sharps.'],
  ['Damaged household batteries · US EPA','https://www.epa.gov/recycle/used-household-batteries','Handling guidance • Ask the manufacturer for specific instructions if a lithium-ion battery is damaged.'],
  ['Household hazardous waste · US EPA','https://www.epa.gov/hw/household-hazardous-waste-hhw','Handling guidance • Keep labels on original containers and avoid mixing unknown or hazardous contents.'],
- ['India · FSSAI food packaging requirements','https://fssai.gov.in/upload/uploadfiles/files/Compendium_Packaging_Labelling_Regulations_28_01_2022.pdf#page=2','FSSAI • Food-contact packaging must be suitable for its intended use.']
+ ['India · FSSAI food packaging requirements','https://fssai.gov.in/upload/uploadfiles/files/Compendium_Packaging_Labelling_Regulations_28_01_2022.pdf#page=2','FSSAI • Food-contact packaging must be suitable for its intended use.'],
+ ['Prevent waste through reduction and reuse','https://www.epa.gov/climate-change/what-you-can-do-about-climate-change-waste','US EPA • Reduce, reuse, repair and recycle.']
 ];
 for(const [title,url,desc] of sources){
  const a=el('a',title+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';
  a.append(el('small',desc));$('links').append(a);
 }
 function answer(text,ref){return {text,source:sources[ref]?.[1],title:sources[ref]?.[0]}}
+const recyclingLessons=[
+ {title:'How big is the waste problem?',ref:2,date:'World Bank report, 2026',
+  text:'The World Bank estimates that the world generated 2.56 billion tonnes of municipal solid waste in 2022. Without major changes, that could reach 3.86 billion tonnes a year by 2050. The 2050 figure is a projection.',
+  question:'What counts as municipal waste?',detail:'Municipal solid waste covers everyday discards such as household food scraps and packaging, plus similar waste from shops and institutions. Industrial and construction waste are separate from that headline estimate.'},
+ {title:'Prevent waste before it starts',ref:18,date:'US EPA guidance, reviewed December 2026',
+  text:'Check what you already own before buying. Borrow tools you use occasionally. Repair or reuse a suitable item before sending it for material recovery.',
+  question:'What can I check before buying?',detail:'Check your stock and usable leftovers, then compare their condition, size and quantity with what the job needs. Ask ROOT “Should I buy drawer dividers?” to check the records for your active place.'},
+ {title:'What happens after collection?',ref:4,date:'US EPA guidance, reviewed December 2026',
+  text:'A collector picks up separated materials. A facility sorts them, then processors turn them into inputs like paper pulp or plastic flakes. Manufacturers use those inputs in new products. Food and liquid can interfere with sorting and processing.',
+  question:'Why does food residue matter?',detail:'Food and liquid can spoil clean material around them, especially paper and cardboard. Empty accepted containers and follow your collector’s preparation instructions.'},
+ {title:'Check local disposal rules in India',ref:8,date:'India Solid Waste Management Rules, 2026',
+  text:'Separate household waste into wet, dry, sanitary and special-care streams. Wrap used sanitary waste as the local body directs. Check the authorised collection route for the exact material and condition.',
+  question:'What do I ask my local collector?',detail:'Ask whether they accept the exact item on your route, how to prepare it, and where and when they collect it. For special-care items, confirm the designated handover point before taking anything there.'},
+ {title:'Start with simple home composting',ref:5,date:'US EPA guidance, reviewed December 2026',
+  text:'Mix suitable fruit and vegetable scraps with dry leaves. Keep the pile moist and aerated. Leave meat, dairy and oils out of a basic backyard pile.',
+  question:'Why add dry leaves to compost?',detail:'Dry leaves supply carbon and help create air spaces around wetter scraps. Cover fresh food scraps with dry material and keep the pile damp without soaking it.'}
+];
+function lessonMarkup(){
+ const escape=value=>value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+ return recyclingLessons.map(({title,ref,date,text,question,detail})=>
+  '<article><h3>'+escape(title)+'</h3><p>'+escape(text)+'</p><details><summary>'+escape(question)+'</summary><p>'+escape(detail)+'</p></details><p><small>'+escape(date)+' · <a href="'+escape(sources[ref][1])+'" target="_blank" rel="noopener noreferrer">Read the source</a></small></p></article>'
+ ).join('');
+}
+function offlineLessons(){
+ return '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ROOT · Recycling lessons</title><style>body{max-width:48rem;margin:2rem auto;padding:0 1rem;font:1rem/1.55 system-ui}article{border-bottom:1px solid #ccc;padding:1rem 0}summary{cursor:pointer}</style><h1>ROOT · Recycling lessons</h1>'+lessonMarkup()+'</html>';
+}
+$('lessons').innerHTML=lessonMarkup();
+$('downloadLessons').onclick=()=>{
+ const url=URL.createObjectURL(new Blob([offlineLessons()],{type:'text/html;charset=utf-8'}));
+ const link=el('a');link.href=url;link.download='ROOT-Recycling-Lessons.html';link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+function learningReply(q){
+ const related=recyclingLessons.find(lesson=>lesson.question.toLowerCase().replace(/\?$/,'')===q);
+ if(related)return answer(related.detail,related.ref);
+ const intro=[
+  /how big|waste crisis|waste problem|how much waste|global waste|scale of waste/,
+  /^(?:how (?:can|do) i prevent waste|teach me (?:about )?waste prevention)$/,
+  /how (does|do|is).*recycl.*(work|process|done)|teach me (about )?recycling|what is recycling/,
+  /^(?:how (?:can|do) i check local disposal rules|teach me (?:about )?local disposal)$/,
+  /^(?:teach me (?:about )?composting|how (?:does composting work|do i compost at home))$/
+ ];
+ const lesson=recyclingLessons[intro.findIndex(pattern=>pattern.test(q))];
+ if(lesson)return {...answer(lesson.text,lesson.ref),buttons:[lesson.question]};
+}
 const topics=[
  [/batter(y|ies)|power bank/i,'batteries','Keep batteries separate from household bins. Ask an authorised battery collection service which types it accepts.','Use a dedicated collection service. Leave damaged batteries to a qualified handler.',3],
  [/\bpaint\b|solvent|chemicals?|bleach|medicine|thermometer|bulbs?|unknown residue|contaminat|syringe|sharps|uncured|mould|mold/i,'special care','Keep this separate. In India, paint cans, bulbs and medicines go to authorised agencies or designated centres. Check your exact item with the local authority.','Skip reuse and ordinary recycling. Ask the authorised collector about this exact product.',0],
@@ -1309,6 +1361,8 @@ function talkTurn(input){
  }
  const sorting=sortWaste(q);
  if(sorting){topic=null;mode='';turn.idea=null;return sorting}
+ const lesson=learningReply(q);
+ if(lesson){topic=null;mode='';turn.idea=null;return lesson}
  if(turn.askJar){
   turn.askJar=false;
   if(guard(keyFor(q)))return basicReply('Can I reuse a '+q+' jar?');
@@ -1497,7 +1551,7 @@ function basicReply(message){
   const ids=new Set(rows.slice(0,n).map(r=>r.id));
   return propose('Mark '+summary(rows.slice(0,n))+' as '+stageName(target)+'?',()=>save({...studio,records:studio.records.map(i=>ids.has(i.id)?{...i,type:target}:i)})?'Updated '+n+'.':'No change saved.');
  }
- if(/^(?:show|open) (?:the )?(?:guide|lessons|sources|learning|recycling guide)$/.test(q)){
+ if(/^(?:show|open) (?:the )?(?:guide|lessons|sources|learning|recycling guide|(?:recycling )?learning library)$/.test(q)){
   $('learn').open=true;$('learn').scrollIntoView({block:'nearest'});return answer('The learning guide is open. Try “How does recycling work?” or “Quiz me”.');
  }
  if(/^(start camera|scan a product|scan an item|scan product|scan now)$/.test(q)){
@@ -1517,14 +1571,12 @@ function basicReply(message){
  }
  if(/quiz me|test me/.test(q)){quiz=true;return answer('In India, which stream takes a household paint can — wet, dry, sanitary or special care?',0)}
  if(quiz&&/wet|dry|sanitary|special/.test(q)){quiz=false;return answer((/special/.test(q)?'That’s right! ':'It’s special care. ')+'Paint cans go to authorised collection points, even though the package may look like ordinary metal.',0)}
- if(/how big|waste crisis|waste problem|how much waste|global waste|scale of waste/.test(q))return answer('The World Bank estimates 2.56 billion tonnes of municipal waste in 2022. That’s about 7 million tonnes each day. Start by checking what you already have before buying more.',2);
  const wasteKey=keyFor(q);
  const special=specialWasteAdvice(wasteKey,/reuse|repurpose|upcycle|another use|take apart/.test(q));
  if(special&&!/\b(?:stock|inventory|do (?:we|i|you) have|how many|have we got)\b/.test(q)){
   turn.specialItem=wasteKey;topic=null;mode='';return answer(...special);
  }
  if(/compost/.test(q)&&!/plastic|battery|paint|glass/.test(q))return answer('Think of compost as feeding a living community. Combine fruit and vegetable scraps with dry leaves, keep it slightly damp and let air in. Leave out meat, dairy and oils in a simple backyard pile.',5);
- if(/how (does|do|is).*recycl.*(work|process|done)|teach me (about )?recycling|what is recycling/.test(q))return answer('A collector picks up separated materials. A facility sorts them, then processors turn them into inputs like paper pulp or plastic flakes. Manufacturers use those inputs again. Food residue can spoil an otherwise useful batch.',4);
  if(/^(sort my waste|waste log|reuse ideas|recycling guide|how (?:do i|to) sort waste)$/.test(q)){
   mode=q==='reuse ideas'?'reuse':'sort';topic=null;
   const rows=here().filter(i=>i.type===stages[2]||(mode==='reuse'&&i.type===stages[1]));
