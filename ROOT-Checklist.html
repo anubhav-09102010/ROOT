@@ -31,7 +31,7 @@ const phases=[
 [18,'Identify and sort waste',3,'Cover common materials and India’s four household waste streams.','Ask about material, residue and condition before sorting ambiguous items.','Test clean, coated, broken and mixed items against reviewed examples.'],
 [19,'Explain how to dispose of an item',3,'Give basic separation instructions for recognised materials.','Show preparation steps and a source or local verification route for each category.','Check that ROOT never claims a local collector accepts an item without evidence.'],
 [23,'Recognise items requiring special care',3,'Flag known examples such as batteries, paint and electronics.','Review handling advice against current official guidance.','Test misspellings, unsafe reuse requests and mixed items. Escalate unknowns for review.'],
-[20,'Suggest practical reuse ideas',2,'Offer ideas for recognised materials such as jars and cardboard.','Fix Reuse Ideas so a cardboard box gets a reuse idea instead of sorting advice.','Let “save it for reuse” work for a jar, box or tub without creating duplicates.'],
+[20,'Suggest practical reuse ideas',3,'Offer ideas for recognised materials such as jars and cardboard.','Fix Reuse Ideas so a cardboard box gets a reuse idea instead of sorting advice.','Let “save it for reuse” work for a jar, box or tub without creating duplicates.'],
 [21,'Prevent waste before a purchase',1,'Explain how reducing, reusing and recycling differ.','Check available leftovers before suggesting a new purchase.','Try a craft project and a café task. Confirm each alternative fits the job.'],
 [22,'Explain recycling processes',3,'Explain collection, sorting and processing in plain language.','Describe paper, plastic, glass and metal recycling separately.','Check the general explanation and the plastic example in conversation.'],
 [24,'Build a recycling learning library',1,'Include links to public guidance, reports, a podcast and a documentary.','Add reviewed lessons on the scale of waste, prevention and local disposal with dated sources.','Test follow-up questions and verify each link. Keep core lessons readable offline.'],
@@ -84,6 +84,7 @@ function validate(obj){
  if(!obj.wasteSortingUpdate)obj.marks[18].fill(true);
  if(!obj.wasteDisposalUpdate)obj.marks[19].fill(true);
  if(!obj.specialCareUpdate)obj.marks[23].fill(true);
+ if(!obj.reuseSaveUpdate)obj.marks[20].fill(true);
  if(!obj.classifierUpdate){
   obj.marks[7][1]=true;
   obj.marks[7][2]=true;
@@ -92,7 +93,7 @@ function validate(obj){
  return obj.marks
 }
 function notice(str){$('message').textContent=str;$('message').hidden=!str}
-function pack(){return JSON.stringify({format:key,marks,classifierUpdate:1,learningUpdate:1,conversationUpdate:1,wasteSortingUpdate:1,wasteDisposalUpdate:1,specialCareUpdate:1})}
+function pack(){return JSON.stringify({format:key,marks,classifierUpdate:1,learningUpdate:1,conversationUpdate:1,wasteSortingUpdate:1,wasteDisposalUpdate:1,specialCareUpdate:1,reuseSaveUpdate:1})}
 function saved(str,warn=false){$('save').textContent=str;$('save').classList.toggle('warn',warn)}
 try{const data=localStorage.getItem(key);if(data)marks=validate(JSON.parse(data));saved(data?'Progress loaded from this browser':'Changes save in this browser')}
 catch{canSave=false;saved('Session only · Back up before closing',true)}

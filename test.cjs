@@ -357,6 +357,36 @@ async function run(){
  assert.equal(classify({name:'pait tin',override:'Metal'}).label,'Special handling');
  assert.equal(classify({name:'bottle with unknown liquid',override:'Glass'}).label,'Special handling');
  assert.equal(classify({name:'paint brushes'}).label,'Art supplies');
+ const reuseTestPlace=studio.practice;
+ changePlace('Reuse regression fixtures',true);
+ const jarFixture=record('Jam jar','','Test');
+ const boxFixture=record('Cardboard box','','Test',stages[2]);
+ save({...studio,records:[jarFixture,boxFixture,...studio.records]});
+ for(const [item,idea,expectedId] of [
+  ['glass jar',/pen holder/,jarFixture.id],
+  ['cardboard box',/drawer dividers/,boxFixture.id],
+  ['plastic tub',/cables or stationery/,null]
+ ]){
+  const before=here().length;
+  assert.match(reply('How can I reuse a '+item+'?').text,idea);
+  assert.match(reply('Another idea').text,/buttons|templates|offcuts/);
+  assert.match(reply('Save it for reuse').text,/Say yes or cancel/);
+  assert.equal(here().length,before);
+  assert.match(reply('Yes').text,/Saved for reuse/);
+  if(expectedId)assert.equal(here().find(i=>i.id===expectedId).type,stages[1]);
+  assert.match(reply('Save it for reuse').text,/already/);
+  assert.equal(here().length,before+(expectedId?0:1));
+ }
+ assert.match(reply('Can I reuse a cracked plastic tub?').text,/Skip this reuse/);
+ assert.doesNotMatch(reply('Save it for reuse').text,/Say yes/);
+ changePlace('Reuse confirmation fixtures',true);
+ reply('Can I reuse a plastic tub?');
+ reply('Save it for reuse');
+ const addedElsewhere=record('Ice cream tub','','Test',stages[1]);
+ save({...studio,records:[addedElsewhere,...studio.records]});
+ assert.match(reply('Yes').text,/already/);
+ assert.equal(here().length,1);
+ changePlace(reuseTestPlace,false);
  assert.match(reply('How big is the waste problem').text,/2.56/);
  assert.match(reply('What do I do with an old phone').text,/take-back/);
  assert.match(reply('Quiz me').text,/paint/);

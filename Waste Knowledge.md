@@ -37,3 +37,11 @@ Special-care guidance takes priority when a disposal question also names ordinar
 - The US EPA guidance on [damaged batteries](https://www.epa.gov/recycle/used-household-batteries) and [household hazardous waste](https://www.epa.gov/hw/household-hazardous-waste-hhw) supports handling precautions. Follow the relevant local authority or manufacturer for handover.
 
 Run `node test.cjs` for source, recognition, mixed-material, and unsafe-reuse checks. The examples use synthetic chat messages and records.
+
+## Phase 4 · Suggest and save practical reuse
+
+ROOT suggests desk and workshop uses for clean, intact food jars, clean dry cardboard boxes, and clean, intact rigid plastic tubs. Say “another idea” to see a different suggestion. Say “save it for reuse” and confirm the material and condition to save it as a usable leftover.
+
+ROOT moves a matching purchase or waste record instead of creating a second record. It checks for an existing leftover in the active place when preparing the confirmation and again before writing. If several distinct candidates match, choose the intended item in Inventory. Unsafe or damaged items stay out of the reuse workflow.
+
+The regression cases cover repeated saves for all three items, a record added while confirmation is pending, a damaged tub, and moving existing records from stock or waste.

@@ -1181,6 +1181,38 @@ function useTurn(rows,n=1,verb='Used'){
   return 'Done. '+(verb==='Used'?'Marked '+n+' as used. ':'Saved for reuse. ')+(siblings.length-n)+' left in stock for '+label+'.'
  })
 }
+const reuseKinds={
+ jar:{label:'glass jar',match:/\b(?:glass|jam|pickle|sauce|honey)\b.*\bjars?\b|\bjars?\b.*\bglass\b/,
+  condition:'clean, intact food jar',lines:['If it’s a clean, intact food jar, use it as a pen holder.','Use the clean jar to keep buttons or beads visible on your desk.','Sort loose screws in the jar and label the lid.']},
+ box:{label:'cardboard box',match:/\bcardboard (?:box|boxes)\b|\b(?:box|boxes)\b.*\bcardboard\b/,
+  condition:'clean, dry cardboard box',lines:['Cut clean, dry cardboard into strips for drawer dividers.','Use the flat sides as templates for your next craft project.','Make a desk organiser from a clean box and leftover paper.']},
+ tub:{label:'plastic tub',match:/\b(?:plastic|ice cream|yogurt|yoghurt) tubs?\b|\bice cream (?:container|box)\b|\btubs?\b.*\bplastic\b/,
+  condition:'clean, intact rigid plastic tub',lines:['If it’s clean, intact rigid plastic, use the tub to hold spare cables or stationery.','Use it to sort clean fabric offcuts by colour.','Label it and keep craft clips or other small supplies together.']}
+};
+const unsuitableForReuse=/\b(?:broken|cracked|shattered|chipped|dirty|greasy|soiled|chemical|medicine|paint|mould|mold|contaminated|unknown residue|coated paper)\b/;
+function saveReuse(idea){
+ const place=studio.practice;
+ const matching=()=>here().filter(i=>idea.match.test(keyFor(i.name))&&stages.slice(0,3).includes(i.type));
+ const suitable=i=>!guard(identity(i))&&!unsuitableForReuse.test(identity(i));
+ const rows=matching(),ready=rows.filter(suitable);
+ const already='You already have a '+idea.label+' saved for reuse. I haven’t added another.';
+ if(ready.some(i=>i.type===stages[1]))return follow(already);
+ if(rows.length&&!ready.length)return follow('The matching item needs a condition check before reuse. I haven’t saved it.');
+ if(new Set(ready.map(rowKey)).size>1)return follow('I found more than one matching item. Choose the exact item in Inventory before saving it for reuse.');
+ const selected=ready[0];
+ const prompt=selected?'Mark '+rowKey(selected)+' for reuse if it is a '+idea.condition+'?':'Save one '+idea.label+' for reuse if it is a '+idea.condition+'?';
+ return propose(prompt,()=>{
+  if(studio.practice!==place)return 'The place changed. Ask again there.';
+  const current=matching();
+  if(current.some(i=>suitable(i)&&i.type===stages[1]))return already;
+  if(selected?!current.some(i=>i.id===selected.id&&i.type===selected.type&&suitable(i)):current.length>0)return 'Matching records changed. Please try saving it again.';
+  const records=selected?studio.records.map(i=>i.id===selected.id?{...i,type:stages[1]}:i):
+   [record(idea.label,'','Conversation',stages[1]),...studio.records];
+  if(!save({...studio,records}))return 'I couldn’t save that.';
+  if(selected?.type===stages[0])turn.undo={place,ids:[selected.id],verb:stages[1],label:rowKey(selected),at:Date.now()};
+  return 'Saved for reuse.';
+ });
+}
 function undoTurn(){
  const u=turn.undo;
  if(!u||u.place!==studio.practice||Date.now()-u.at>300000)return follow('I have no recent usage change to undo in this place.');
@@ -1346,22 +1378,21 @@ function talkTurn(input){
  if(/^(?:any other ideas?|give me another idea|another idea|something else|one more idea|another one)$/.test(q)&&turn.idea){
   const idea=turn.idea;idea.pos=(idea.pos+1)%idea.lines.length;return follow(idea.lines[idea.pos],['Another idea','Save it for reuse'])
  }
- if(/^(save|keep|set aside|put aside) (?:it|that|this)(?: for (?:reuse|later))?$/.test(q)&&turn.idea){
-  const idea=turn.idea;
-  const rows=here().filter(i=>idea.match.test(i.name)&&!guard(identity(i))&&!/broken|cracked/.test(identity(i)));
-  const activeRows=rows.filter(i=>i.type===stages[0]);
-  if(rows.some(i=>i.type===stages[1]))return follow('You already have a '+idea.label+' saved for reuse. I haven’t added another.');
-  if(activeRows.length)return useTurn(activeRows,1,stages[1]);
-  return propose('Save one '+idea.label+' for reuse?',()=>save({...studio,records:[record(idea.label,'','Conversation',stages[1]),...studio.records]})?'Saved for reuse.':'I couldn’t save that.')
- }
- if(/\b(?:jar|cardboard box)\b/.test(q)&&/reuse|repurpose|upcycle|idea|make with/.test(q)&&!guard(keyFor(q))&&!/broken|cracked|dirty|greasy|soiled|chemical|medicine|paint|mould|contaminat|plastic jar/.test(q)){
-  const jar=/\bjar\b/.test(q);
-  if(jar&&!/glass/.test(q)){turn.jarFood=false;turn.jarGlass=false;turn.askJar=true;return follow('What’s the jar made of, and what was in it?')}
-  rememberRows([],'I used the material and condition you mentioned.');
-  turn.idea={pos:0,label:jar?'glass jar':'cardboard box',match:jar?/\bglass\b.*\bjar\b/i:/cardboard box/i,lines:jar?
-   ['If it’s a clean, intact food jar, give it a second job as a pen holder. Want another idea?','Use that clean jar to keep buttons or beads visible on your desk.','Sort loose screws in the jar and label the lid.']:
-   ['Cut clean, dry cardboard into strips for drawer dividers.','Use the flat sides as templates for your next craft project.','Make a desk organiser from a clean box and leftover paper.']};
-  return follow(turn.idea.lines[0],['Another idea','Save it for reuse'])
+ if(/^(save|keep|set aside|put aside) (?:it|that|this)(?: for (?:reuse|later))?$/.test(q)&&turn.idea)return saveReuse(turn.idea);
+ const reusableKey=keyFor(q);
+ const jar=/\bjars?\b/.test(reusableKey)&&!/\bplastic jars?\b/.test(reusableKey);
+ const reuseKind=jar?'jar':reuseKinds.box.match.test(reusableKey)?'box':reuseKinds.tub.match.test(reusableKey)?'tub':null;
+ if(reuseKind&&!guard(reusableKey)&&/reuse|repurpose|upcycle|idea|make with|what (?:can|should|do) i do with/.test(q)){
+  if(unsuitableForReuse.test(reusableKey)){
+   turn.idea=null;topic=null;mode='';
+   return follow('Skip this reuse idea while the item is damaged, dirty, or unsuitable. I haven’t saved it.');
+  }
+  if(/reuse|repurpose|upcycle|idea|make with/.test(q)){
+   if(jar&&!/glass/.test(q)){turn.idea=null;turn.jarFood=false;turn.askJar=true;return follow('What’s the jar made of, and what was in it?')}
+   rememberRows([],'I used the material and condition you mentioned.');
+   turn.idea={...reuseKinds[reuseKind],pos:0};
+   return follow(turn.idea.lines[0],['Another idea','Save it for reuse'])
+  }
  }
  if(/^(?:can i reuse it|what can i do with it|can i recycle it|how do i dispose of it)$/.test(q)&&turn.ids.length){
   const rows=byIds(turn.ids);if(new Set(rows.map(fullName)).size!==1)return follow('Which item do you mean? '+naturalList(rows));
@@ -1478,11 +1509,8 @@ function basicReply(message){
  if(topic&&(next||yes||/\bit\b|reuse|another|future|keep|recycl|why|more|save/.test(q))){
   const t=topic;
   if(t[1]==='tubs'&&(/save it|keep it|used? .*future|use it later/.test(q)||(yes&&mode==='offered'))){
-   const found=here().find(i=>i.type===stages[0]&&topicOf(i.name)===t);
-   return propose('Save one '+(found?found.name:'ice cream tub')+' for reuse?',()=>{
-    const records=found?studio.records.map(i=>i.id===found.id?{...i,type:stages[1]}:i):[record('Ice cream tub','','Conversation',stages[1]),...studio.records];
-    return save({...studio,records})?'Saved for reuse. Ask for reuse ideas whenever you need them.':'I couldn’t save that.';
-   });
+   turn.idea={...reuseKinds.tub,label:'ice cream tub',pos:0};
+   return saveReuse(turn.idea);
   }
   const reuse=/reuse|repurpose|upcycle|another use/.test(q)||yes||(mode==='reuse'&&!/recycl|sort/.test(q));
   mode=reuse?'offered':'sort';
