@@ -59,3 +59,7 @@ Open **Recycling learning library** inside ROOT to read five short lessons with 
 Choose **Download offline lessons** to save a standalone HTML file. Its lesson text and follow-ups are built in. Source pages, reports, and media open online. The chat prompts use the same local lesson data.
 
 Core references include the [World Bank What a Waste report](https://www.worldbank.org/en/publication/what-a-waste), [India’s Solid Waste Management Rules](https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=84), and the US EPA’s [waste prevention](https://www.epa.gov/climate-change/what-you-can-do-about-climate-change-waste), [recycling system](https://www.epa.gov/circulareconomy/us-recycling-system), and [home composting](https://www.epa.gov/recycle/composting-home) guides.
+
+## Interactive recycling quizzes
+
+Say or type **Quiz me**, or use the button in the learning library. Each round has three questions drawn from nine written prompts on sorting, safe reuse, disposal and composting. Choose an answer by clicking its button, saying its number, or typing its text. Each answer gets an explanation and a source link. The score counts correct first attempts. A practice retry does not change the score, and a skipped question counts as unanswered. New rounds move through the question bank before cycling back.

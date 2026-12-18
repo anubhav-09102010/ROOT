@@ -878,7 +878,7 @@ function sortWaste(q){
  }
  return guide(t);
 }
-let topic=null,mode='',pendingAction=null,lastReply=null,quiz=false;
+let topic=null,mode='',pendingAction=null,lastReply=null;
 function here(){return studio.records.filter(i=>i.place===studio.practice)}
 function refreshPlaces(){
  $('placeLabel').textContent=studio.practice;$('placeList').replaceChildren();
@@ -1124,7 +1124,7 @@ const localIntents=(()=>{
   return sorted[0][1]>.58&&sorted[0][1]-sorted[1][1]>.10?sorted[0][0]:''
  }
 })();
-function blankTurn(){return {place:studio.practice,ids:[],pool:[],why:'',action:null,clarify:null,undo:null,step:0,at:Date.now(),idea:null,sortItem:null,specialItem:''}}
+function blankTurn(){return {place:studio.practice,ids:[],pool:[],why:'',action:null,clarify:null,undo:null,step:0,at:Date.now(),idea:null,sortItem:null,specialItem:'',quiz:null,quizOffset:0}}
 let turn=blankTurn();
 let hostedHistory=[],pendingHosted=null;
 function resetTurn(){
@@ -1133,9 +1133,69 @@ function resetTurn(){
   if(active&&!startingVoice)listenSoon();
  }
  hostedHistory=[];
- turn=blankTurn();intake=null;draftSection=null;topic=null;mode='';quiz=false;lastReply=null;pendingAction=null
+ turn=blankTurn();intake=null;draftSection=null;topic=null;mode='';lastReply=null;pendingAction=null
 }
 function follow(text,buttons=[],ref){return {...answer(text,ref),buttons}}
+const quizQuestions=[
+ ['In India, which stream takes a discarded household paint can?', ['Dry waste','Special care','Wet waste'],1,'Paint cans need special-care collection even when the container is made of metal.',14],
+ ['You have clean cardboard offcuts and need a drawer divider. What should you try first?', ['Buy a divider','Put the cardboard out for recycling','Check whether an offcut can fit the drawer'],2,'A clean, stiff offcut can replace a purchase if the dimensions and strength suit the drawer.',18],
+ ['A glass jar has shattered. Where should it go?', ['Keep it separate and ask your local waste authority','Place it with intact bottles','Put it with food scraps'],0,'Ask about the local broken-glass route before handing it over. Bottle and jar recycling has different acceptance rules.',9],
+ ['Which material can provide dry carbon for a simple home compost pile?', ['Plastic film','Dry leaves','Glass pieces'],1,'Dry leaves supply carbon and help create air spaces around wet scraps.',5],
+ ['The paper and plastic layers of a drink carton are bonded. What should you do?', ['Put it with office paper','Classify it as metal','Ask whether the collector accepts this exact carton'],2,'Bonded layers may need a dedicated route. Check local acceptance before sorting it with plain paper.',9],
+ ['What should you check before throwing out a working device you no longer need?', ['Whether a repair or donation service can use it','Whether it fits in household recycling','Whether the case can be broken apart'],0,'A working device may be useful to someone else. A discarded device should use a manufacturer take-back or registered e-waste route.',12],
+ ['What can you do with a clean, intact food jar before discarding it?', ['Use it for unknown chemicals','Keep it for pens or buttons','Break it down yourself'],1,'A suitable jar can get another use while remaining intact. Keep unknown substances out of food containers.',16],
+ ['What can happen if wet food scraps are mixed with clean paper for recycling?', ['They make paper easier to sort','The material becomes e-waste','Food and moisture can spoil the paper'],2,'Separate food and liquids from clean dry paper so the paper remains useful to a processor.',9],
+ ['Where should you check for the handover route for used household batteries?', ['A battery collection service','The ordinary mixed recycling bin','A compost service'],0,'Keep batteries separate and confirm the type and condition with an appropriate collection service.',13]
+];
+const quizRoundSize=3;
+function quizPrompt(round,prefix=''){
+ const [question,options]=quizQuestions[round.start+round.index];
+ const choices=options.map((option,i)=>(i+1)+'. '+option);
+ return follow(prefix+'Question '+(round.index+1)+' of '+quizRoundSize+'. '+question+'\n'+choices.join('\n'),[...choices,'Skip question']);
+}
+function quizTurn(q){
+ if(/^(?:quiz(?: me)?|test me|(?:start|new) (?:a )?quiz(?: round)?)$/.test(q)){
+  const start=turn.quizOffset;
+  turn.quizOffset=(start+quizRoundSize)%quizQuestions.length;
+  turn.quiz={start,index:0,score:0,retried:false,feedback:null};
+  turn.idea=null;turn.sortItem=null;turn.specialItem='';topic=null;mode='';
+  return quizPrompt(turn.quiz,'Recycling quiz. Choose an option or say its number. ');
+ }
+ const round=turn.quiz;
+ if(!round)return;
+ if(/^(?:quit|stop|end) (?:the )?quiz$/.test(q)){
+  turn.quiz=null;return follow('Quiz ended. Say “quiz me” to start another round.');
+ }
+ const [,options,correct,explanation,ref]=quizQuestions[round.start+round.index];
+ const numbered=q.match(/^(?:option |number )?([123abc])(?:\. .+)?$/);
+ const spoken=['one','two','three'].indexOf(q.replace(/^(?:option|number) /,''));
+ const choice=numbered?'123abc'.indexOf(numbered[1])%options.length:spoken>=0?spoken:
+  options.findIndex(option=>option.toLowerCase().replace(/[,’']/g,'')===q);
+ const skip=/^skip(?: question)?$/.test(q);
+ if(round.feedback){
+  if(q==='try again'&&round.feedback.canRetry){
+   round.feedback=null;round.retried=true;return quizPrompt(round,'Practice retry. Your first-try score stays the same. ');
+  }
+  if(/^(?:next|next question)$/.test(q)&&round.index+1<quizRoundSize){
+   round.index++;round.feedback=null;round.retried=false;return quizPrompt(round);
+  }
+  if(choice>=0||skip||/^(?:next|next question|try again|score)$/.test(q))return round.feedback.reply;
+ }else if(choice>=0||skip){
+  const right=choice===correct&&!skip;
+  if(right&&!round.retried)round.score++;
+  const final=round.index+1===quizRoundSize;
+  const canRetry=!right&&!skip&&!round.retried;
+  const buttons=[...(canRetry?['Try again']:[]),final?'New quiz round':'Next question','End quiz'];
+  const feedback=(right?'That’s right! ':skip?'Skipped. ':'Good try. The answer is “'+options[correct]+'”. ')+explanation;
+  const score='First-try score: '+round.score+' / '+(round.index+1)+'.';
+  const reply=follow(feedback+' '+(final?'Round complete. ':'')+score,buttons,ref);
+  round.feedback={canRetry,reply};
+  return reply;
+ }else if(/^(?:option|number)\b|^(?:\d+|[a-z]|try again|next question|score)$/.test(q)){
+  return quizPrompt(round,'Choose one of the three listed options. ');
+ }
+ turn.quiz=null;
+}
 const inStock=()=>here().filter(i=>i.type===stages[0]);
 const rowKey=i=>fullName(i)+(i.size?' ('+i.size+')':'');
 function byIds(ids){const set=new Set(ids);return here().filter(i=>set.has(i.id))}
@@ -1317,7 +1377,7 @@ function talkTurn(input){
  const no=/^(?:no|nope|cancel|nevermind|never mind|forget it|leave it|stop|scratch that|dont|dont do it|wait|hold on)(?: thanks| for now)?$/.test(q);
  if(/^(?:start over|forget this conversation|new topic|clear context|lets start again)$/.test(q)){resetTurn();return follow('Fresh start. Your saved inventory is unchanged.',['Check stock','Reuse ideas'])}
  if(/^(?:repeat|repeat that|come again|say that again|i missed that)$/.test(q)&&lastReply)return lastReply;
- if(no){intake=null;pendingAction=null;turn.action=null;turn.clarify=null;turn.sortItem=null;turn.specialItem='';topic=null;mode='';draftSection=null;return follow('No problem. Nothing changed.')}
+ if(no){intake=null;pendingAction=null;turn.action=null;turn.clarify=null;turn.sortItem=null;turn.specialItem='';turn.quiz=null;topic=null;mode='';draftSection=null;return follow('No problem. Nothing changed.')}
  if(pendingAction){
   const req=pendingAction,action=turn.action;
   pendingAction=null;turn.action=null;
@@ -1341,6 +1401,8 @@ function talkTurn(input){
   if(/^(yes|yeah|yep|sure|ok|okay|haan|हाँ|no|wait|actually)\b/.test(q))return follow('I’ll hold off. Tell me the change again so I get it right.')
  }
  if(intake||draftSection)return basicReply(original);
+ const quizAnswer=quizTurn(q);
+ if(quizAnswer)return quizAnswer;
  if(turn.clarify){
   const c=turn.clarify;turn.clarify=null;
   const choices=byIds(c.ids);
@@ -1569,8 +1631,6 @@ function basicReply(message){
   if(/glass/.test(q))return answer('A processor sorts container glass, removes unwanted materials and crushes it into cullet. A furnace melts the cullet to make new glass. Ceramics can spoil this process.',4);
   return answer('Sorting equipment separates metals. Magnets pick up steel, while other equipment separates aluminium. Processors melt suitable scrap and shape it into material for new cans or other products.',4);
  }
- if(/quiz me|test me/.test(q)){quiz=true;return answer('In India, which stream takes a household paint can — wet, dry, sanitary or special care?',0)}
- if(quiz&&/wet|dry|sanitary|special/.test(q)){quiz=false;return answer((/special/.test(q)?'That’s right! ':'It’s special care. ')+'Paint cans go to authorised collection points, even though the package may look like ordinary metal.',0)}
  const wasteKey=keyFor(q);
  const special=specialWasteAdvice(wasteKey,/reuse|repurpose|upcycle|another use|take apart/.test(q));
  if(special&&!/\b(?:stock|inventory|do (?:we|i|you) have|how many|have we got)\b/.test(q)){
