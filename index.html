@@ -1937,7 +1937,7 @@ async function fingerprint(value){
  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));
  return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
 }
-let pending='',stream,run=0;
+let pending='',stream,cameraActive=false,run=0;
 function addOne(product,origin,links=studio.links){
  const item=record(product.name,product.size||'',origin,$('scanType').value);item.brand=product.brand||'';
  if(save({...studio,links,records:[item,...studio.records]})){
@@ -1945,13 +1945,17 @@ function addOne(product,origin,links=studio.links){
   $('match').hidden=true;
  }else report('Storage unavailable. Nothing added.');
 }
-async function scan(raw,origin='QR'){
- $('match').hidden=true;
- if(!raw||raw.length>4096)return report('Unreadable code. Try another label.');
- const key=await fingerprint(raw.trim());
+function clearQRMatch(){
+ pending='';$('match').hidden=true;$('match').open=false;
+}
+async function scan(raw,origin='QR',token=run){
+ clearQRMatch();
+ const label=raw?.trim();
+ if(!label||raw.length>4096)return report('Unreadable QR code. Try another label.');
+ const key=await fingerprint(label);
+ if(token!==run)return;
  let product=studio.links?.[key];
  if(!product){
-  const label=raw.trim();
   const asin=label.match(/^https:\/\/(?:www\.)?amazon\.in\/(?:[^?#]*\/)?(?:dp|gp\/product)\/([a-z0-9]{10})(?:[/?#]|$)/i)?.[1]?.toUpperCase();
   const gtin=label.match(/^(?:https:\/\/id\.gs1\.org\/01\/)?(\d{8}|\d{12,14})(?:[/?#]|$)/)?.[1]?.padStart(14,'0');
   if(asin||gtin)product=here().find(i=>(asin&&i.asin===asin)||(gtin&&i.gtin===gtin));
@@ -1977,7 +1981,7 @@ $('bind').onclick=()=>{
  addOne(product,'Saved QR',{...studio.links,[pending]:product});
 };
 function stop(){
- run++;stream?.getTracks().forEach(t=>t.stop());stream=null;
+ run++;cameraActive=false;stream?.getTracks().forEach(t=>t.stop());stream=null;
  $('preview').srcObject=null;$('preview').hidden=true;$('camera').textContent='Start camera';
 }
 $('add').onclose=stop;
@@ -1987,10 +1991,13 @@ $('sample').onclick=()=>{stop();scan(demoQR,'Sample QR')};
 $('choose').onclick=()=>{stop();$('photo').click()};
 let decodeReady;
 async function decoder(){
- if(window.BarcodeDetector&&await BarcodeDetector.getSupportedFormats().then(a=>a.includes('qr_code')).catch(()=>false)){
-  const detector=new BarcodeDetector({formats:['qr_code']});
-  return async image=>(await detector.detect(image))[0]?.rawValue;
- }
+ try{
+  const NativeDetector=window.BarcodeDetector;
+  if(NativeDetector&&(await NativeDetector.getSupportedFormats()).includes('qr_code')){
+   const detector=new NativeDetector({formats:['qr_code']});
+   return async image=>(await detector.detect(image))[0]?.rawValue;
+  }
+ }catch{ /* Use the fallback reader when native setup fails. */ }
  if(!decodeReady){
   if(!confirm('This browser needs an extra QR reader. Load jsQR 1.4.0 from jsDelivr in an isolated frame? Images are processed locally.'))throw Error('Use a browser with QR detection or try the sample.');
   decodeReady=new Promise((resolve,reject)=>{
@@ -2022,30 +2029,57 @@ async function decoder(){
 }
 $('photo').onchange=async e=>{
  const file=e.target.files[0];e.target.value='';if(!file)return;
- const token=++run;let bitmap;
+ stop();clearQRMatch();
+ const token=run;let bitmap;
  try{
-  report('Reading image…');const read=await decoder();bitmap=await createImageBitmap(file);
+  report('Reading image…');
+  try{bitmap=await createImageBitmap(file)}catch{
+   if(token===run)report('Could not open this image. Try a JPG or PNG.');
+   return;
+  }
+  if(token!==run)return;
+  const read=await decoder();if(token!==run)return;
   const code=await read(bitmap);if(token!==run)return;
-  if(code)await scan(code);else report('No QR found. Try a closer, sharper image.');
- }catch(err){if(token===run)report(err.message)}finally{bitmap?.close()}
+  if(code)await scan(code);else report('No QR code found in this image. Try a sharper image with the whole code visible.');
+ }catch(err){if(token===run)report(err.message+' You can also add the item manually.')}finally{bitmap?.close()}
 };
+function cameraMessage(err){
+ if(['NotAllowedError','SecurityError'].includes(err.name))return 'Camera access blocked. Allow it in your browser settings to scan live, or use QR image.';
+ if(err.name==='NotFoundError')return 'No camera found. Use QR image instead.';
+ if(err.name==='NotReadableError')return 'The camera could not start. Close other apps using it, or use QR image.';
+ return 'The camera could not start. Try again or use QR image.';
+}
 $('camera').onclick=async()=>{
- if(stream){stop();return report('Camera stopped.')}
- const token=++run;
+ if(cameraActive){stop();return report('Camera stopped.')}
+ clearQRMatch();
+ if(!navigator.mediaDevices?.getUserMedia)return report('Camera access is unavailable. Use QR image or open ROOT in a browser with camera access.');
+ const token=++run,v=$('preview');
+ cameraActive=true;
+ $('camera').textContent='Stop camera';
+ report('Waiting for camera access…');
  try{
-  report('Preparing reader…');const read=await decoder();if(token!==run)return;
   const media=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
   if(token!==run){media.getTracks().forEach(t=>t.stop());return}
-  stream=media;const v=$('preview');v.srcObject=media;v.hidden=false;$('camera').textContent='Stop camera';
-  await v.play();report('Centre one product QR in the frame.');
+  stream=media;v.srcObject=media;v.hidden=false;
+  await v.play();
+ }catch(err){
+  if(token===run){stop();report(cameraMessage(err))}
+  return;
+ }
+ if(token!==run)return;
+ try{
+  report('Preparing QR reader…');const read=await decoder();if(token!==run)return;
+  report('Centre one product QR in the frame.');
   const until=Date.now()+45000;
   while(token===run&&Date.now()<until){
-   const code=await read(v);if(token!==run)return;
-   if(code){stop();await scan(code);return}
+   if(v.readyState>=2){
+    const code=await read(v);if(token!==run)return;
+    if(code){stop();await scan(code);return}
+   }
    await new Promise(r=>setTimeout(r,250));
   }
-  if(token===run){stop();report('No QR found. Try a photo.')}
- }catch(err){if(token===run){stop();report(err.message+' Try a QR image or the sample.')}}
+  if(token===run){stop();report('No QR code found. Try again with better lighting or use QR image.')}
+ }catch(err){if(token===run){stop();report(err.message+' Try a QR image or add the item manually.')}}
 };
 
 const sampleOrders=[

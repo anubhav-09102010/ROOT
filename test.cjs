@@ -22,13 +22,37 @@ class MockRecognition{ start(track){this.track=track;this.onstart()} stop(){this
 const fakeSynth={getVoices:()=>[],speak(u){this.last=u},cancel(){}};
 const context={console,bench:process.argv.includes('--bench'),crypto:require('crypto').webcrypto,TextEncoder,AbortController,confirm:()=>true,assert,
  window:{SpeechRecognition:MockRecognition,speechSynthesis:fakeSynth,SpeechSynthesisUtterance:class{constructor(t){this.text=t}},addEventListener(){}},Option:class{constructor(text,value=text){Object.assign(this,{text,value,dataset:{}})}},
- setTimeout,clearTimeout,document:{body:new Element("body"),getElementById:id=>{assert(nodes[id],id);return nodes[id]},createElement:t=>new Element(t),querySelectorAll:s=>s==='#dims input'?inputs:[],addEventListener(){}},
+ navigator:{},setTimeout,clearTimeout,document:{body:new Element("body"),getElementById:id=>{assert(nodes[id],id);return nodes[id]},createElement:t=>new Element(t),querySelectorAll:s=>s==='#dims input'?inputs:[],addEventListener(){}},
  localStorage:{getItem:()=>saved,setItem:(k,v)=>saved=v},csv:fs.readFileSync('sample-deliveries.csv','utf8')
 };
 vm.createContext(context);
 vm.runInContext(html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>')),context);
 vm.runInContext(fs.readFileSync('AmazonIndia.gs','utf8'),context);
-vm.runInContext("(async()=>{"+run.toString()+";"+verifyClassification.toString()+";"+verifyFolders.toString()+";"+verifyLearning.toString()+";await run();changePlace('QA sandbox',true);await verifyClassification();changePlace('Custom lists',true);await verifyFolders();changePlace('Business',true);await verifyLearning()})()",context).then(()=>console.log('PASS')).catch(err=>{console.error(err);process.exitCode=1});
+vm.runInContext("(async()=>{"+run.toString()+";"+verifyClassification.toString()+";"+verifyFolders.toString()+";"+verifyLearning.toString()+";"+verifyQRRecovery.toString()+";await run();changePlace('QA sandbox',true);await verifyClassification();changePlace('Custom lists',true);await verifyFolders();changePlace('Business',true);await verifyLearning();await verifyQRRecovery()})()",context).then(()=>console.log('PASS')).catch(err=>{console.error(err);process.exitCode=1});
+async function verifyQRRecovery(){
+ const before=here().length;
+ const camera=$('camera'),status=$('result'),preview=$('preview');
+ navigator.mediaDevices={getUserMedia:async()=>{throw Object.assign(Error('denied'),{name:'NotAllowedError'})}};
+ await scan('a code with no saved match');
+ assert.equal($('match').hidden,false);
+ await camera.onclick();
+ assert.match(status.textContent,/Camera access blocked.*QR image/);
+ assert.equal($('match').hidden,true);
+ assert.equal(preview.hidden,true);
+ assert.equal(camera.textContent,'Start camera');
+ let grant,stopped=false;
+ navigator.mediaDevices.getUserMedia=()=>new Promise(resolve=>{grant=resolve});
+ const attempt=camera.onclick();
+ await camera.onclick();
+ grant({getTracks:()=>[{stop(){stopped=true}}]});
+ await attempt;
+ assert.equal(stopped,true);
+ assert.equal(status.textContent,'Camera stopped.');
+ await scan('   ');
+ assert.match(status.textContent,/Unreadable QR code/);
+ assert.equal(here().length,before);
+ console.log('PASS — camera denial, late permission after cancellation, unreadable QR payload, no inventory writes');
+}
 async function verifyLearning(){
  const list="Bathroom|Oral care:toothpaste,dental floss,electric toothbrush|Hair care:conditioner,hair serum,shampoo|Bathing:shower gel,bath soap,loofah|Skin care:face wash,sunscreen,body lotion|Cleaning:toilet cleaner,tile cleaner,toilet brush\nGardening|Seeds:tomato seeds,seed packet,sapling|Soil:coco peat,potting mix,vermicompost|Watering:garden hose,watering can,sprinkler|Tools:trowel,garden rake,gardening gloves|Planters:grow bag,terracotta pot,flower pot\nGarage|Tools:mallet,spanner,socket set|Fasteners:hex nut,wall plug,bolt|Auto parts:wiper blade,oil filter,spark plug|Fluids:motor oil,coolant,brake fluid|Car care:car shampoo,car polish,car wax\nMall|Footwear:running shoes,trainers,loafers|Electronics:smartphone,keyboard,usb cable|Fashion:jeans,kurta,t shirt|Accessories:leather wallet,backpack,sunglasses|Beauty:lipstick,mascara,perfume\nCafé|Coffee:espresso,cold brew,arabica beans|Tea:matcha,green tea,chai|Bakery:croissant,banana bread,muffin|Takeaway:coffee cup,paper straw,cup sleeve|Equipment:espresso machine,coffee grinder,milk frother\nRestaurant|Produce:spinach,onion,fresh basil|Spices:ground turmeric,cumin,garam masala|Pantry:basmati rice,atta,dal|Cookware:frying pan,pressure cooker,ladle|Tableware:dinner plate,spoon,tumbler".split('\n'),cases=[];for(const line of list){const [section,...items]=line.split('|');defineFolders(section,items.map(s=>s.split(':')[0]).join(','));for(const pair of items){let [cat,names]=pair.split(':');for(const name of names.split(','))cases.push({section,name,cat})}}
  const plan=folderPlan(studio,studio.practice);
