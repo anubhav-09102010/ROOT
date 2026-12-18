@@ -10,7 +10,7 @@
 .leaf{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px 0;border-top:1px solid #304858}.leaf div{flex:1;min-width:100px;overflow-wrap:anywhere}.leaf small{display:block}.leaf button{font-size:.82rem}.addShelf{font-size:.86rem;padding:6px 10px}#records details{padding:7px 0;border:0;font-size:.86rem;color:#abbfce}#records details select{margin:8px 0}.shelfField{margin:6px 0}#shelfTree{margin-bottom:13px}
 .brainBar,.metrics{display:flex;gap:10px;margin:0 0 16px;flex-wrap:wrap}.brainBar button{flex:1;min-width:130px;font-weight:600;background:#122738}.metrics>div{flex:1;min-width:92px;background:#0b1723;border:1px solid #2c4657;border-radius:12px;padding:12px 10px}.metrics b{display:block;font-size:1.25rem;color:#91ead3}.flag{display:flex;gap:9px;margin:16px 0;align-items:center}.flag input{width:auto;accent-color:#91ead3}.reviewRow{padding:12px 0;border-bottom:1px solid #304858;overflow-wrap:anywhere}.reviewRow small{display:block;margin:5px 0;line-height:1.45}.reviewRow .row{margin:7px 0}.reviewRow select{min-width:130px}.reviewRow button{font-size:14px}.reviewRow .why,#brainMessage,#bulkStatus{color:#91ead3}#brain h3{font-size:1rem;margin-bottom:6px}#bulk{width:min(820px,96vw)}#bulkPage{text-align:center}#bulkStatus:empty{display:none}#bulkFile{display:none}.metrics small{font-size:12px}#bulk .row{flex-wrap:wrap}#bulk .row>*{min-width:115px}#bulk button:disabled{opacity:.45}.organise{margin-bottom:8px}#brain,#bulk{overflow-wrap:anywhere}#records .why{line-height:1.5}
 #followups{gap:6px;margin-bottom:10px}#followups:empty{display:none}#followups button,#fresh{font-size:.84rem;border-radius:16px;padding:6px 12px}#followups button:first-child{color:#102c29;background:#90f0d3}.msg{max-width:93%;width:fit-content}.msg.user{margin-left:auto}#chatlog{scrollbar-width:thin}#fresh{background:transparent}#conversation .top{flex-wrap:wrap}#conversation .top label{font-size:.8rem}</style>
-<body data-hosted-chat="off">
+<body data-hosted-chat="off" data-root-voice="off">
 <main>
 <style>
 body{min-height:100vh;background:radial-gradient(ellipse at 72% 20%,#11323c77,transparent 55%),#080f18}
@@ -163,7 +163,7 @@ body[data-mode="speak"] .orb{animation-duration:.55s}
 <div class="top"><strong>Chat with ROOT</strong><button id="fresh">New chat</button><label><input type="checkbox" id="speak"> Read text replies aloud</label></div>
 <div id="chatlog" role="log" aria-live="polite"><p class="msg">Hey! I can check what’s left, find things you bought yesterday or help you reuse a leftover. What’s on your mind?</p></div>
 <p id="hostedStatus" role="status" hidden></p>
-<small id="hostedNotice" hidden>Open-ended waste questions and recent hosted replies may be sent to Groq. Keep personal details out of chat.</small>
+<small id="hostedNotice" hidden>Groq processes open-ended questions, recent hosted replies, and reply text for ROOT voice. Keep personal details out of chat.</small>
 <div id="followups" class="row" aria-label="Quick replies"></div><form id="chat"><input id="message" required maxlength="500" aria-label="Message Root" placeholder="Ask about an item…"><button type="button" id="mic" title="Start or end voice conversation" aria-label="Start or end voice conversation"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg></button><button class="primary">Send</button></form>
 <details id="settings"><summary>Voice settings &amp; commands</summary>
 <div class="row"><label>English accent<select id="accent"><option value="en-IN">India</option><option value="en-GB">UK</option><option value="en-US">US</option></select></label><label>Voice<select id="speaker"><option value="">Automatic</option></select></label><label>Speed<select id="rate"><option value="0.85">Slower</option><option value="1" selected>Normal</option><option value="1.15">Faster</option></select></label><button id="testVoice">Test voice</button></div>
@@ -2326,6 +2326,7 @@ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition,synth
 let active=false,mic=null,epoch=0,timer=0,voicePause=0,utter=null;
 let localSpeechLang='',retriedSpeechNetwork=false;
 let inputTrack=null,startingVoice=false;
+let hostedSpeech=null;
 function state(label,mode=''){
  $('voice').textContent=label;$('voice').className=mode==='error'?'error':'';
  document.body.dataset.mode=mode;
@@ -2335,6 +2336,7 @@ function state(label,mode=''){
 }
 function clearAudio(){
  epoch++;clearTimeout(timer);clearTimeout(voicePause);
+ if(hostedSpeech){hostedSpeech.abort();hostedSpeech=null}
  const old=mic;mic=null;
  if(old)try{old.abort()}catch{}
  if(inputTrack)inputTrack.enabled=false;
@@ -2349,30 +2351,110 @@ function hangup(reason='Conversation ended.',error=false){
  state(reason,error?'error':'');
 }
 function voices(){
- if(!synth)return;
  const old=$('speaker').value;
- $('speaker').replaceChildren(new Option('Automatic',''));
- for(const v of synth.getVoices().filter(v=>/^en/i.test(v.lang)))$('speaker').add(new Option(v.name,v.voiceURI));
+ $('speaker').replaceChildren(new Option(document.body.dataset.rootVoice==='on'?'ROOT voice':'Automatic',''));
+ for(const v of (synth?.getVoices()||[]).filter(v=>/^en/i.test(v.lang)))$('speaker').add(new Option(v.name,v.voiceURI));
  $('speaker').value=old||'';
 }
-if(synth){voices();synth.onvoiceschanged=voices}
+voices();
+if(synth)synth.onvoiceschanged=voices;
 function listenSoon(delay=220){
  const stamp=epoch;
  timer=setTimeout(()=>{if(active&&epoch===stamp)listen()},delay);
 }
+function speechChunks(text,max){
+ const cleanText=text.replace(/(\d+) × /g,'$1 ').replace(/\*\*|^\s*[-*] /gm,'')
+  .replaceAll(' · ','. ').replaceAll(' › ',' in ').replaceAll('→',' goes in ').replace(/[\[\]<>]/g,'')
+  .replace(/\s+/g,' ').trim();
+ const chunks=[];
+ let current='';
+ for(let sentence of cleanText.split(/(?<=[.!?])\s+/)){
+  if(current&&current.length+1+sentence.length>max){chunks.push(current);current=''}
+  while(sentence.length>max){
+   const split=sentence.lastIndexOf(' ',max);
+   const cut=split>0?split:max;
+   chunks.push(sentence.slice(0,cut));sentence=sentence.slice(cut).trimStart();
+  }
+  if(sentence)current=current?current+' '+sentence:sentence;
+ }
+ if(current)chunks.push(current);
+ return chunks;
+}
+function playSpokenReply(blob,signal){
+ const url=URL.createObjectURL(blob);
+ const audio=new window.Audio(url);
+ audio.playbackRate=Number($('rate').value)||1;
+ return new Promise((resolve,reject)=>{
+  let finished=false;
+  const finish=error=>{
+   if(finished)return;
+   finished=true;
+   clearTimeout(deadline);
+   signal.removeEventListener('abort',abort);
+   audio.onended=audio.onerror=null;
+   audio.pause();URL.revokeObjectURL(url);
+   if(error)reject(error);else resolve();
+  };
+  const abort=()=>finish(Error('Playback interrupted'));
+  const deadline=setTimeout(()=>finish(Error('Playback timed out')),30000);
+  audio.onended=()=>finish();
+  audio.onerror=()=>finish(Error('Playback failed'));
+  if(signal.aborted){abort();return}
+  signal.addEventListener('abort',abort,{once:true});
+  Promise.resolve().then(()=>signal.aborted?undefined:audio.play()).catch(finish);
+ });
+}
+async function speakAsRoot(lines,stamp){
+ const controller=hostedSpeech=new AbortController();
+ let played=0;
+ try{
+  for(const line of lines){
+   state('Preparing ROOT voice…','speak');
+   const timeout=setTimeout(()=>controller.abort(),5200);
+   let blob;
+   try{
+    const response=await fetch('/api/voice',{
+     method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,
+     body:JSON.stringify({text:line})
+    });
+    if(!response.ok)throw Error('ROOT voice unavailable');
+    blob=await response.blob();
+   }finally{clearTimeout(timeout)}
+   if(stamp!==epoch)return;
+   state('Speaking…','speak');
+   await playSpokenReply(blob,controller.signal);
+   if(stamp!==epoch)return;
+   played++;
+  }
+  state(active?'Ready for you…':'');
+  if(active)listenSoon();
+ }catch{
+  if(stamp===epoch)speakWithBrowser(lines.slice(played).join(' '),stamp);
+ }finally{
+  if(hostedSpeech===controller)hostedSpeech=null;
+ }
+}
 function speak(text){
  clearAudio();
+ const stamp=epoch;
+ if(document.body.dataset.rootVoice==='on'&&!$('speaker').value&&typeof window.Audio==='function'&&
+   /^[\p{Script=Latin}\p{Mark}\p{Number}\p{Punctuation}\p{Symbol}\p{Space_Separator}\r\n]+$/u.test(text)){
+  const lines=speechChunks(text,195);
+  if(lines.length)return speakAsRoot(lines,stamp);
+ }
+ return speakWithBrowser(text,stamp);
+}
+function speakWithBrowser(text,stamp){
  if(!synth||!window.SpeechSynthesisUtterance){
   state(active?'Audio playback unavailable. Listening again…':'Audio playback unavailable.','error');
   if(active)listenSoon();
   return;
  }
- const stamp=epoch;
  state('Speaking…','speak');
  const lang=$('accent').value||'en-IN',options=synth.getVoices();
  const preferred=options.find(v=>v.voiceURI===$('speaker').value)||options.find(v=>v.lang===lang&&v.localService)||options.find(v=>v.lang===lang);
  const alternate=options.find(v=>v!==preferred&&v.localService&&/^en/i.test(v.lang));
- const lines=text.replace(/(\d+) × /g,'$1 ').replace(/\*\*|^\s*[-*] /gm,'').replaceAll(' · ','. ').replaceAll(' › ',' in ').replaceAll('→','goes in').match(/.{1,165}(?:\s|$)|\S+/g)||[text];
+ const lines=speechChunks(text,165);
  let voice=preferred,usingFallback=false;
  function next(){
   if(stamp!==epoch)return;
@@ -2410,7 +2492,7 @@ function shortcuts(labels){
  }
 }
 $('fresh').onclick=()=>{
- if(active||utter)hangup();
+ if(active||utter||hostedSpeech)hangup();
  resetTurn();$('message').value='';$('chatlog').replaceChildren();messageNode('Fresh start. What can I help with?');
  $('followups').replaceChildren();
 };
@@ -2467,7 +2549,7 @@ async function askHosted(question,fallback,place){
  try{
   const response=await fetch('/api/chat',{
    method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,
-   body:JSON.stringify({messages:[...hostedHistory,user]})
+   body:JSON.stringify({messages:[...hostedHistory,user],spoken:active})
   });
   if(response.ok){
    const data=await response.json();
@@ -2543,7 +2625,8 @@ function listen(){
 $('mic').onclick=$('talk').onclick=startConversation;
 function startConversation(){
  if(active)return hangup();
- if(!Recognition||!synth)return state('Browser voice is unavailable. On Windows, click the message box and press Windows + H to dictate.','error');
+ const hostedOutput=document.body.dataset.rootVoice==='on'&&typeof window.Audio==='function';
+ if(!Recognition||(!synth&&!hostedOutput))return state('Browser voice is unavailable. On Windows, click the message box and press Windows + H to dictate.','error');
  active=true;localSpeechLang='';retriedSpeechNetwork=false;
  if(window.navigator?.mediaDevices?.getUserMedia||typeof Recognition.available==='function')return prepareVoice();
  listen();
@@ -2606,8 +2689,8 @@ $('chat').onsubmit=e=>{
  $('message').value='';respond(text);
 };
 window.addEventListener('pagehide',()=>hangup());
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&(active||utter))hangup('Voice paused while away.')});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(active||utter))hangup()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(active||utter||hostedSpeech))hangup('Voice paused while away.')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(active||utter||hostedSpeech))hangup()});
 refreshPlaces();render();
 $('hostedNotice').hidden=document.body.dataset.hostedChat!=='on';
 

@@ -75,3 +75,9 @@ To check the served release, pass a saved copy of its HTML as the first argument
 On a hosted installation, open-ended waste questions and eligible follow-ups go to the same conversational model for both typing and speech. For example, ask about fabric offcuts and plywood together, then add that the plywood pieces are palm-sized. ROOT passes recent hosted turns so the next reply can adapt to the new constraint. Stock, confirmed changes, quizzes, and specific safety or disposal guidance use the app’s local rules. If the provider is unavailable, ROOT displays the saved reply and a status message.
 
 The browser handles speech input and playback. ROOT keeps the microphone permission for the active session. If the selected voice fails, it retries playback with an alternate or default voice. If playback still fails, it resumes listening so the user can continue by speaking.
+
+### ROOT voice
+
+On the hosted site, the default **ROOT voice** uses one consistent synthetic English voice through Groq Orpheus. The server keeps the API key private. Speech mode asks for shorter, conversational answers, and the player groups longer replies around sentence boundaries. Voice settings still allow a browser voice. Quota or playback errors fall back to browser speech and preserve the active microphone session.
+
+The voice persona uses an existing synthetic voice with ROOT’s own delivery guidance and original examples of clear spoken English. The app has no separately trained vocal model or literature corpus.

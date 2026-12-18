@@ -580,6 +580,37 @@ async function run(){
  assert.match(window.speechSynthesis.last.text,/Dove/);
  window.speechSynthesis.last.onend();
  $('talk').onclick();
+ document.body.dataset.rootVoice='on';
+ globalThis.URL={createObjectURL:()=> 'blob:root-test',revokeObjectURL(){}};
+ let audioPlayer;
+ window.Audio=class {
+  constructor(src){assert.equal(src,'blob:root-test');audioPlayer=this}
+  play(){return Promise.resolve()}
+  pause(){this.paused=true}
+ };
+ let speechRequests=0;
+ globalThis.fetch=async (url,options)=>{
+  assert.equal(url,'/api/voice');
+  assert.match(JSON.parse(options.body).text,/Dove/);
+  speechRequests++;
+  return speechRequests===1?{ok:true,blob:async()=>({})}:{ok:false,status:429};
+ };
+ const chunks=speechChunks('Use clean cardboard. '+('Measure the drawer first. '.repeat(16)),195);
+ assert(chunks.length>1&&chunks.every(chunk=>chunk.length<=195));
+ assert.match(chunks[0],/Use clean cardboard\./);
+ await $('talk').onclick();
+ say('Do we have soaps in stock?');
+ await new Promise(r=>setTimeout(r,0));
+ assert(audioPlayer&&active&&!track.enabled);
+ audioPlayer.onended();
+ await new Promise(r=>setTimeout(r,260));
+ assert(active&&mic.track===track&&track.enabled);
+ say('Do we have soaps in stock?');
+ await new Promise(r=>setTimeout(r,0));
+ assert.match(window.speechSynthesis.last.text,/Dove/);
+ assert.equal(speechRequests,2);
+ $('talk').onclick();
+ document.body.dataset.rootVoice='off';
  document.body.dataset.hostedChat='off';
  resetTurn();
  assert.match(reply('How is plastic recycled?').text,/flakes/);
