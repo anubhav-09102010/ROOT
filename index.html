@@ -670,7 +670,9 @@ const sources=[
  ['India · Solid Waste Management Rules, 2026','https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=84','Official Gazette • Four-stream segregation and locally directed collection.'],
  ['Recycling questions · US EPA','https://www.epa.gov/recycle/frequent-questions-recycling','Material preparation, food residue, and items that need separate handling. Follow local collection rules.'],
  ['How packaging gets sorted','https://www.ellenmacarthurfoundation.org/podcasts/ep-196-holygrail-see-it-sort-it-scale-it','Ellen MacArthur Foundation podcast • How sorting technology identifies packaging.'],
- ['Why mixed packaging is hard to recycle','https://www.theguardian.com/sustainable-business/2014/nov/18/online-shopping-holidays-packaging-waste-recycling','The Guardian • Reporting on how an item’s shape and materials affect sorting.']
+ ['Why mixed packaging is hard to recycle','https://www.theguardian.com/sustainable-business/2014/nov/18/online-shopping-holidays-packaging-waste-recycling','The Guardian • Reporting on how an item’s shape and materials affect sorting.'],
+ ['India · CPCB e-waste guidance','https://eprewaste.cpcb.gov.in/assets/PDF/faqewaste.pdf#page=2','CPCB FAQ • E-waste rules and registered recycling.'],
+ ['India · Battery Waste Management Rules','https://eprbattery.cpcb.gov.in/upload/adminDoc/Battery-WasteManagementRules-2022.pdf#page=30','Official Gazette • Separate collection and approved handover routes for waste batteries.']
 ];
 for(const [title,url,desc] of sources){
  const a=el('a',title+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';
@@ -700,49 +702,79 @@ function topicOf(q){
  if(locked)return locked.label==='Sanitary'?topics[2]:topics[0][0].test(q)?topics[0]:topics[1];
  return topics.find(t=>t[0].test(q))
 }
+const disposalGuides={
+ 'food scraps':['Wet waste. Remove packaging and keep the food scraps separate. Hand them to the authorised wet-waste service. A suitable home compost system is an option for plant scraps.',8],
+ 'paper and cardboard':['Dry waste. Remove food scraps and keep clean paper and cardboard dry. Flatten boxes and ask before including coated paper.',9],
+ glass:['Dry waste for intact bottles and jars. Empty them and remove food residue. Ask whether lids go separately and whether your collector accepts this kind of glass.',9],
+ metal:['Dry waste for empty food and drink cans. Remove food residue and keep them dry. Ask separately about foil, and use the special-care route for paint or chemical containers.',9],
+ plastic:['Dry waste for clean, intact household packaging. Empty it, remove residue and let it dry. Confirm the exact shape, resin and lid instructions with the collector.',9],
+ tubs:['Check whether the tub is rigid plastic or coated paper. If it is plastic, empty it, remove residue and dry it. Ask about the exact tub and lid before putting either out for recycling.',9],
+ 'flexible packaging':['Empty clean bags and film and keep them separate from rigid containers. Ask about a dedicated film or multilayer-packaging collection route before putting them out.',9],
+ textiles:['Keep clean, dry textiles separate. Offer wearable items to a donation service that confirms acceptance. Ask a textile collector whether it takes worn-out fabric or offcuts.',8],
+ 'wood or rubber':['Keep wood or rubber separate from ordinary packaging. Ask your local body about the item and whether it needs bulky or separate collection, especially tyres and treated wood.',8],
+ 'sanitary waste':['Sanitary waste. Securely wrap used pads or diapers in manufacturer-provided wrapping or material specified by the local body, then keep them in the separate sanitary stream for authorised collection.',8],
+ 'special care':['Special-care waste. Keep it apart from the other streams. Check the exact product and its condition with your local body and follow the authorised collector’s instructions before handover.',8],
+ batteries:['Keep waste batteries separate from household bins. Use a battery collection route and confirm the battery type and condition before handing it over. Ask the collector for instructions if the battery is damaged.',13],
+ electronics:['Keep electronics out of household bins. Keep the unit intact and check the manufacturer’s take-back route or a registered e-waste recycler. Confirm that the programme accepts the device before handover.',12]
+};
 function sortWaste(q){
+ const disposalRequest=q.match(/^(?:(?:how (?:do i|should i|to|can i)|can i|should i) (?:dispose of|throw away|get rid of)|(?:where (?:do i|can i|should i|to)) (?:take|drop off|dispose of)|dispose of) (.+)$/);
  const request=q.match(/^(?:(?:how (?:do i|should i|to)|can i|should i) (?:sort|recycle|dispose of|throw away)|which bin (?:takes|is for|for)|what bin (?:takes|is for|for)|sort|recycle) (.+)$/);
  const destination=q.match(/^which bin does (.+) go in$/);
- const item=request?.[1]||destination?.[1];
+ const item=disposalRequest?.[1]||request?.[1]||destination?.[1];
  if(!item&&!turn.sortItem)return;
  if(!item&&/^(?:can|could|what|which|how|why|do (?:we|i|you)|add|open|show|check|mark|list|stop|switch|create|undo|save|put|thanks|thank|repeat)\b/.test(q)){
-  turn.sortItem='';
+  turn.sortItem=null;
   return;
  }
- const detail=item||turn.sortItem+' '+q;
+ const disposal=Boolean(disposalRequest||(!item&&turn.sortItem.disposal));
+ const detail=item||turn.sortItem.detail+' '+q;
  const key=keyFor(detail);
  const ask=(context,question)=>{
-  turn.sortItem=context.slice(0,300);
+  turn.sortItem={detail:context.slice(0,300),disposal};
   return answer(question,8);
  };
- turn.sortItem='';
+ const local=' Check your municipal corporation, ward sanitation office or gram panchayat for the authorised handover route and schedule.';
+ const route=(text,ref)=>answer(text+(disposal?local:''),ref);
+ const dispose=kind=>route(...disposalGuides[kind]);
+ const guide=t=>disposal&&disposalGuides[t[1]]?dispose(t[1]):answer(t[2],t[4]);
+ turn.sortItem=null;
+ if(disposal){
+  const stream=key.match(/^(?:(?:my|the|all) )?(wet|dry|sanitary|special care|household|solid|mixed household) waste$/)?.[1];
+  if(stream==='wet')return dispose('food scraps');
+  if(stream==='dry')return route('Keep clean, dry recyclables separate from other streams. Ask your collector which paper, metal, glass and plastic it accepts and where to hand over non-recyclable dry waste.',8);
+  if(stream==='sanitary')return dispose('sanitary waste');
+  if(stream==='special care')return dispose('special care');
+  if(stream)return route('Separate household waste into wet, dry, sanitary and special-care streams before handover. Keep each stream separate for the collector.',8);
+  if(/\b(?:construction debris|demolition waste|construction waste|building rubble)\b/.test(key))return route('Keep construction and demolition waste separate from household streams. Ask the local authority for its designated collection or drop-off route before moving it.',8);
+ }
  const brokenGlass=/\b(?:glass|mirror)\b.*\b(?:broken|shattered|cracked)\b|\b(?:broken|shattered|cracked)\b.*\b(?:glass|mirror)\b/;
  const protectedItem=guard(key.replace(/\b(?:broken|shattered|cracked)\b/g,''));
  if(protectedItem||/\bbatter(?:y|ies)\b/.test(key)){
   const t=topicOf(key);
-  return answer(t[2],t[1]==='batteries'?8:t[4]);
+  return disposal?guide(t):answer(t[2],t[1]==='batteries'?8:t[4]);
  }
- if(brokenGlass.test(key))return answer('Keep broken glass separate from ordinary bottle and jar recycling. Ask your local waste authority how it collects sharps or broken glass.',9);
- if(/\b(?:window glass|glass pane|mirror|ceramic|crockery)\b/.test(key))return answer('Keep this separate from bottle and jar glass. Ask your local collector how it handles that exact item.',9);
+ if(brokenGlass.test(key))return route('Keep broken glass separate from ordinary bottle and jar recycling. Ask your local waste authority how it collects sharps or broken glass.',9);
+ if(/\b(?:window glass|glass pane|mirror|ceramic|crockery)\b/.test(key))return route('Keep this separate from bottle and jar glass. Ask your local collector how it handles that exact item.',9);
  if(/\b(?:cracked|broken|shattered) (?:bottle|jar)\b/.test(key)&&!topicOf(key))return ask(detail,'Is the broken container glass or plastic? Keep it separate until you know what it is.');
  if(/\b(?:mixed materials?|composite|coated paper|lined (?:cup|paper)|laminated|tetra ?pak|milk carton|beverage carton|paper cup)\b/.test(key)){
-  return answer('This may have layers that are bonded together. Keep it out of the paper-only stream and ask the local collector whether it accepts this exact packaging.',9);
+  return route('Empty the packaging if it held ordinary food or drink. Keep bonded layers out of the paper-only stream and ask the local collector whether it accepts this exact packaging.',9);
  }
  if(/\b(?:paper (?:and|with) plastic|plastic (?:and|with) paper)\b/.test(key)){
-  if(/\b(?:bonded|stuck together|cannot separate|cant separate)\b/.test(key))return answer('Keep bonded paper and plastic out of paper-only recycling unless your local collector accepts this exact item.',9);
-  if(/\b(?:separate|separable|come apart)\b/.test(key))return answer('Check local acceptance for each part separately. Keep food residue and wet material out of clean dry recycling.',9);
+  if(/\b(?:bonded|stuck together|cannot separate|cant separate)\b/.test(key))return route('Keep bonded paper and plastic out of paper-only recycling unless your local collector accepts this exact item.',9);
+  if(/\b(?:separate|separable|come apart)\b/.test(key))return route('Check local acceptance for each part separately. Keep food residue and wet material out of clean dry recycling.',9);
   return ask(detail,'Are the paper and plastic bonded together, or do they separate easily? A bonded item needs its own local acceptance check.');
  }
  if(/\b(?:lid|cap)\b/.test(key)&&/\bwith\b/.test(key)&&topicOf(key)){
-  return answer('Check the container and lid separately. If they detach easily, follow the collector’s instructions for each part. If they are bonded or hard to separate, ask about the whole item.',9);
+  return route('Check the container and lid separately. If they detach easily, follow the collector’s instructions for each part. If they are bonded or hard to separate, ask about the whole item.',9);
  }
  if(/\b(?:foil|cardboard|paper|pizza box)\b/.test(key)&&/\b(?:greasy|food stained|food covered|soiled|oily)\b/.test(key)){
-  return answer('Keep the greasy or food-covered part out of clean dry recycling. If there is a clean, dry cardboard section you can separate, check its acceptance with your local collector.',9);
+  return route('Keep the greasy or food-covered part out of clean dry recycling. If there is a clean, dry cardboard section you can separate, check its acceptance with your local collector.',9);
  }
  if(/\bpizza box\b/.test(key)&&!/\b(?:clean|grease free)\b/.test(key))return ask(detail,'Is the cardboard clean and dry, or does it have grease or food stuck to it?');
  if(/\b(?:plastic|toothpaste) tubes?\b/.test(key)){
   if(!/\b(?:empty|clean|residue|toothpaste)\b/.test(key.replace(/\btoothpaste tubes?\b/,'')))return ask(detail,'What was in the tube, and is it empty or does it still contain residue?');
-  return answer('Check the exact tube with your local collector. Some tubes have bonded layers. Keep it out of ordinary recycling unless the collector confirms acceptance.',9);
+  return route('Check the exact tube with your local collector. Some tubes have bonded layers. Keep it out of ordinary recycling unless the collector confirms acceptance.',9);
  }
  const t=topicOf(key);
  const unspecifiedContainer=/\b(?:jar|bottle|tube|tub|box|bag|cup|container|packet|can|lid|packaging)\b/.test(key)&&
@@ -750,10 +782,10 @@ function sortWaste(q){
  if(!t||(unspecifiedContainer&&t[1]==='glass')){
   return ask(detail,'What is it made of, and is it clean and intact or does it have residue, damage or a coating?');
  }
- if(['paper and cardboard','glass','metal','plastic'].includes(t[1])){
+ if(!disposal&&['paper and cardboard','glass','metal','plastic'].includes(t[1])){
   return answer('In India this usually belongs with dry waste if it is empty, clean and intact. Check whether your local collector accepts that exact material and shape.',8);
  }
- return answer(t[2],t[4]);
+ return guide(t);
 }
 let topic=null,mode='',pendingAction=null,lastReply=null,quiz=false;
 function here(){return studio.records.filter(i=>i.place===studio.practice)}
@@ -999,7 +1031,7 @@ const localIntents=(()=>{
   return sorted[0][1]>.58&&sorted[0][1]-sorted[1][1]>.10?sorted[0][0]:''
  }
 })();
-function blankTurn(){return {place:studio.practice,ids:[],pool:[],why:'',action:null,clarify:null,undo:null,step:0,at:Date.now(),idea:null,sortItem:''}}
+function blankTurn(){return {place:studio.practice,ids:[],pool:[],why:'',action:null,clarify:null,undo:null,step:0,at:Date.now(),idea:null,sortItem:null}}
 let turn=blankTurn();
 let hostedHistory=[],pendingHosted=null;
 function resetTurn(){
@@ -1129,7 +1161,7 @@ function talkTurn(input){
  const no=/^(?:no|nope|cancel|nevermind|never mind|forget it|leave it|stop|scratch that|dont|dont do it|wait|hold on)(?: thanks| for now)?$/.test(q);
  if(/^(?:start over|forget this conversation|new topic|clear context|lets start again)$/.test(q)){resetTurn();return follow('Fresh start. Your saved inventory is unchanged.',['Check stock','Reuse ideas'])}
  if(/^(?:repeat|repeat that|come again|say that again|i missed that)$/.test(q)&&lastReply)return lastReply;
- if(no){intake=null;pendingAction=null;turn.action=null;turn.clarify=null;turn.sortItem='';topic=null;mode='';draftSection=null;return follow('No problem. Nothing changed.')}
+ if(no){intake=null;pendingAction=null;turn.action=null;turn.clarify=null;turn.sortItem=null;topic=null;mode='';draftSection=null;return follow('No problem. Nothing changed.')}
  if(pendingAction){
   const req=pendingAction,action=turn.action;
   pendingAction=null;turn.action=null;

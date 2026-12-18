@@ -307,6 +307,31 @@ async function run(){
  assert.match(reply('It held paint').text,/authorised agencies/);
  assert.match(reply('Which bin for a mystery object?').text,/made of/);
  assert.match(reply('Do we have any soaps?').text,/Lux/);
+ const disposalCases=[
+  ['How do I dispose of wet waste?',/Remove packaging.*authorised wet-waste/,'cpcb.gov.in'],
+  ['How should I dispose of dry waste?',/accepts.*non-recyclable dry waste/,'cpcb.gov.in'],
+  ['How can I dispose of used sanitary pads?',/Securely wrap.*separate sanitary stream/,'cpcb.gov.in'],
+  ['Where can I drop off an expired medicine?',/Keep it apart.*authorised collector/,'cpcb.gov.in'],
+  ['How do I dispose of a used battery?',/confirm the battery type and condition/,'eprbattery.cpcb.gov.in'],
+  ['Where can I take an old laptop?',/intact.*take-back.*registered e-waste recycler/,'eprewaste.cpcb.gov.in'],
+  ['How do I dispose of a glass jar?',/Empty them.*whether your collector accepts/,'epa.gov'],
+  ['Where do I take an aluminium can?',/Remove food residue.*dry/,'epa.gov'],
+  ['How do I dispose of clean cardboard?',/Flatten boxes.*ask before/,'epa.gov'],
+  ['How do I get rid of a plastic bottle?',/remove residue.*Confirm the exact shape/,'epa.gov'],
+  ['How do I dispose of a milk carton?',/Empty the packaging.*ask the local collector/,'epa.gov'],
+  ['Where do I take old fabric?',/donation service that confirms acceptance/,'cpcb.gov.in'],
+  ['How do I dispose of building rubble?',/designated collection or drop-off route/,'cpcb.gov.in']
+ ];
+ for(const [message,pattern,host] of disposalCases){
+  const result=reply(message);
+  assert.match(result.text,pattern,message);
+  assert.match(result.text,/ward sanitation office or gram panchayat/,message);
+  assert(result.source.includes(host),message);
+  assert.doesNotMatch(result.text,/(?:^|[.!?] )your (?:municipality|collector) (?:will take|takes|accepts)\b/i,message);
+ }
+ assert.match(reply('How do I dispose of a bottle?').text,/made of/);
+ assert.match(reply('It is glass and intact').text,/Empty them.*remove food residue/);
+ assert.match(reply('How do I dispose of a mystery object?').text,/made of/);
  assert.match(reply('How big is the waste problem').text,/2.56/);
  assert.match(reply('What do I do with an old phone').text,/take-back/);
  assert.match(reply('Quiz me').text,/paint/);
