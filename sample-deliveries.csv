@@ -1,0 +1,4 @@
+orderId,name,quantity,status,size
+DEMO-001,Glass jar,2,Delivered,
+DEMO-002,Cotton towel,1,Delivered,
+DEMO-003,Laptop,1,Cancelled,

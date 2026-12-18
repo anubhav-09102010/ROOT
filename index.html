@@ -2160,7 +2160,7 @@ function listen(){
   if(stamp!==epoch||!active)return;
   clearTimeout(timer);clearTimeout(voicePause);mic=null;$('draft').textContent='';
   if(!final.trim()){
-   state('Ready when you are…');listenSoon(600);return;
+   state('No speech caught. Listening again…');listenSoon(600);return;
   }
   respond(final.trim());
  };
@@ -2210,7 +2210,10 @@ async function prepareVoice(){
  if(devices?.getUserMedia){
   state('Allow the microphone to start the conversation…');
   try{
-   const stream=await devices.getUserMedia({audio:{echoCancellation:true},video:false});
+   const stream=await devices.getUserMedia({
+    audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},
+    video:false
+   });
    if(stamp!==epoch||!active){stream.getTracks().forEach(track=>track.stop());return}
    inputTrack=stream.getAudioTracks()[0];
    if(!inputTrack){hangup('No available microphone. Check your input device.',true);return}
