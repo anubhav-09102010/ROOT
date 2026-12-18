@@ -8,10 +8,24 @@ async function main(){
  const {server}=require('./voice-server.cjs');
  const request=globalThis.fetch;
  const testKey='mock-server-key';
- let providerMode='ok',providerCalls=0,voiceCalls=0;
+ let providerMode='ok',providerCalls=0,voiceCalls=0,productMode='ok',productCalls=0;
+ const code='3017620422003';
  const wav=Buffer.alloc(48);
  wav.write('RIFF',0);wav.write('WAVE',8);
  globalThis.fetch=async (url,options)=>{
+  if(url.startsWith('https://world.openfoodfacts.org/')){
+   assert.equal(url,'https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields=code,product_name,product_name_en,brands,quantity');
+   assert.match(options.headers['User-Agent'],/^ROOT\//);
+   assert.equal(options.headers.Authorization,undefined);
+   assert(options.signal instanceof AbortSignal);
+   productCalls++;
+   if(productMode==='missing')return new Response(null,{status:404});
+   if(productMode==='busy')return new Response(null,{status:429});
+   if(productMode==='error')throw Error('Offline');
+   return Response.json({status:1,product:{
+    code:productMode==='different code'?'2000000000008':code,product_name:'Test spread',brands:'Test brand',quantity:'400 g'
+   }});
+  }
   assert.equal(options.headers.Authorization,'Bearer '+testKey);
   assert(options.signal instanceof AbortSignal);
   if(url==='https://api.groq.com/openai/v1/audio/speech'){
@@ -47,6 +61,22 @@ async function main(){
    body:JSON.stringify(body)
   });
   assert.match(await (await request(base)).text(),/data-hosted-chat="off"/);
+  const lookup=(value=code,from=origin)=>request(base+'/api/product',{
+   method:'POST',headers:{Origin:from,'Content-Type':'application/json'},body:JSON.stringify({code:value})
+  });
+  assert.equal((await lookup(code,'https://other.example')).status,403);
+  assert.equal((await lookup('3017620422004')).status,400);
+  assert.equal((await lookup('00000000')).status,400);
+  assert.equal(productCalls,0);
+  assert.deepEqual(await (await lookup()).json(),{code,name:'Test spread',brand:'Test brand',size:'400 g'});
+  for(const [mode,status] of [['missing',404],['busy',429],['different code',502],['error',502]]){
+   productMode=mode;
+   assert.equal((await lookup()).status,status);
+  }
+  productMode='ok';
+  for(let i=0;i<7;i++)assert.equal((await lookup()).status,200);
+  assert.equal((await lookup()).status,429);
+  assert.equal(productCalls,12);
   assert.equal((await post()).status,503);
   process.env.GROQ_API_KEY=testKey;
   const html=await (await request(base)).text();
@@ -81,6 +111,7 @@ async function main(){
   providerMode='rate limit';
   assert.equal((await voice(line)).status,429);
   assert.equal(voiceCalls,2);
+  console.log('PASS — product lookup without credentials, barcode checks, scoped source, no match, provider errors and request cap');
   console.log('PASS — hosted chat, server-only key, missing config, origin and input validation, provider quota, errors, timeout and request cap');
  }finally{
   server.close();

@@ -185,7 +185,17 @@ body[data-mode="speak"] .orb{animation-duration:.55s}
 <div class="row"><button class="primary" id="camera">Start camera</button><button id="choose">QR image</button></div>
 <input type="file" id="photo" accept="image/*" hidden>
 <video muted playsinline id="preview" hidden></video>
+<details id="productLookup"><summary>Look up a product code</summary>
+<form id="codeForm"><label>Barcode digits<input id="productCode" inputmode="numeric" maxlength="24" required autocomplete="off"></label><button type="submit">Look up code</button></form>
+<small>ROOT checks its saved matches first. Online lookups send only the barcode digits to Open Food Facts, a packaged-food catalogue.</small>
+</details>
 <p id="result" role="status"></p>
+<section id="codeSuggestion" hidden aria-labelledby="codeSuggestionTitle">
+<h3 id="codeSuggestionTitle">Check the package before adding</h3>
+<p id="codeDescription"></p>
+<a id="codeReference" href="https://world.openfoodfacts.org/" target="_blank" rel="noopener noreferrer" hidden>Source: Open Food Facts (ODbL)</a>
+<div class="row"><button id="confirmCode" class="primary">Confirm and add one</button><button id="rejectCode">Wrong match</button></div>
+</section>
 <button id="review" hidden>Review inventory</button>
 <details id="amazon"><summary>Amazon India · Import deliveries</summary>
 <p>Import a delivery file or watch a synced file while Root is open. Only delivered items with a product name, order ID and quantity are added. Returns need manual review.</p>
@@ -198,8 +208,8 @@ body[data-mode="speak"] .orb{animation-duration:.55s}
 <p>Scan this label from another screen, or add its sample Dove soap directly.</p>
 <img id="example" alt="Sample Dove soap product QR" src="data:image/png;base64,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">
 <p><button id="sample">Add sample soap</button></p>
-<small>Root reads QR JSON with a name and optional size. Amazon India product links and GTIN codes can match imported ASIN or GTIN columns. Other codes need a one-time match.</small></details>
-<details id="match" hidden><summary>Identify this code</summary><p>There’s no product name in this code. Choose a matching inventory item so Root can recognise it next time.</p><select aria-label="Matching product" id="known"></select><button id="bind">Remember and add</button></details>
+<small>ROOT reads QR JSON, Amazon India links and product GTINs. A QR code containing a GTIN can also be checked online.</small></details>
+<details id="match" hidden><summary>Identify this code</summary><p>Choose the matching item from your inventory, or enter the product name manually.</p><div class="row"><button id="lookupCode" hidden>Look up online</button><button id="manualCode">Enter product manually</button></div><select aria-label="Matching product" id="known"></select><button id="bind">Remember and add</button></details>
 </dialog>
 <dialog id="inventory" aria-labelledby="invTitle"><div class="top"><h2 id="invTitle">Inventory</h2><button aria-label="Close inventory" data-close>✕</button></div>
 <div class="row"><select id="filterShelf" aria-label="Filter by your section or category"></select><button id="inventoryFolders">＋ Categories</button></div><p id="total"></p><div class="row"><button id="allItems">All items</button><button id="unfiled">Unfiled</button><button id="reviewQueue">Check material</button></div><p id="learnStatus" role="status"></p>
@@ -1880,6 +1890,7 @@ $('storeItem').onclick=()=>{
  }
  const rows=Array.from({length:n},()=>({...item,id:uid()}));
  if(!save({...next,records:[...rows,...next.records]}))return report('Nothing saved. Check browser storage.');
+ clearQRMatch();
  report('Added '+n+' × '+name+' · '+(folders().length?folderDescription(item):categoryFor(item)),true);
  $('productName').value='';$('units').value='1';$('productName').oninput()
 };
@@ -1937,27 +1948,37 @@ async function fingerprint(value){
  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));
  return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
 }
-let pending='',stream,cameraActive=false,run=0;
+let pendingCode,codeSuggestion,codeRequest,stream,cameraActive=false,run=0;
 function addOne(product,origin,links=studio.links){
  const item=record(product.name,product.size||'',origin,$('scanType').value);item.brand=product.brand||'';
+ if(product.gtin)item.gtin=product.gtin;
  if(save({...studio,links,records:[item,...studio.records]})){
   report('Added '+item.name+' · '+(folders().length?folderDescription(item):categoryFor(item))+' · '+stageName(item.type),true);
-  $('match').hidden=true;
+  clearQRMatch();
  }else report('Storage unavailable. Nothing added.');
 }
 function clearQRMatch(){
- pending='';$('match').hidden=true;$('match').open=false;
+ codeRequest?.abort();codeRequest=null;
+ pendingCode=null;codeSuggestion=null;
+ $('match').hidden=true;$('match').open=false;$('codeSuggestion').hidden=true;$('lookupCode').disabled=false;
+}
+function validGTIN(code){
+ if(!code||!(/^(?:\d{8}|\d{12,14})$/).test(code)||/^0+$/.test(code))return false;
+ const sum=[...code].reverse().reduce((total,digit,i)=>total+Number(digit)*(i%2?3:1),0);
+ return sum%10===0;
 }
 async function scan(raw,origin='QR',token=run){
  clearQRMatch();
+ const place=studio.practice;
  const label=raw?.trim();
  if(!label||raw.length>4096)return report('Unreadable QR code. Try another label.');
  const key=await fingerprint(label);
- if(token!==run)return;
+ if(token!==run||place!==studio.practice)return;
+ const digits=label.match(/^(\d{8}|\d{12,14})$/)?.[1]||label.match(/^https:\/\/id\.gs1\.org\/01\/(\d{8}|\d{12,14})(?:[/?#]|$)/)?.[1];
+ const gtin=digits?.padStart(14,'0');
  let product=studio.links?.[key];
  if(!product){
   const asin=label.match(/^https:\/\/(?:www\.)?amazon\.in\/(?:[^?#]*\/)?(?:dp|gp\/product)\/([a-z0-9]{10})(?:[/?#]|$)/i)?.[1]?.toUpperCase();
-  const gtin=label.match(/^(?:https:\/\/id\.gs1\.org\/01\/)?(\d{8}|\d{12,14})(?:[/?#]|$)/)?.[1]?.padStart(14,'0');
   if(asin||gtin)product=here().find(i=>(asin&&i.asin===asin)||(gtin&&i.gtin===gtin));
  }
  if(!product){
@@ -1967,28 +1988,100 @@ async function scan(raw,origin='QR',token=run){
    if(name)product={name,size:clean(p.size,70),brand:clean(p.brand,60)};
   }catch{}
  }
- if(product)return addOne(product,origin);
- pending=key;
+ if(product){
+  if(origin==='Product code'||product.origin==='Open Food Facts'){
+   return showCodeSuggestion(product,digits,product.origin==='Open Food Facts'?'Open Food Facts':'Saved product match');
+  }
+  return addOne(product,origin);
+ }
+ const code=validGTIN(digits)?digits:'';
+ pendingCode={key,code,place:studio.practice};
+ if(code&&origin==='Product code')return lookupCode();
+ return showUnmatchedCode(code?'Unfamiliar barcode. Look it up online or identify the product manually.':'Unknown code. Choose a matching product or enter its name manually.');
+}
+function showUnmatchedCode(message){
  const known=$('known');known.replaceChildren(new Option('Choose a product',''));
  for(const item of here())known.add(new Option(item.name+' '+(item.size||''),item.id));
+ $('lookupCode').hidden=!pendingCode?.code;
  $('match').hidden=false;$('match').open=true;
- report('Unknown code. Match it to an item below or import the purchase first. No item added.');
+ report(message+' No item added.');
 }
+function showCodeSuggestion(product,code,source){
+ clearQRMatch();
+ const place=studio.practice;
+ codeSuggestion={product:{name:product.name,brand:product.brand,size:product.size,gtin:code.padStart(14,'0')},source,place};
+ const details=[product.name,product.brand,product.size,'Barcode '+code,'Save to '+place];
+ $('codeDescription').textContent=details.filter(Boolean).join(' · ');
+ const ref=$('codeReference');
+ ref.hidden=source!=='Open Food Facts';
+ if(!ref.hidden)ref.href='https://world.openfoodfacts.org/product/'+code;
+ $('codeSuggestion').hidden=false;
+ report('Compare the name, brand and size with the package. No item added yet.');
+}
+async function lookupCode(){
+ if(!pendingCode?.code||pendingCode.place!==studio.practice||codeRequest)return;
+ const {code}=pendingCode;
+ const request=new AbortController();
+ codeRequest=request;$('lookupCode').disabled=true;
+ report('Looking up barcode '+code+'…');
+ try{
+  const response=await fetch('/api/product',{
+   method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code}),
+   signal:AbortSignal.any([request.signal,AbortSignal.timeout(6000)])
+  });
+  if(codeRequest!==request||pendingCode?.place!==studio.practice)return;
+  if(response.status===404)return showUnmatchedCode('No product found in Open Food Facts. You can enter it manually.');
+  if(response.status===429)return showUnmatchedCode('Product lookup is busy. Try again shortly or enter the product manually.');
+  if(!response.ok)throw Error('Lookup unavailable');
+  const data=await response.json();
+  if(codeRequest!==request||pendingCode?.place!==studio.practice)return;
+  const name=clean(data?.name,150);
+  if(!name||typeof data.code!=='string'||data.code.padStart(14,'0')!==code.padStart(14,'0'))throw Error('Invalid match');
+  showCodeSuggestion({name,brand:clean(data.brand,60),size:clean(data.size,70)},data.code,'Open Food Facts');
+ }catch{
+  if(codeRequest===request&&pendingCode?.place===studio.practice)showUnmatchedCode('Online lookup is unavailable. You can still add the product manually.');
+ }finally{
+  if(codeRequest===request)codeRequest=null;
+  if(!codeRequest)$('lookupCode').disabled=false;
+ }
+}
+$('codeForm').onsubmit=async e=>{
+ e.preventDefault();stop();clearQRMatch();
+ const code=$('productCode').value.replace(/\s+/g,'');
+ if(!validGTIN(code))return report('Check the barcode. Enter all 8, 12, 13 or 14 digits, including any leading zeros.');
+ await scan(code,'Product code');
+};
+$('productCode').oninput=()=>{
+ if(pendingCode||codeSuggestion)report('');
+ stop();clearQRMatch();
+};
+$('lookupCode').onclick=lookupCode;
+$('manualCode').onclick=()=>{
+ stop();clearQRMatch();$('productName').focus();
+};
+$('rejectCode').onclick=()=>{
+ clearQRMatch();report('Match discarded. Enter the name printed on the package to add it manually.');$('productName').focus();
+};
+$('confirmCode').onclick=()=>{
+ if(codeSuggestion?.place!==studio.practice)return;
+ const {product,source}=codeSuggestion;
+ addOne(product,source);
+};
 $('bind').onclick=()=>{
- const i=studio.records.find(r=>r.id===$('known').value);
- if(!i||!pending)return report('Choose an item first.');
+ const i=here().find(r=>r.id===$('known').value);
+ if(!i||pendingCode?.place!==studio.practice)return report('Choose an item first.');
  const product={name:i.name,size:i.size,brand:i.brand};
- addOne(product,'Saved QR',{...studio.links,[pending]:product});
+ addOne(product,'Saved QR',{...studio.links,[pendingCode.key]:product});
 };
 function stop(){
  run++;cameraActive=false;stream?.getTracks().forEach(t=>t.stop());stream=null;
  $('preview').srcObject=null;$('preview').hidden=true;$('camera').textContent='Start camera';
 }
-$('add').onclose=stop;
+$('add').onclose=()=>{stop();clearQRMatch()};
 window.addEventListener('pagehide',stop);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 $('sample').onclick=()=>{stop();scan(demoQR,'Sample QR')};
-$('choose').onclick=()=>{stop();$('photo').click()};
+$('choose').onclick=()=>{stop();clearQRMatch();$('photo').click()};
 let decodeReady;
 async function decoder(){
  try{
