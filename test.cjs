@@ -20,15 +20,65 @@ const inputs=[50,35,15,10].map(value=>Object.assign(new Element('input'),{value}
 let saved=JSON.stringify({practice:'Home',records:[]});
 class MockRecognition{ start(track){this.track=track;this.onstart()} stop(){this.onend()} abort(){} }
 const fakeSynth={getVoices:()=>[],speak(u){this.last=u},cancel(){}};
-const context={console,bench:process.argv.includes('--bench'),crypto:require('crypto').webcrypto,TextEncoder,AbortController,AbortSignal,confirm:()=>true,assert,
+const context={console,bench:process.argv.includes('--bench'),crypto:require('crypto').webcrypto,TextEncoder,AbortController,AbortSignal,btoa,confirm:()=>true,assert,
  window:{SpeechRecognition:MockRecognition,speechSynthesis:fakeSynth,SpeechSynthesisUtterance:class{constructor(t){this.text=t}},addEventListener(){}},Option:class{constructor(text,value=text){Object.assign(this,{text,value,dataset:{}})}},
- navigator:{},setTimeout,clearTimeout,document:{body:new Element("body"),getElementById:id=>{assert(nodes[id],id);return nodes[id]},createElement:t=>new Element(t),querySelectorAll:s=>s==='#dims input'?inputs:[],addEventListener(){}},
+ navigator:{},setTimeout,clearTimeout,clearInterval,document:{body:new Element("body"),getElementById:id=>{assert(nodes[id],id);return nodes[id]},createElement:t=>new Element(t),querySelectorAll:s=>s==='#dims input'?inputs:[],addEventListener(){}},
  localStorage:{getItem:()=>saved,setItem:(k,v)=>saved=v},csv:fs.readFileSync('sample-deliveries.csv','utf8')
 };
 vm.createContext(context);
 vm.runInContext(html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>')),context);
 vm.runInContext(fs.readFileSync('AmazonIndia.gs','utf8'),context);
-vm.runInContext("(async()=>{"+run.toString()+";"+verifyClassification.toString()+";"+verifyFolders.toString()+";"+verifyLearning.toString()+";"+verifyQRRecovery.toString()+";"+verifyProductLookup.toString()+";await run();changePlace('QA sandbox',true);await verifyClassification();changePlace('Custom lists',true);await verifyFolders();changePlace('Business',true);await verifyLearning();await verifyQRRecovery();changePlace('Barcode tests',true);await verifyProductLookup()})()",context).then(()=>console.log('PASS')).catch(err=>{console.error(err);process.exitCode=1});
+vm.runInContext("(async()=>{"+run.toString()+";"+verifyClassification.toString()+";"+verifyFolders.toString()+";"+verifyLearning.toString()+";"+verifyQRRecovery.toString()+";"+verifyProductLookup.toString()+";"+verifyDeliverySync.toString()+";await run();changePlace('QA sandbox',true);await verifyClassification();changePlace('Custom lists',true);await verifyFolders();changePlace('Business',true);await verifyLearning();await verifyQRRecovery();changePlace('Barcode tests',true);await verifyProductLookup();changePlace('Delivery tests',true);await verifyDeliverySync()})()",context).then(()=>console.log('PASS')).catch(err=>{console.error(err);process.exitCode=1});
+async function verifyDeliverySync(){
+ const orderId='123-4567890-1234567',name='Cotton towels',date=day();
+ const row={orderId,name,status:'Delivered',quantity:2,purchaseDate:date,deliveryDate:date};
+ const [key]=await deliveryKeys(orderId,name,false);
+ const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(orderId)));
+ const feedId=btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_');
+ await Promise.all([importOrders([row]),importOrders([{...row,orderId:feedId}])]);
+ assert.equal(here().length,2);
+ assert.equal(studio.deliveries[key].delivered,2);
+ assert.match(reply('What did I buy on Amazon today?').text,/Cotton towels/i);
+ await importOrders([{...row,quantity:1},{...row,quantity:4,status:'Cancelled'}]);
+ assert.equal(inStock().length,2);
+ assert.match($('result').textContent,/Check 1 delivery/);
+ await importOrders([{...row,quantity:3}]);
+ assert.equal(inStock().length,3);
+ const used=here()[0].id;
+ save({...studio,records:studio.records.map(item=>item.id===used?{...item,type:'Used'}:item)});
+ const returned={...row,orderId:feedId,status:'Returned',quantity:1};
+ await importOrders([returned]);await importOrders([returned]);
+ assert.equal(inStock().length,1);
+ assert.equal(here().filter(item=>item.type===returnedStage).length,1);
+ assert.equal(here().find(item=>item.id===used).type,'Used');
+ await importOrders([{...returned,quantity:3}]);
+ assert.equal(inStock().length,0);
+ assert.equal(studio.deliveries[key].returned,2);
+ assert.match($('result').textContent,/Check 1 delivery/);
+ changePlace('Wrong delivery place',true);
+ await importOrders([{...row,quantity:4}]);
+ assert.equal(here().length,0);
+ changePlace('Delivery tests',false);
+ const legacy={...row,orderId:'older',name:'Legacy item'};
+ const [oldKey]=await deliveryKeys(legacy.orderId,legacy.name,false);
+ save({...studio,imported:[...(studio.imported||[]),oldKey]});
+ await importOrders([legacy]);
+ assert.equal(here().length,3);
+ assert.match($('result').textContent,/Check 1 delivery/);
+ const file={size:100,text:async()=>JSON.stringify([{...row,quantity:4}])};
+ const session=++watchSession;
+ writable=false;await readFile(file,session);writable=true;
+ assert.equal(studio.deliveries[key].delivered,3);
+ await readFile(file,session);
+ assert.equal(studio.deliveries[key].delivered,4);
+ assert.equal(inStock().length,1);
+ const pending=readFile({size:100,text:async()=>JSON.stringify([{...row,quantity:5}])},session);
+ disconnect();await pending;
+ assert.equal(studio.deliveries[key].delivered,4);
+ await importOrders([]);
+ assert.equal(inStock().length,1);
+ console.log('PASS — delivery deltas, connector and file deduplication, returns, legacy records, retry and disconnect');
+}
 async function verifyQRRecovery(){
  const before=here().length;
  const camera=$('camera'),status=$('result'),preview=$('preview');

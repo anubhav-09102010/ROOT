@@ -198,7 +198,7 @@ body[data-mode="speak"] .orb{animation-duration:.55s}
 </section>
 <button id="review" hidden>Review inventory</button>
 <details id="amazon"><summary>Amazon India · Import deliveries</summary>
-<p>Import a delivery file or watch a synced file while Root is open. Only delivered items with a product name, order ID and quantity are added. Returns need manual review.</p>
+<p>Import a delivery file or watch a synced file while ROOT is open. Use the total delivered or returned so far for each order and product. Explicit returns update only units from that delivery still in stock.</p>
 <div class="row"><button id="importFile">Import CSV or JSON</button><button id="watch">Watch file</button></div>
 <input id="orders" type="file" accept=".json,.csv" hidden>
 <small id="watchInfo">No account connected. Sample files and optional email setup are in the project folder.</small>
@@ -214,7 +214,7 @@ body[data-mode="speak"] .orb{animation-duration:.55s}
 <dialog id="inventory" aria-labelledby="invTitle"><div class="top"><h2 id="invTitle">Inventory</h2><button aria-label="Close inventory" data-close>✕</button></div>
 <div class="row"><select id="filterShelf" aria-label="Filter by your section or category"></select><button id="inventoryFolders">＋ Categories</button></div><p id="total"></p><div class="row"><button id="allItems">All items</button><button id="unfiled">Unfiled</button><button id="reviewQueue">Check material</button></div><p id="learnStatus" role="status"></p>
 <input type="search" id="search" aria-label="Search inventory" placeholder="Search products, sources or categories">
-<div class="row"><select id="stage" aria-label="Filter by status"><option value="">All stages</option><option value="New purchase">In stock</option><option>Usable leftover</option><option>Waste to sort</option><option>Reused</option><option>Recycled</option><option>Discarded</option><option>Used</option></select></div><details><summary>Material and waste filters</summary><select id="category" aria-label="Filter by material or handling type"><option value="">All handling types</option></select></details>
+<div class="row"><select id="stage" aria-label="Filter by status"><option value="">All stages</option><option value="New purchase">In stock</option><option>Usable leftover</option><option>Waste to sort</option><option>Reused</option><option>Recycled</option><option>Discarded</option><option>Used</option><option>Returned to retailer</option></select></div><details><summary>Material and waste filters</summary><select id="category" aria-label="Filter by material or handling type"><option value="">All handling types</option></select></details>
 <small>Choose your category to teach ROOT. Material and handling checks are separate.</small>
 <ul id="records"></ul></dialog>
 <footer>ROOT / WM-AI 2.O · Saved in this browser. Check local collection rules before disposal.</footer>
@@ -271,7 +271,8 @@ const groups=[
  ['Art supplies',/crayon/i,'Identify the materials and residues before deciding how to sort this.'],
  ['Needs review',/.*/,'Check the material, condition and local collection rules before deciding where it belongs.']
 ];
-const stages=['New purchase','Usable leftover','Waste to sort','Reused','Recycled','Discarded','Used'];
+const returnedStage='Returned to retailer';
+const stages=['New purchase','Usable leftover','Waste to sort','Reused','Recycled','Discarded','Used',returnedStage];
 const stageName=t=>t===stages[0]?'In stock':t;
 // Local, supervised retrieval classifier. Prototypes are hand-labelled inventory
 // examples, not disposal instructions. Fit the token index once, entirely offline.
@@ -2205,37 +2206,82 @@ function parseOrders(text,bulk=false){
  if(Math.min(id,name,qty,status)<0)throw Error('Missing columns');
  return rows.filter(r=>r.length===header.length).map(r=>({orderId:r[id],name:r[name],quantity:r[qty],status:r[status],size:r[column('size')],asin:r[column('asin')],gtin:r[column('gtin','ean','upc')],brand:r[column('brand')],purchaseDate:r[column('purchasedate','orderdate')],deliveryDate:r[column('deliverydate')]}));
 }
-async function importOrders(rows,sample=false){
+async function deliveryKeys(id,name,sample){
+ const source=sample?'demo':'amazon.in';
+ let ids=[id];
+ if(!sample&&/^\d{3}-\d{7}-\d{7}$/.test(id)){
+  const digest=await fingerprint(id);
+  const bytes=digest.match(/../g).map(pair=>String.fromCharCode(parseInt(pair,16))).join('');
+  ids=[btoa(bytes).replace(/\+/g,'-').replace(/\//g,'_'),id];
+ }
+ return Promise.all(ids.map(value=>fingerprint(JSON.stringify([source,value,name.toLowerCase()]))));
+}
+async function importOrders(rows,sample=false,session){
  if(!Array.isArray(rows)||rows.length>2000)throw Error('Invalid feed');
- const entries=[];let skipped=0;
+ const place=studio.practice,entries=new Map();
+ let skipped=0,needsReview=0;
+ const iso=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v?v:'';
  for(const row of rows){
   const name=clean(row?.name,280),id=clean(row?.orderId,100),n=Number(row?.quantity);
-  if(!name||!id||!Number.isInteger(n)||n<1||n>100||clean(row?.status).toLowerCase()!=='delivered'){skipped++;continue}
-  const hash=await fingerprint(JSON.stringify([sample?'demo':'amazon.in',id,name.toLowerCase()]));
+  const status=clean(row?.status).toLowerCase();
+  if(!name||!id||!Number.isInteger(n)||n<1||n>100||!['delivered','returned'].includes(status)){skipped++;continue}
+  const [key,...aliases]=await deliveryKeys(id,name,sample);
+  const entry=entries.get(key)||{aliases:new Set(),delivered:0,returned:0};
+  aliases.forEach(alias=>entry.aliases.add(alias));
+  entries.set(key,entry);
+  if(n<=entry[status]){skipped++;continue}
+  entry[status]=n;
+  if(status==='returned')continue;
   const asin=/^[a-z0-9]{10}$/i.test(clean(row.asin))?row.asin.trim().toUpperCase():'';
   const gtin=/^(?:\d{8}|\d{12,14})$/.test(row.gtin)?String(row.gtin).padStart(14,'0'):'';
-  const iso=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v?v:'';
-  entries.push({name,hash,n,size:clean(row.size,70),asin,gtin,brand:clean(row.brand,60),purchaseDate:iso(row.purchaseDate),deliveryDate:iso(row.deliveryDate)});
+  entry.product={name,size:clean(row.size,70),asin,gtin,brand:clean(row.brand,60),purchaseDate:iso(row.purchaseDate),deliveryDate:iso(row.deliveryDate)};
  }
- const seen=new Set(studio.imported||[]),items=[];
- for(const {name,hash,n,size,asin,gtin,brand,purchaseDate,deliveryDate} of entries){
-  if(seen.has(hash)){skipped++;continue}
-  seen.add(hash);
+ if(place!==studio.practice||(session!==undefined&&session!==watchSession))return false;
+ const legacy=new Set(studio.imported||[]),deliveries={...studio.deliveries};
+ const items=[],returned=new Set(),available=new Map();
+ for(const item of studio.records){
+  if(!item.deliveryKey||item.place!==place||item.type!==stages[0]||item.deliveryReturned)continue;
+  if(!available.has(item.deliveryKey))available.set(item.deliveryKey,[]);
+  available.get(item.deliveryKey).push(item);
+ }
+ for(const [key,entry] of entries){
+  const previous=deliveries[key];
+  // Older imports have a duplicate marker but no safe way to identify their units.
+  if((previous&&previous.place!==place)||(!previous&&[key,...entry.aliases].some(alias=>legacy.has(alias)))){
+   needsReview++;continue;
+  }
+  const delivered=previous?.delivered||0,alreadyReturned=previous?.returned||0;
+  const n=Math.max(0,entry.delivered-delivered),requested=Math.max(0,entry.returned-alreadyReturned);
+  if(!n&&!requested){skipped++;if(entry.delivered&&entry.delivered<delivered)needsReview++;continue}
   if(items.length+n>2000)throw Error('Too many units');
-  for(let i=0;i<n;i++)items.push({...record(name,size,sample?'Sample delivery':'Amazon India'),asin,gtin,brand,purchaseDate,deliveryDate});
+  const added=Array.from({length:n},()=>({
+   ...record(entry.product.name,entry.product.size,sample?'Sample delivery':'Amazon India'),
+   ...entry.product,deliveryKey:key
+  }));
+  items.push(...added);
+  const candidates=[...added,...(available.get(key)||[])].slice(0,requested);
+  candidates.forEach(item=>returned.add(item.id));
+  if(candidates.length<requested||(entry.delivered&&entry.delivered<delivered))needsReview++;
+  if(n||candidates.length)deliveries[key]={place,delivered:delivered+n,returned:alreadyReturned+candidates.length};
  }
- if(items.length&&!save({...studio,imported:[...seen],records:[...items,...studio.records]}))return report('Could not save deliveries.');
- report(items.length+' units added · '+items.filter(i=>categoryFor(i)===REVIEW).length+' need review · '+skipped+' duplicate or ineligible rows skipped.',true);
+ if(items.length||returned.size){
+  const records=[...items,...studio.records].map(i=>returned.has(i.id)?{...i,type:returnedStage,deliveryReturned:true}:i);
+  if(!save({...studio,deliveries,records})){report('Could not save deliveries. Try the same file again.');return false}
+ }
+ const material=items.filter(i=>!returned.has(i.id)&&categoryFor(i)===REVIEW).length;
+ report(items.length+' units added · '+returned.size+' marked returned · '+material+' need material review · '+skipped+' duplicate or ineligible rows skipped.'+(needsReview?' Check '+needsReview+' delivery lines manually.':''),true);
+ return true;
 }
 $('sampleOrders').onclick=()=>importOrders(sampleOrders,true);
 $('importFile').onclick=()=>$('orders').click();
-let watchTimer,lastFile='',busy=false,watchSession=0;
+let watchTimer,lastFile='',watchSession=0;
 async function readFile(file,session){
  if(file.size>3000000)throw Error('File too large');
+ const place=studio.practice;
  const text=await file.text();
- if(session!==undefined&&(session!==watchSession||text===lastFile))return;
- await importOrders(parseOrders(text));
- if(session!==undefined)lastFile=text;
+ if(place!==studio.practice||(session!==undefined&&(session!==watchSession||text===lastFile)))return;
+ const saved=await importOrders(parseOrders(text),false,session);
+ if(saved&&session!==undefined&&session===watchSession)lastFile=text;
 }
 $('orders').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -2248,14 +2294,21 @@ function disconnect(){
 $('watch').onclick=async()=>{
  if(watchTimer)return disconnect();
  if(!window.showOpenFilePicker)return report('File watching unavailable. Use Import CSV or JSON.');
+ const place=studio.practice;
  try{
   const [handle]=await showOpenFilePicker({multiple:false,types:[{description:'Amazon delivery feed',accept:{'application/json':['.json'],'text/csv':['.csv']}}]});
+  if(watchTimer||place!==studio.practice)return;
   const session=++watchSession;
+  let busy=false;
   const check=async()=>{
    if(busy||session!==watchSession)return;
    busy=true;
-   try{await readFile(await handle.getFile(),session)}
-   catch{disconnect();report('Sync paused. Check file access and format.')}
+   try{
+    const file=await handle.getFile();
+    if(session===watchSession)await readFile(file,session);
+   }catch{
+    if(session===watchSession){disconnect();report('Sync paused. Check file access and format.')}
+   }
    finally{busy=false}
   };
   $('watchInfo').textContent='Watching '+handle.name+' every 30 seconds until stopped or this page closes.';
