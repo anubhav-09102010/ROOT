@@ -128,7 +128,7 @@ let last=0;
 const server=http.createServer(async(req,res)=>{
  const end=(code,data='',type='text/plain')=>{res.writeHead(code,{'Content-Type':type,'Cache-Control':'no-store','X-Frame-Options':'DENY','X-Content-Type-Options':'nosniff'});res.end(data)};
  if(!publicOrigin&&req.headers.host!=='127.0.0.1:8787')return end(403);
- if(req.method==='GET'&&(req.url==='/'||req.url==='/index.html')){
+ if(req.method==='GET'&&['/','/index.html'].includes(req.url.split('?')[0])){
   const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
   return end(200,process.env.GROQ_API_KEY?html.replace('data-hosted-chat="off"','data-hosted-chat="on"').replace('data-root-voice="off"','data-root-voice="on"'):html,'text/html; charset=utf-8');
  }

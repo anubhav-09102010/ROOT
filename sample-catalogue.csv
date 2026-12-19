@@ -1,0 +1,91 @@
+﻿sku,section,name,quantity
+DEMO-1001,Bathroom,toothpaste,2
+DEMO-1002,Bathroom,dental floss,3
+DEMO-1003,Bathroom,electric toothbrush,4
+DEMO-1004,Bathroom,conditioner,5
+DEMO-1005,Bathroom,hair serum,6
+DEMO-1006,Bathroom,shampoo,7
+DEMO-1007,Bathroom,shower gel,8
+DEMO-1008,Bathroom,bath soap,9
+DEMO-1009,Bathroom,loofah,10
+DEMO-1010,Bathroom,face wash,11
+DEMO-1011,Bathroom,sunscreen,12
+DEMO-1012,Bathroom,body lotion,13
+DEMO-1013,Bathroom,toilet cleaner,14
+DEMO-1014,Bathroom,tile cleaner,15
+DEMO-1015,Bathroom,toilet brush,16
+DEMO-1016,Gardening,tomato seeds,17
+DEMO-1017,Gardening,seed packet,18
+DEMO-1018,Gardening,sapling,19
+DEMO-1019,Gardening,coco peat,20
+DEMO-1020,Gardening,potting mix,21
+DEMO-1021,Gardening,vermicompost,22
+DEMO-1022,Gardening,garden hose,23
+DEMO-1023,Gardening,watering can,24
+DEMO-1024,Gardening,sprinkler,25
+DEMO-1025,Gardening,trowel,26
+DEMO-1026,Gardening,garden rake,27
+DEMO-1027,Gardening,gardening gloves,28
+DEMO-1028,Gardening,grow bag,29
+DEMO-1029,Gardening,terracotta pot,30
+DEMO-1030,Gardening,flower pot,2
+DEMO-1031,Garage,mallet,3
+DEMO-1032,Garage,spanner,4
+DEMO-1033,Garage,socket set,5
+DEMO-1034,Garage,hex nut,6
+DEMO-1035,Garage,wall plug,7
+DEMO-1036,Garage,bolt,8
+DEMO-1037,Garage,wiper blade,9
+DEMO-1038,Garage,oil filter,10
+DEMO-1039,Garage,spark plug,11
+DEMO-1040,Garage,motor oil,12
+DEMO-1041,Garage,coolant,13
+DEMO-1042,Garage,brake fluid,14
+DEMO-1043,Garage,car shampoo,15
+DEMO-1044,Garage,car polish,16
+DEMO-1045,Garage,car wax,17
+DEMO-1046,Mall,running shoes,18
+DEMO-1047,Mall,trainers,19
+DEMO-1048,Mall,loafers,20
+DEMO-1049,Mall,smartphone,21
+DEMO-1050,Mall,keyboard,22
+DEMO-1051,Mall,usb cable,23
+DEMO-1052,Mall,jeans,24
+DEMO-1053,Mall,kurta,25
+DEMO-1054,Mall,t shirt,26
+DEMO-1055,Mall,leather wallet,27
+DEMO-1056,Mall,backpack,28
+DEMO-1057,Mall,sunglasses,29
+DEMO-1058,Mall,lipstick,30
+DEMO-1059,Mall,mascara,2
+DEMO-1060,Mall,perfume,3
+DEMO-1061,Café,espresso,4
+DEMO-1062,Café,cold brew,5
+DEMO-1063,Café,arabica beans,6
+DEMO-1064,Café,matcha,7
+DEMO-1065,Café,green tea,8
+DEMO-1066,Café,chai,9
+DEMO-1067,Café,croissant,10
+DEMO-1068,Café,banana bread,11
+DEMO-1069,Café,muffin,12
+DEMO-1070,Café,coffee cup,13
+DEMO-1071,Café,paper straw,14
+DEMO-1072,Café,cup sleeve,15
+DEMO-1073,Café,espresso machine,16
+DEMO-1074,Café,coffee grinder,17
+DEMO-1075,Café,milk frother,18
+DEMO-1076,Restaurant,spinach,19
+DEMO-1077,Restaurant,onion,20
+DEMO-1078,Restaurant,fresh basil,21
+DEMO-1079,Restaurant,ground turmeric,22
+DEMO-1080,Restaurant,cumin,23
+DEMO-1081,Restaurant,garam masala,24
+DEMO-1082,Restaurant,basmati rice,25
+DEMO-1083,Restaurant,atta,26
+DEMO-1084,Restaurant,dal,27
+DEMO-1085,Restaurant,frying pan,28
+DEMO-1086,Restaurant,pressure cooker,29
+DEMO-1087,Restaurant,ladle,30
+DEMO-1088,Restaurant,dinner plate,2
+DEMO-1089,Restaurant,spoon,3
+DEMO-1090,Restaurant,tumbler,4

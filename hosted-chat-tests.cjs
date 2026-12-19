@@ -61,6 +61,9 @@ async function main(){
    body:JSON.stringify(body)
   });
   assert.match(await (await request(base)).text(),/data-hosted-chat="off"/);
+  const demo=await request(base+'/?demo=1');
+  assert.equal(demo.status,200);
+  assert.match(await demo.text(),/wm-ai-2-o-release-demo/);
   const lookup=(value=code,from=origin)=>request(base+'/api/product',{
    method:'POST',headers:{Origin:from,'Content-Type':'application/json'},body:JSON.stringify({code:value})
   });

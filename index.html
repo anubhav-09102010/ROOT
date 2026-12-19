@@ -119,6 +119,7 @@ body[data-mode="speak"] .orb{animation-duration:.55s}
 <button id="interrupt" hidden>Interrupt</button></div>
 <p id="voice" role="status"></p><div id="draft"></div>
 </div><div class="orb" aria-hidden="true"></div></div>
+<p id="demoNotice" class="muted" hidden>Sample workspace. Changes here are saved separately. <a href="index.html">Open my inventory</a></p>
 <p id="status" role="status"></p>
 <div class="organise"><div><strong id="shelfHeadline">Your categories</strong><small id="shelfSub">Group your inventory your way.</small></div><button id="manageShelves">＋ Categories</button></div>
 <div class="brainBar"><button id="openBrain">Learning log <span id="gapNumber"></span></button><button id="openBulk">Bulk catalogue ↗</button></div>
@@ -222,7 +223,8 @@ body[data-mode="speak"] .orb{animation-duration:.55s}
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
-const storageKey = "wm-ai-2-o";
+const demoMode=/(?:^\?|&)demo=1(?:&|$)/.test(window.location?.search||'');
+const storageKey = demoMode?"wm-ai-2-o-release-demo":"wm-ai-2-o";
 const source = "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=2&reg=48";
 let writable=true;
 let studio = { practice: "My space", records: [] };
@@ -2958,6 +2960,24 @@ $('chat').onsubmit=e=>{
 window.addEventListener('pagehide',()=>hangup());
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(active||utter||hostedSpeech))hangup('Voice paused while away.')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(active||utter||hostedSpeech))hangup()});
+$('demoNotice').hidden=!demoMode;
+if(demoMode&&!studio.demoStarted){
+ const place='Demo home',today=day(),yesterday=day(-1);
+ const demoProducts=[
+  {name:'Dove soap',size:'100 g',quantity:3,purchaseDate:yesterday},
+  {name:'Orange juice',size:'250 ml',quantity:2,purchaseDate:yesterday},
+  {name:'Pepsi',size:'250 ml',quantity:3,purchaseDate:today},
+  {name:'Plastic ice cream tub',size:'1 L',quantity:1,purchaseDate:yesterday,detail:'Clean and intact'},
+  {name:'Classmate notebook',size:'A5',quantity:2,purchaseDate:today,deliveryDate:today}
+ ];
+ const records=demoProducts.flatMap(({name,size,quantity,purchaseDate,deliveryDate='',detail=''})=>
+  Array.from({length:quantity},()=>({
+   ...record(name,size,deliveryDate?'Amazon India':'Sample'),place,sample:true,purchaseDate,deliveryDate,detail
+  }))
+ );
+ const sample={...studio,practice:place,places:[place],records,demoStarted:true};
+ if(!save(sample))studio=sample;
+}
 refreshPlaces();render();
 $('hostedNotice').hidden=document.body.dataset.hostedChat!=='on';
 
