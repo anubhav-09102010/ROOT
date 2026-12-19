@@ -234,17 +234,23 @@ if(!studio.places){
  studio.records=studio.records.map(r=>({...r,place:studio.practice}));
  studio.examples=(studio.examples||[]).filter(e=>e.profile===old).map(e=>({...e,profile:studio.practice}));
 }
+const storageSaveError='Could not save to this browser’s storage.';
+function showStorageSaveError(){
+  $('status').textContent=storageSaveError;
+  if($('inventory').open)$('learnStatus').textContent=storageSaveError;
+  return false;
+}
 function save(next) {
-  if(!writable)return false;
+  if(!writable)return showStorageSaveError();
   try {
     next=fileRecords(indexRecords(next));
     localStorage.setItem(storageKey, JSON.stringify(next));
     studio = next;
+    for(const id of ['status','learnStatus'])if($(id).textContent===storageSaveError)$(id).textContent='';
     render();
     return true;
   } catch {
-    $("status").textContent = "Could not save to this browser’s storage.";
-    return false;
+    return showStorageSaveError();
   }
 }
 function el(tag, text, cls) {
@@ -1845,6 +1851,7 @@ function folderMatches(i,v){
 }
 function folderField(i){
  const label=el('label','Your category','shelfField'),sel=el('select');sel.setAttribute('aria-label','Your category for '+i.name);
+ sel.dataset.inventoryControl='folder';
  fillFolders(sel,i.folder);
  sel.onchange=()=>{
   if(sel.value==='+'){sel.value=i.folder||'';openFolders(i);return}
@@ -1899,6 +1906,9 @@ $('storeItem').onclick=()=>{
 function render(){
  updateShelves();
  const list=$('records'),q=$('search').value.trim().toLowerCase();
+ const active=document.activeElement?.closest('#records [data-inventory-control]');
+ const activeRecord=active?.closest('li')?.dataset.recordId;
+ let replacement;
  const rows=here().map(i=>[i,i.category||categoryFor(i)]);
  $('reviewQueue').textContent='Check material · '+rows.filter(([,c])=>c===REVIEW).length;
  $('total').textContent=stages.map(t=>[t,rows.filter(([i])=>i.type===t).length]).filter(([t,n])=>n||stages.indexOf(t)<3).map(([t,n])=>n+' '+stageName(t).toLowerCase()).join('  ·  ');
@@ -1907,6 +1917,8 @@ function render(){
   if(!folderMatches(i,$('filterShelf').value))continue;
   if(($('stage').value&&$('stage').value!==i.type)||($('category').value&&$('category').value!==c)||![fullName(i),i.detail,i.size,i.origin,c,stageName(i.type),i.folder?pathName(shelfOf(i.folder)):''].join(' ').toLowerCase().includes(q))continue;
   const row=el('li'),controls=el('div','','row'),stage=el('select'),group=el('select'),remove=el('button','Remove');
+  row.dataset.recordId=i.id;
+  stage.dataset.inventoryControl='stage';group.dataset.inventoryControl='material';remove.dataset.inventoryControl='remove';
   stage.setAttribute('aria-label','Stage for '+i.name);group.setAttribute('aria-label','Material or product type for '+i.name);
   stages.forEach(t=>stage.add(new Option(stageName(t),t)));stage.value=i.type;
   groups.forEach(([g])=>group.add(new Option(g)));group.value=c;
@@ -1914,16 +1926,27 @@ function render(){
   stage.onchange=()=>{if(!save({...studio,records:studio.records.map(r=>r.id===i.id?{...r,type:stage.value}:r)}))stage.value=i.type};
   group.onchange=()=>{if(!markCategory(i,group.value))group.value=c};
   remove.onclick=()=>{if(confirm('Remove '+i.name+' from inventory?'))save({...studio,records:studio.records.filter(r=>r.id!==i.id)})};
-  const material=el('details');material.append(el('summary','Handling · '+c),group);controls.append(stage,material,remove);
+  const material=el('details'),summary=el('summary','Handling · '+c);
+  summary.dataset.inventoryControl='handling';
+  material.append(summary,group);controls.append(stage,material,remove);
   row.append(el('strong',fullName(i)),el('small',[i.size,i.detail,i.origin,i.date].filter(Boolean).join(' · ')),controls);
   row.append(folderField(i));
   material.append(el('small',d.why,c===REVIEW?'unsure':'why'));
-  if(d.kind==='exact'||d.kind==='unit'){const undo=el('button','Forget correction');undo.onclick=()=>markCategory(i,null);material.append(undo)}
+  if(d.kind==='exact'||d.kind==='unit'){
+   const undo=el('button','Forget correction');undo.dataset.inventoryControl='forget';
+   undo.onclick=()=>markCategory(i,null);material.append(undo)
+  }
   if([stages[1],stages[2]].includes(i.type))row.append(el('p',advice(i)));
   list.append(row);
+  if(active&&i.id===activeRecord){
+   replacement=row.querySelector('[data-inventory-control="'+active.dataset.inventoryControl+'"]');
+   if(!replacement&&active.dataset.inventoryControl==='forget')replacement=summary;
+   if(active.closest('details'))material.open=true;
+  }
  }
  const count=list.children.length;
  if(!count)list.append(el('li',rows.length?'No matches. Try another filter.':'Tap Add to record your first product.'));
+ if(active)(replacement&&!replacement.disabled?replacement:$('search')).focus();
  return count;
 }
 $('search').oninput=$('category').onchange=$('stage').onchange=render;

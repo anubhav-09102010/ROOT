@@ -433,7 +433,17 @@ async function verifyClassification(){
  const before=here().length;
  const write=localStorage.setItem;localStorage.setItem=()=>{throw Error('full')};
  reply('add ten apples');assert.match(reply('yes').text,/couldn’t save/);assert.equal(here().length,before);
+ $('openInv').onclick();
+ const item=here()[0],stage=$('records').children[0].children[2].children[0];
+ stage.value='Used';stage.onchange();
+ assert.equal(stage.value,item.type);
+ assert.equal(here()[0].type,item.type);
+ assert.equal($('learnStatus').textContent,storageSaveError);
  localStorage.setItem=write;
+ stage.value='Used';stage.onchange();
+ assert.equal(here()[0].type,'Used');
+ assert.equal($('learnStatus').textContent,'');
+ $('inventory').close();
  console.log('PASS - confirmation, learning, storage, place boundaries, manual entry, scan, import, reuse and failed writes');
 }
 async function run(){
