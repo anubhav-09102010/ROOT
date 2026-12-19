@@ -28,14 +28,87 @@ const context={console,bench:process.argv.includes('--bench'),crypto:require('cr
 vm.createContext(context);
 vm.runInContext(html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>')),context);
 vm.runInContext(fs.readFileSync('AmazonIndia.gs','utf8'),context);
+context.connectorFeed=verifyConnector();
 vm.runInContext("(async()=>{"+run.toString()+";"+verifyClassification.toString()+";"+verifyFolders.toString()+";"+verifyLearning.toString()+";"+verifyQRRecovery.toString()+";"+verifyProductLookup.toString()+";"+verifyDeliverySync.toString()+";await run();changePlace('QA sandbox',true);await verifyClassification();changePlace('Custom lists',true);await verifyFolders();changePlace('Business',true);await verifyLearning();await verifyQRRecovery();changePlace('Barcode tests',true);await verifyProductLookup();changePlace('Delivery tests',true);await verifyDeliverySync()})()",context).then(()=>console.log('PASS')).catch(err=>{console.error(err);process.exitCode=1});
+function verifyConnector(){
+ const properties=new Map();
+ const events=[];
+ let held=false,driveFile='';
+ const lock={
+  tryLock(){assert.equal(held,false);held=true;return true},
+  waitLock(){assert.equal(held,false);held=true},
+  releaseLock(){assert.equal(held,true);held=false}
+ };
+ const services={
+  console:{log(){}},
+  LockService:{getScriptLock:()=>lock},
+  PropertiesService:{getUserProperties:()=>({
+   getProperty:key=>properties.get(key),
+   setProperty:(key,value)=>properties.set(key,value)
+  })},
+  Gmail:{Users:{Messages:{
+   list(account,options){
+    assert.equal(account,'me');assert.match(options.q,/from:amazon\.in/);
+    events.push('gmail search');return {messages:[{id:'delivery'},{id:'unrelated'}]};
+   },
+   get(account,id){
+    events.push('gmail read');
+    const headers=[
+     {name:'From',value:id==='delivery'?'delivery@amazon.in':'other@example.com'},
+     {name:'Subject',value:'Delivered today'},
+     {name:'Authentication-Results',value:'dkim=pass header.d=amazon.in;'}
+    ];
+    const body=Buffer.from('123-4567890-1234567\nItem: Cotton towels\nQuantity: 2').toString('base64url');
+    return {payload:{headers,mimeType:'text/plain',body:{data:body}}};
+   }
+  }}},
+  Drive:{Files:{
+   create(metadata,blob){
+    assert.equal(metadata.name,'ROOT-Amazon-India.json');
+    events.push('drive create');driveFile=blob.getDataAsString();return {id:'private-fixture'};
+   },
+   update(metadata,id,blob){
+    assert.equal(id,'private-fixture');
+    events.push('drive update');driveFile=blob.getDataAsString();
+   }
+  }},
+  Utilities:{
+   DigestAlgorithm:{SHA_256:'sha256'},
+   computeDigest:(algorithm,value)=>require('node:crypto').createHash(algorithm).update(value).digest(),
+   base64EncodeWebSafe:bytes=>Buffer.from(bytes).toString('base64url')+'=',
+   base64DecodeWebSafe:value=>Buffer.from(value,'base64url'),
+   newBlob:value=>({getDataAsString:()=>Buffer.from(value).toString('utf8')})
+  }
+ };
+ vm.createContext(services);
+ vm.runInContext(fs.readFileSync('AmazonIndia.gs','utf8'),services);
+ services.syncRootDeliveries();
+ const firstFeed=driveFile;
+ services.syncRootDeliveries();
+ assert.equal(driveFile,firstFeed);
+ assert.equal(JSON.parse(firstFeed).length,1);
+ assert.equal(JSON.parse(firstFeed)[0].quantity,2);
+ assert.equal(events.filter(e=>e==='drive create').length,1);
+ assert.equal(events.filter(e=>e==='drive update').length,1);
+ assert(!firstFeed.includes('123-4567890-1234567'));
+ const beforePause=events.length;
+ services.pauseRootDeliverySync();services.syncRootDeliveries();
+ assert.equal(events.length,beforePause);
+ assert.equal(held,false);
+ services.resumeRootDeliverySync();services.syncRootDeliveries();
+ assert.equal(events.filter(e=>e==='drive update').length,2);
+ console.log('PASS — mocked Gmail and Drive export, unrelated mail rejected, paused sync has no service calls');
+ return firstFeed;
+}
 async function verifyDeliverySync(){
  const orderId='123-4567890-1234567',name='Cotton towels',date=day();
  const row={orderId,name,status:'Delivered',quantity:2,purchaseDate:date,deliveryDate:date};
  const [key]=await deliveryKeys(orderId,name,false);
  const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(orderId)));
  const feedId=btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_');
- await Promise.all([importOrders([row]),importOrders([{...row,orderId:feedId}])]);
+ assert.equal(JSON.parse(connectorFeed)[0].orderId,feedId);
+ await importOrders([row]);
+ await Promise.all([importOrders([row]),importOrders(JSON.parse(connectorFeed))]);
  assert.equal(here().length,2);
  assert.equal(studio.deliveries[key].delivered,2);
  assert.match(reply('What did I buy on Amazon today?').text,/Cotton towels/i);

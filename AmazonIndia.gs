@@ -23,11 +23,29 @@ function plainPart(p) {
   }
   return (p.parts||[]).map(plainPart).join('\n');
 }
+function pauseRootDeliverySync() {
+  setRootDeliverySyncPaused(true);
+}
+function resumeRootDeliverySync() {
+  setRootDeliverySyncPaused(false);
+}
+function setRootDeliverySyncPaused(paused) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    PropertiesService.getUserProperties().setProperty('deliverySyncPaused',String(paused));
+    console.log(paused ? 'ROOT delivery sync paused.' : 'ROOT delivery sync resumed.');
+  } finally { lock.releaseLock(); }
+}
 function syncRootDeliveries() {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(1000)) return;
   try {
     const prop = PropertiesService.getUserProperties();
+    if (prop.getProperty('deliverySyncPaused') === 'true') {
+      console.log('ROOT delivery sync is paused.');
+      return;
+    }
     const matches = Gmail.Users.Messages.list('me',{
       q:'from:amazon.in subject:delivered newer_than:30d',maxResults:100
     }).messages || [];

@@ -14,3 +14,13 @@ In **Add → Amazon India**, import a CSV or JSON file with `orderId`, `name`, `
 Only linked in-stock units can be returned automatically. ROOT keeps used units, removed units and older imports intact. Lower delivery totals or a return that exceeds the available linked units prompt a manual check. Cancelled and refunded rows do not change stock. The sample button uses a separate duplicate check.
 
 The optional Gmail connector exports delivery notices only. Use an explicit return row in a CSV or JSON feed to record a return. Newly processed orders deduplicate between a standard Amazon order number and the connector’s hashed ID when the product name matches. Keep the original feed format for older imports because they may lack the link between those IDs.
+
+## Optional private Gmail connector
+
+This experimental connector reads delivery notices in Gmail. It does not sign in to Amazon or access your shopping session. Skip setup if you prefer file imports. Never give Root an account password. Google asks for read access to your mailbox, which is broader than the query. Drive access is scoped to files used by this script. The resulting private file includes names, counts, delivery status and hashed order IDs. Keep it private.
+
+1. In your own account create a private project at https://script.google.com/ and paste the contents of AmazonIndia.gs into Code.gs.
+2. In Project Settings show the appsscript.json manifest and replace its contents with the included appsscript.json. Save. If using a custom Google Cloud project, enable Gmail and Drive APIs there.
+3. Review the code and permissions before running syncRootDeliveries. Only proceed if you accept those permissions. Inspect ROOT-Amazon-India.json in My Drive before using it. Compare against actual purchases. An empty list means no supported delivery was found.
+4. For ongoing updates add a time-driven trigger for syncRootDeliveries, for example once daily. Use a local copy synced by Google Drive for desktop with Watch file. Without desktop sync, download and import the updated JSON when needed.
+5. To stop both sides, choose **Stop watching** in ROOT and run `pauseRootDeliverySync` in Apps Script. Once the pause completes, scheduled calls exit before reading Gmail or updating the Drive feed. Run `resumeRootDeliverySync` to enable future updates again. To remove ongoing access entirely, delete the time-driven trigger and revoke the script's access in your Google account. Manage the private feed separately.
