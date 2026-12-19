@@ -1409,13 +1409,16 @@ function useTurn(rows,n=1,verb='Used'){
 }
 const reuseKinds={
  jar:{label:'glass jar',match:/\b(?:glass|jam|pickle|sauce|honey)\b.*\bjars?\b|\bjars?\b.*\bglass\b/,
-  condition:'clean, intact food jar',lines:['If it’s a clean, intact food jar, use it as a pen holder.','Use the clean jar to keep buttons or beads visible on your desk.','Sort loose screws in the jar and label the lid.']},
+  condition:'clean, intact food jar',lines:['If it’s a clean, intact food jar, use it as a pen holder.','Use the clean jar to keep buttons or beads visible on your desk.','Sort loose screws in the jar and label the side.']},
  box:{label:'cardboard box',match:/\bcardboard (?:box|boxes)\b|\b(?:box|boxes)\b.*\bcardboard\b/,
   condition:'clean, dry cardboard box',lines:['Cut clean, dry cardboard into strips for drawer dividers.','Use the flat sides as templates for your next craft project.','Make a desk organiser from a clean box and leftover paper.']},
  tub:{label:'plastic tub',match:/\b(?:plastic|ice cream|yogurt|yoghurt) tubs?\b|\bice cream (?:container|box)\b|\btubs?\b.*\bplastic\b/,
   condition:'clean, intact rigid plastic tub',lines:['If it’s clean, intact rigid plastic, use the tub to hold spare cables or stationery.','Use it to sort clean fabric offcuts by colour.','Label it and keep craft clips or other small supplies together.']}
 };
 const unsuitableForReuse=/\b(?:broken|cracked|shattered|chipped|dirty|greasy|soiled|chemical|medicine|paint|mould|mold|contaminated|unknown residue|coated paper)\b/;
+function reviewedReuse(text,buttons){
+ return {...follow(text,buttons),localOnly:true};
+}
 function saveReuse(idea){
  const place=studio.practice;
  const matching=()=>here().filter(i=>idea.match.test(keyFor(i.name))&&stages.slice(0,3).includes(i.type));
@@ -1610,22 +1613,27 @@ function talkTurn(input){
   return follow(leftovers.slice(0,3).map(i=>fullName(i)+' — '+advice(i,true)).join('\n'))
  }
  if(/^(?:any other ideas?|give me another idea|another idea|something else|one more idea|another one)$/.test(q)&&turn.idea){
-  const idea=turn.idea;idea.pos=(idea.pos+1)%idea.lines.length;return follow(idea.lines[idea.pos],['Another idea','Save it for reuse'])
+  const idea=turn.idea;idea.pos=(idea.pos+1)%idea.lines.length;return reviewedReuse(idea.lines[idea.pos],['Another idea','Save it for reuse'])
  }
  if(/^(save|keep|set aside|put aside) (?:it|that|this)(?: for (?:reuse|later))?$/.test(q)&&turn.idea)return saveReuse(turn.idea);
+ if(/\b(?:no lid|without (?:a |the )?lid|lost (?:its |the )?lid|(?:dont|do not) have (?:a |the )?lid|lid is missing)\b/.test(q)){
+  const options=['Another idea','Save it for reuse'];
+  if(turn.idea?.match===reuseKinds.jar.match)return reviewedReuse('A lid isn’t needed for a pen holder. Wash and dry the jar, then keep it on a stable surface.',options);
+  if(turn.idea?.match===reuseKinds.tub.match)return reviewedReuse('Use it as an open tray for stationery or craft clips. A clean, intact tub works without its lid.',options);
+ }
  const reusableKey=keyFor(q);
  const jar=/\bjars?\b/.test(reusableKey)&&!/\bplastic jars?\b/.test(reusableKey);
  const reuseKind=jar?'jar':reuseKinds.box.match.test(reusableKey)?'box':reuseKinds.tub.match.test(reusableKey)?'tub':null;
  if(reuseKind&&!guard(reusableKey)&&/reuse|repurpose|upcycle|idea|make with|what (?:can|should|do) i do with/.test(q)){
   if(unsuitableForReuse.test(reusableKey)){
    turn.idea=null;topic=null;mode='';
-   return follow('Skip this reuse idea while the item is damaged, dirty, or unsuitable. I haven’t saved it.');
+   return reviewedReuse('Skip this reuse idea while the item is damaged, dirty, or unsuitable. I haven’t saved it.');
   }
   if(/reuse|repurpose|upcycle|idea|make with/.test(q)){
-   if(jar&&!/glass/.test(q)){turn.idea=null;turn.jarFood=false;turn.askJar=true;return follow('What’s the jar made of, and what was in it?')}
+   if(jar&&!/glass/.test(q)){turn.idea=null;turn.jarFood=false;turn.askJar=true;return reviewedReuse('What’s the jar made of, and what was in it?')}
    rememberRows([],'I used the material and condition you mentioned.');
    turn.idea={...reuseKinds[reuseKind],pos:0};
-   return follow(turn.idea.lines[0],['Another idea','Save it for reuse'])
+   return reviewedReuse(turn.idea.lines[0],['Another idea','Save it for reuse'])
   }
  }
  if(/^(?:can i reuse it|what can i do with it|can i recycle it|how do i dispose of it)$/.test(q)&&turn.ids.length){
@@ -2766,6 +2774,7 @@ $('fresh').onclick=()=>{
  $('followups').replaceChildren();
 };
 function hostedWasteQuestion(message,fallback,previousHosted){
+ if(fallback.localOnly)return false;
  const key=keyFor(message);
  if(guard(key)||specialWasteAdvice(key)||/\b(?:treated wood|broken glass|contaminated|sharp|dispos\w*|throw away|which bin|what bin|drop off|collection cent(?:er|re))\b/.test(key))return false;
  if(/^(?:what|which|how many|when|did)\b.*\b(?:bought|purchased|delivered|ordered)\b/.test(key)||
