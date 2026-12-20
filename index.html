@@ -205,6 +205,27 @@ body[data-mode="speak"] .orb{animation-duration:.55s}
 <small id="watchInfo">No account connected. Sample files and optional email setup are in the project folder.</small>
 <p><button id="sampleOrders">Try sample deliveries</button></p>
 </details>
+<details id="shoppingImports"><summary>Import from other shopping apps</summary>
+<label>Shopping app<select id="shoppingApp"></select></label>
+<button type="button" id="chooseShoppingFile">Choose CSV or JSON</button>
+<input id="shoppingFile" type="file" accept=".csv,.json" hidden>
+<form id="shoppingOrder">
+<label>Order reference<input id="shoppingReference" maxlength="100" required></label>
+<label>Product name<input id="shoppingProduct" maxlength="280" required></label>
+<div class="row">
+<label>Quantity<input id="shoppingNumber" type="number" min="1" max="100" value="1" required></label>
+<label>Status<select id="shoppingStatus" required><option value="">Choose status</option><option>Delivered</option><option>Returned</option><option>Cancelled</option></select></label>
+<label>Delivery date (optional)<input id="shoppingDate" type="date"></label>
+</div>
+<button type="submit">Review order item</button>
+</form>
+<section id="shoppingPreview" hidden aria-labelledby="shoppingPreviewTitle">
+<h3 id="shoppingPreviewTitle" tabindex="-1">Review shopping import</h3>
+<p id="shoppingPreviewSummary" role="status"></p>
+<ul id="shoppingPreviewList"></ul>
+<div class="row"><button type="button" class="primary" id="confirmShoppingImport">Confirm import</button><button type="button" id="cancelShoppingImport">Cancel</button></div>
+</section>
+</details>
 <details><summary>Try a sample QR code</summary>
 <p>Scan this label from another screen, or add its sample Dove soap directly.</p>
 <img id="example" alt="Sample Dove soap product QR" src="data:image/png;base64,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">
@@ -959,13 +980,13 @@ function propose(prompt,apply){
  return answer(prompt+' Say yes or cancel.');
 }
 function stockReply(q){
- const amazon=/amazon/.test(q),when=/yesterday/.test(q)?day(-1):/today/.test(q)?day():'';
+ const source=deliverySourceFor(q),when=/yesterday/.test(q)?day(-1):/today/.test(q)?day():'';
  const purchase=/bought|purchased|ordered/.test(q),delivery=/arrived|delivered|deliveries/.test(q);
- let rows=here().filter(i=>amazon?i.origin==='Amazon India':i.type===stages[0]);
+ let rows=here().filter(i=>source?i.origin===source.label:i.type===stages[0]);
  const exclude=new Set(normal('bought todays hey root hi hello please tell me that if do did can could would you i my we us our have has had that those these is are there available any some got left still in on at of from for the a an and how many much count number quantity brand which what whats show list check inventory stock stocked item product purchase purchased bought order ordered today yesterday amazon india delivery deliveries delivered arrived added all right now hand currently remaining bars bar'));
- const words=normal(q).filter(t=>t&&!exclude.has(t));
+ const words=normal(q).filter(t=>t&&!exclude.has(t)&&!source?.exclude.includes(t));
  if(words.length)rows=rows.filter(i=>matches(i,words));
- let qualifier=amazon?'from Amazon India':'in stock';
+ let qualifier=source?'from '+source.label:'in stock';
  if(when){
   const scope=purchase?'purchaseDate':delivery?'deliveryDate':'logged';
   const label=scope==='purchaseDate'?'purchased':scope==='deliveryDate'?'delivered':'logged';
@@ -978,9 +999,9 @@ function stockReply(q){
   }
   rows=dated;qualifier+=' '+label+' '+suffix;
  }
- if(!rows.length)return answer(amazon?'I don’t see matching Amazon India imports here. I can only check imported deliveries, not your live account.':'I couldn’t find '+(words.join(' ')||'any items')+' in stock in '+studio.practice+'.');
+ if(!rows.length)return answer(source?'I don’t see matching '+source.label+' imports here. I can only check imported deliveries, not your live account.':'I couldn’t find '+(words.join(' ')||'any items')+' in stock in '+studio.practice+'.');
  const still=rows.filter(i=>i.type===stages[0]).length;
- return answer((amazon?'I found ':'You have ')+rows.length+' '+(rows.length===1?'unit':'units')+' '+qualifier+' — '+summary(rows)+'.'+(amazon&&still!==rows.length?' '+still+' still in stock.':''));
+ return answer((source?'I found ':'You have ')+rows.length+' '+(rows.length===1?'unit':'units')+' '+qualifier+' — '+summary(rows)+'.'+(source&&still!==rows.length?' '+still+' still in stock.':''));
 }
 let intake=null;
 function clarification(item,text){
@@ -1266,8 +1287,9 @@ function dateTurn(q){
  const when=q.includes('yesterday')?day(-1):q.includes('today')?day():'';
  const relative=/\b(which|those|them|ones?|it|that|these|they|this)\b/.test(q);
  let base=relative?byIds(turn.ids):here();
- if(/amazon/.test(q))base=base.filter(i=>i.origin==='Amazon India');
- const named=askedWords(q).filter(w=>!['which','when','buy','purchase','purchased','order','arrived','arrive','delivery','delivered','bought','today','yesterday','amazon','india','did','one','those','these','them','yesterday','were','was','they','get','came','from','date','on'].includes(w));
+ const source=deliverySourceFor(q);
+ if(source)base=base.filter(i=>i.origin===source.label);
+ const named=askedWords(q).filter(w=>!source?.exclude.includes(w)&&!['which','when','buy','purchase','purchased','order','arrived','arrive','delivery','delivered','bought','today','yesterday','amazon','india','did','one','those','these','them','yesterday','were','was','they','get','came','from','date','on'].includes(w));
  if(named.length)base=base.filter(i=>productMatch(i,named));
  if(!base.length)return follow(relative?'Which product did you mean? I need a name to check its date.':'I couldn’t find matching records here.');
  const hit=base.filter(i=>i[field]&&(!when||i[field]===when));
@@ -1570,7 +1592,7 @@ function talkTurn(input){
  if(/^(?:what|which|when|did|how many|was|were)\b/.test(q)&&/\b(?:bought|buy|purchased|purchase|delivered|arrived|order|ordered|delivery)\b/.test(q)&&!/(?:reuse|dispose|what should|what can|what do i do|should i buy|need to buy)/.test(q)){
   return dateTurn(q)
  }
- if(/amazon/.test(q))return basicReply(q);
+ if(deliverySourceFor(q))return basicReply(q);
  const intent=localIntents(q);
  if(intent==='why'||/^(why|which records|how do you know)$/.test(q))return follow(turn.why||'Which answer did you mean? I can explain a stock count or how I matched an item.');
  if(intent==='count'||/^(how many|how much|how many left|and now|whats left|any left|how many of those are left|how many do we have left)$/.test(q)){
@@ -1741,7 +1763,7 @@ function basicReply(message){
   if(mode==='reuse')return answer('Tell me what’s left. A clean jar can hold pens, and a cardboard box can become drawer dividers. What do you have?');
   return answer('In India, separate wet scraps, dry materials, wrapped sanitary waste and special-care items. Local recycling rules vary. What are you sorting?',0);
  }
- if(/amazon|\bwhats in|\bstocks?\b|inventory|do (we|i|you) have|how many|what (do we have|have)|have we got|any .*left/.test(q)&&!/what (?:should|can|do) i do|recycle|reuse|dispose|throw away/.test(q))return stockReply(q);
+ if((deliverySourceFor(q)||/\bwhats in|\bstocks?\b|inventory|do (we|i|you) have|how many|what (do we have|have)|have we got|any .*left/.test(q))&&!/what (?:should|can|do) i do|recycle|reuse|dispose|throw away/.test(q))return stockReply(q);
  if(/\bplastic tubes?\b/i.test(q)&&!guard(keyFor(q))){topic=null;mode='';return answer('What did the plastic tube contain, and is there any residue? Check its layers before sorting.')}
  if(/\breuse\b/.test(q)&&/\b(?:fabric|textile|cloth)\b/.test(q)&&/\b(?:plywood|wood)\b/.test(q)&&!guard(keyFor(q))){
   return answer('If the fabric is clean and the wood is sound, turn the fabric into tool wraps or storage pouches. Use smooth, untreated plywood offcuts as backing for labels or a small tabletop organiser. What sizes are the pieces?',18);
@@ -2116,7 +2138,7 @@ function stop(){
  run++;cameraActive=false;stream?.getTracks().forEach(t=>t.stop());stream=null;
  $('preview').srcObject=null;$('preview').hidden=true;$('camera').textContent='Start camera';
 }
-$('add').onclose=()=>{stop();clearQRMatch()};
+$('add').onclose=()=>{stop();clearQRMatch();clearShoppingPreview()};
 window.addEventListener('pagehide',stop);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 $('sample').onclick=()=>{stop();scan(demoQR,'Sample QR')};
@@ -2214,12 +2236,20 @@ $('camera').onclick=async()=>{
  }catch(err){if(token===run){stop();report(err.message+' Try a QR image or add the item manually.')}}
 };
 
+const deliverySources={
+ amazon:{key:'amazon.in',label:'Amazon India',pattern:/\bamazon\b/,exclude:['amazon','india']},
+ sample:{key:'demo',label:'Sample delivery'},
+ flipkart:{key:'flipkart.com',label:'Flipkart',pattern:/\bflipkart\b/,exclude:['flipkart'],canImport:true}
+};
+function deliverySourceFor(text){
+ return Object.values(deliverySources).find(source=>source.pattern?.test(text));
+}
 const sampleOrders=[
  {orderId:'DEMO-001',name:'Glass jar',quantity:2,status:'Delivered'},
  {orderId:'DEMO-002',name:'Cotton towel',quantity:1,status:'Delivered'},
  {orderId:'DEMO-003',name:'Laptop',quantity:1,status:'Cancelled'}
 ];
-function parseOrders(text,bulk=false){
+function parseOrders(text,{bulk=false,strict=false}={}){
  text=text.replace(/^\uFEFF/,'').trim();
  if(text.startsWith('['))return JSON.parse(text);
  const rows=[];let row=[],value='',quoted=false;
@@ -2240,41 +2270,47 @@ function parseOrders(text,bulk=false){
   if(n<0)throw Error('A name column is required.');
   return rows.filter(r=>r.length!==1||r[0]).map((r,k)=>{if(r.length!==header.length)throw Error('Check columns on data row '+(k+1));return {name:r[n],sku:r[column('sku','id','code')],quantity:count<0?1:r[count],brand:r[column('brand')],section:r[column('section','department')]}})
  }
- const id=column('orderid','amazonorderid'),name=column('name','productname','title','itemtitle'),qty=column('quantity','qty'),status=column('status','shipmentstatus','orderstatus');
+ const id=column('orderid','amazonorderid','orderreference'),name=column('name','productname','title','itemtitle','itemname'),qty=column('quantity','qty'),status=column('status','shipmentstatus','orderstatus');
  if(Math.min(id,name,qty,status)<0)throw Error('Missing columns');
+ if(strict&&rows.some(r=>r.length!==header.length))throw Error('A row has the wrong number of columns.');
  return rows.filter(r=>r.length===header.length).map(r=>({orderId:r[id],name:r[name],quantity:r[qty],status:r[status],size:r[column('size')],asin:r[column('asin')],gtin:r[column('gtin','ean','upc')],brand:r[column('brand')],purchaseDate:r[column('purchasedate','orderdate')],deliveryDate:r[column('deliverydate')]}));
 }
-async function deliveryKeys(id,name,sample){
- const source=sample?'demo':'amazon.in';
+async function deliveryKeys(id,name,source=deliverySources.amazon){
  let ids=[id];
- if(!sample&&/^\d{3}-\d{7}-\d{7}$/.test(id)){
+ if(source===deliverySources.amazon&&/^\d{3}-\d{7}-\d{7}$/.test(id)){
   const digest=await fingerprint(id);
   const bytes=digest.match(/../g).map(pair=>String.fromCharCode(parseInt(pair,16))).join('');
   ids=[btoa(bytes).replace(/\+/g,'-').replace(/\//g,'_'),id];
  }
- return Promise.all(ids.map(value=>fingerprint(JSON.stringify([source,value,name.toLowerCase()]))));
+ return Promise.all(ids.map(value=>fingerprint(JSON.stringify([source.key,value,name.toLowerCase()]))));
 }
-async function importOrders(rows,sample=false,session){
+function normalizeDeliveryRow(row){
+ const name=clean(row?.name,280),orderId=clean(row?.orderId,100);
+ const quantity=['number','string'].includes(typeof row?.quantity)?Number(row.quantity):NaN;
+ const status=clean(row?.status).toLowerCase().replace(/^canceled$/,'cancelled');
+ if(!name||!orderId||!Number.isInteger(quantity)||quantity<1||quantity>100||!['delivered','returned','cancelled'].includes(status))return null;
+ const iso=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v?v:'';
+ const asin=/^[a-z0-9]{10}$/i.test(clean(row.asin))?row.asin.trim().toUpperCase():'';
+ const gtin=/^(?:\d{8}|\d{12,14})$/.test(row.gtin)?String(row.gtin).padStart(14,'0'):'';
+ return {orderId,quantity,status,product:{name,size:clean(row.size,70),asin,gtin,brand:clean(row.brand,60),purchaseDate:iso(row.purchaseDate),deliveryDate:iso(row.deliveryDate)}};
+}
+async function importOrders(rows,{source=deliverySources.amazon,session,isCurrent=()=>true}={}){
  if(!Array.isArray(rows)||rows.length>2000)throw Error('Invalid feed');
  const place=studio.practice,entries=new Map();
  let skipped=0,needsReview=0;
- const iso=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v?v:'';
  for(const row of rows){
-  const name=clean(row?.name,280),id=clean(row?.orderId,100),n=Number(row?.quantity);
-  const status=clean(row?.status).toLowerCase();
-  if(!name||!id||!Number.isInteger(n)||n<1||n>100||!['delivered','returned'].includes(status)){skipped++;continue}
-  const [key,...aliases]=await deliveryKeys(id,name,sample);
+  const normalized=normalizeDeliveryRow(row);
+  if(!normalized||normalized.status==='cancelled'){skipped++;continue}
+  const {orderId,quantity:n,status,product}=normalized;
+  const [key,...aliases]=await deliveryKeys(orderId,product.name,source);
   const entry=entries.get(key)||{aliases:new Set(),delivered:0,returned:0};
   aliases.forEach(alias=>entry.aliases.add(alias));
   entries.set(key,entry);
   if(n<=entry[status]){skipped++;continue}
   entry[status]=n;
-  if(status==='returned')continue;
-  const asin=/^[a-z0-9]{10}$/i.test(clean(row.asin))?row.asin.trim().toUpperCase():'';
-  const gtin=/^(?:\d{8}|\d{12,14})$/.test(row.gtin)?String(row.gtin).padStart(14,'0'):'';
-  entry.product={name,size:clean(row.size,70),asin,gtin,brand:clean(row.brand,60),purchaseDate:iso(row.purchaseDate),deliveryDate:iso(row.deliveryDate)};
+  if(status==='delivered')entry.product=product;
  }
- if(place!==studio.practice||(session!==undefined&&session!==watchSession))return false;
+ if(place!==studio.practice||!isCurrent()||(session!==undefined&&session!==watchSession))return false;
  const legacy=new Set(studio.imported||[]),deliveries={...studio.deliveries};
  const items=[],returned=new Set(),available=new Map();
  for(const item of studio.records){
@@ -2293,7 +2329,7 @@ async function importOrders(rows,sample=false,session){
   if(!n&&!requested){skipped++;if(entry.delivered&&entry.delivered<delivered)needsReview++;continue}
   if(items.length+n>2000)throw Error('Too many units');
   const added=Array.from({length:n},()=>({
-   ...record(entry.product.name,entry.product.size,sample?'Sample delivery':'Amazon India'),
+   ...record(entry.product.name,entry.product.size,source.label),
    ...entry.product,deliveryKey:key
   }));
   items.push(...added);
@@ -2310,7 +2346,7 @@ async function importOrders(rows,sample=false,session){
  report(items.length+' units added · '+returned.size+' marked returned · '+material+' need material review · '+skipped+' duplicate or ineligible rows skipped.'+(needsReview?' Check '+needsReview+' delivery lines manually.':''),true);
  return true;
 }
-$('sampleOrders').onclick=()=>importOrders(sampleOrders,true);
+$('sampleOrders').onclick=()=>importOrders(sampleOrders,{source:deliverySources.sample});
 $('importFile').onclick=()=>$('orders').click();
 let watchTimer,lastFile='',watchSession=0;
 async function readFile(file,session){
@@ -2318,12 +2354,74 @@ async function readFile(file,session){
  const place=studio.practice;
  const text=await file.text();
  if(place!==studio.practice||(session!==undefined&&(session!==watchSession||text===lastFile)))return;
- const saved=await importOrders(parseOrders(text),false,session);
+ const saved=await importOrders(parseOrders(text),{session});
  if(saved&&session!==undefined&&session===watchSession)lastFile=text;
 }
 $('orders').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
  try{await readFile(f)}catch{report('Use a CSV or JSON array with orderId, name, quantity and status. Limit 3 MB and 2,000 units.')}
+};
+let shoppingPreview=null,shoppingRevision=0;
+$('shoppingApp').replaceChildren(...Object.entries(deliverySources)
+ .filter(([,source])=>source.canImport).map(([key,source])=>new Option(source.label,key)));
+function clearShoppingPreview(){
+ shoppingRevision++;
+ shoppingPreview=null;
+ $('shoppingPreview').hidden=true;
+ $('confirmShoppingImport').disabled=false;
+}
+function previewShoppingOrders(rows){
+ const source=deliverySources[$('shoppingApp').value];
+ if(!source?.canImport)throw Error('Choose a supported shopping app.');
+ if(!Array.isArray(rows)||!rows.length||rows.length>2000)throw Error('Enter between 1 and 2,000 order rows.');
+ const lines=rows.map((row,index)=>{
+  const item=normalizeDeliveryRow(row);
+  if(!item)throw Error('Check the order reference, name, quantity and status on row '+(index+1)+'.');
+  if((row.deliveryDate&&!item.product.deliveryDate)||(row.purchaseDate&&!item.product.purchaseDate))throw Error('Use YYYY-MM-DD for dates on row '+(index+1)+'.');
+  return item;
+ });
+ shoppingPreview={rows,source,place:studio.practice};
+ $('shoppingPreviewSummary').textContent=source.label+' · '+studio.practice+' · '+lines.length+' rows. Quantities are totals by status. Cancelled rows never change inventory.';
+ $('shoppingPreviewList').replaceChildren(...lines.slice(0,20).map(({product,quantity,status})=>el('li',quantity+' × '+product.name+' · '+status+(product.deliveryDate?' · '+product.deliveryDate:''))));
+ if(lines.length>20)$('shoppingPreviewList').append(el('li','And '+(lines.length-20)+' more rows.'));
+ $('shoppingPreview').hidden=false;
+ $('shoppingPreviewTitle').focus();
+ report('Review the '+source.label+' import before confirming.');
+}
+$('shoppingApp').onchange=$('shoppingOrder').oninput=clearShoppingPreview;
+$('shoppingOrder').onsubmit=e=>{
+ e.preventDefault();clearShoppingPreview();
+ try{previewShoppingOrders([{
+  orderId:$('shoppingReference').value,name:$('shoppingProduct').value,
+  quantity:$('shoppingNumber').value,status:$('shoppingStatus').value,deliveryDate:$('shoppingDate').value
+ }])}catch(error){report(error.message)}
+};
+$('chooseShoppingFile').onclick=()=>$('shoppingFile').click();
+$('shoppingFile').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ clearShoppingPreview();
+ const revision=shoppingRevision;
+ try{
+  if(file.size>3000000)throw Error('Choose a file up to 3 MB.');
+  const text=await file.text();
+  if(revision===shoppingRevision)previewShoppingOrders(parseOrders(text,{strict:true}));
+ }catch(error){
+  if(revision===shoppingRevision)report('Could not preview the delivery file. '+error.message+' Use CSV or JSON with orderId, name, quantity and status.');
+ }
+};
+$('cancelShoppingImport').onclick=()=>{clearShoppingPreview();report('Shopping import cancelled.');};
+$('confirmShoppingImport').onclick=async()=>{
+ const preview=shoppingPreview;
+ if(!preview||preview.place!==studio.practice||$('confirmShoppingImport').disabled)return;
+ const isCurrent=()=>shoppingPreview===preview;
+ $('confirmShoppingImport').disabled=true;
+ try{
+  if(await importOrders(preview.rows,{source:preview.source,isCurrent}))clearShoppingPreview();
+ }catch(error){
+  if(isCurrent())report(error.message);
+ }finally{
+  if(isCurrent())$('confirmShoppingImport').disabled=false;
+ }
 };
 function disconnect(){
  clearInterval(watchTimer);watchTimer=null;watchSession++;lastFile='';
@@ -2460,7 +2558,7 @@ function readCatalogue(text){
  if(text.length>20000000)throw Error('The catalogue exceeds 20 MB.');
  text=text.replace(/^\uFEFF/,'').trim();
  if(!text)throw Error('Empty file.');
- const raw=text.startsWith('[')?JSON.parse(text):parseOrders(text,true);
+ const raw=text.startsWith('[')?JSON.parse(text):parseOrders(text,{bulk:true});
  if(!Array.isArray(raw)||!raw.length||raw.length>100000)throw Error('Use 1 to 100,000 data rows.');
  return raw.map((r,n)=>{
   const invalid=()=>{throw Error('Check data row '+(n+1)+'. Use a product name, valid text and a positive quantity.')};
@@ -2999,7 +3097,7 @@ $('hostedNotice').hidden=document.body.dataset.hostedChat!=='on';
 
 function lookup(query){
  const q=query.toLowerCase();
- if(/amazon|\bstocks?\b|inventory|do (we|i|you) have|how many|have we got/.test(q))return stockReply(q).text;
+ if(deliverySourceFor(q)||/\bstocks?\b|inventory|do (we|i|you) have|how many|have we got/.test(q))return stockReply(q).text;
  const t=topicOf(q);
  return t?[t[2],t[3],sources[t[4]][0]].join(' '):'No specific match. Use India’s four streams and check local acceptance. No local verification.';
 }

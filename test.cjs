@@ -29,7 +29,7 @@ vm.createContext(context);
 vm.runInContext(html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>')),context);
 vm.runInContext(fs.readFileSync('AmazonIndia.gs','utf8'),context);
 context.connectorFeed=verifyConnector();
-vm.runInContext("(async()=>{"+run.toString()+";"+verifyClassification.toString()+";"+verifyFolders.toString()+";"+verifyLearning.toString()+";"+verifyQRRecovery.toString()+";"+verifyProductLookup.toString()+";"+verifyDeliverySync.toString()+";await run();changePlace('QA sandbox',true);await verifyClassification();changePlace('Custom lists',true);await verifyFolders();changePlace('Business',true);await verifyLearning();await verifyQRRecovery();changePlace('Barcode tests',true);await verifyProductLookup();changePlace('Delivery tests',true);await verifyDeliverySync()})()",context).then(()=>console.log('PASS')).catch(err=>{console.error(err);process.exitCode=1});
+vm.runInContext("(async()=>{"+run.toString()+";"+verifyClassification.toString()+";"+verifyFolders.toString()+";"+verifyLearning.toString()+";"+verifyQRRecovery.toString()+";"+verifyProductLookup.toString()+";"+verifyDeliverySync.toString()+";"+verifyShoppingImport.toString()+";await run();changePlace('QA sandbox',true);await verifyClassification();changePlace('Custom lists',true);await verifyFolders();changePlace('Business',true);await verifyLearning();await verifyQRRecovery();changePlace('Barcode tests',true);await verifyProductLookup();changePlace('Delivery tests',true);await verifyDeliverySync();changePlace('Shopping tests',true);await verifyShoppingImport()})()",context).then(()=>console.log('PASS')).catch(err=>{console.error(err);process.exitCode=1});
 function verifyConnector(){
  const properties=new Map();
  const events=[];
@@ -103,7 +103,7 @@ function verifyConnector(){
 async function verifyDeliverySync(){
  const orderId='123-4567890-1234567',name='Cotton towels',date=day();
  const row={orderId,name,status:'Delivered',quantity:2,purchaseDate:date,deliveryDate:date};
- const [key]=await deliveryKeys(orderId,name,false);
+ const [key]=await deliveryKeys(orderId,name);
  const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(orderId)));
  const feedId=btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_');
  assert.equal(JSON.parse(connectorFeed)[0].orderId,feedId);
@@ -133,7 +133,7 @@ async function verifyDeliverySync(){
  assert.equal(here().length,0);
  changePlace('Delivery tests',false);
  const legacy={...row,orderId:'older',name:'Legacy item'};
- const [oldKey]=await deliveryKeys(legacy.orderId,legacy.name,false);
+ const [oldKey]=await deliveryKeys(legacy.orderId,legacy.name);
  save({...studio,imported:[...(studio.imported||[]),oldKey]});
  await importOrders([legacy]);
  assert.equal(here().length,3);
@@ -151,6 +151,62 @@ async function verifyDeliverySync(){
  await importOrders([]);
  assert.equal(inStock().length,1);
  console.log('PASS — delivery deltas, connector and file deduplication, returns, legacy records, retry and disconnect');
+}
+async function verifyShoppingImport(){
+ const orderId='SAMPLE-123',name='Cotton cleaning cloth',date=day();
+ const fileHeader='Order Reference,Product Name,Quantity,Status,Delivery Date\n';
+ const file=body=>$('shoppingFile').onchange({target:{files:[{size:500,text:async()=>body}],value:'test.csv'}});
+ const confirmImport=()=>$('confirmShoppingImport').onclick();
+ const delivered={orderId,name,quantity:2,status:'Delivered',deliveryDate:date};
+ $('shoppingApp').value='flipkart';
+ await importOrders([delivered]);
+ await file(fileHeader+[orderId,name,2,'Delivered',date].join(',')+'\nSAMPLE-456,Frying pan,1,Cancelled,');
+ assert.equal($('shoppingPreview').hidden,false);
+ assert.equal(here().filter(i=>i.origin==='Flipkart').length,0);
+ writable=false;
+ try{await confirmImport()}finally{writable=true}
+ assert.equal($('shoppingPreview').hidden,false);
+ assert.equal(here().filter(i=>i.origin==='Flipkart').length,0);
+ await Promise.all([confirmImport(),confirmImport()]);
+ assert.equal(here().filter(i=>i.origin==='Flipkart').length,2);
+ assert.equal(here().filter(i=>i.origin==='Amazon India').length,2);
+ assert.match(reply('What arrived from Flipkart today?').text,/2 × Cotton cleaning cloth/);
+
+ $('shoppingReference').value=orderId;
+ $('shoppingProduct').value=name;
+ $('shoppingNumber').value='2';
+ $('shoppingStatus').value='Delivered';
+ $('shoppingDate').value=date;
+ $('shoppingOrder').onsubmit({preventDefault(){}});
+ await confirmImport();
+ assert.equal(here().length,4);
+ await file(JSON.stringify([{...delivered,quantity:1,status:'Returned'}]));
+ await confirmImport();
+ const returned=here().filter(i=>i.type===returnedStage);
+ assert.equal(returned.length,1);
+ assert.equal(returned[0].origin,'Flipkart');
+ await file(JSON.stringify([{...delivered,quantity:1,status:'Returned'}]));
+ await confirmImport();
+ assert.equal(here().filter(i=>i.type===returnedStage).length,1);
+
+ await file(fileHeader+'SAMPLE-456,Frying pan,1,Delivered,\nBROKEN,partial');
+ assert.equal($('shoppingPreview').hidden,true);
+ assert.match($('result').textContent,/wrong number of columns/);
+ await file(JSON.stringify([{...delivered,deliveryDate:'2026-02-31'}]));
+ assert.equal($('shoppingPreview').hidden,true);
+ assert.match($('result').textContent,/YYYY-MM-DD/);
+ await file(JSON.stringify([{...delivered,orderId:'SAMPLE-789'}]));
+ $('cancelShoppingImport').onclick();
+ await confirmImport();
+ assert.equal(here().length,4);
+
+ await file(JSON.stringify([{...delivered,orderId:'SAMPLE-789'}]));
+ const inFlight=confirmImport();
+ $('add').onclose();
+ await inFlight;
+ assert.equal(here().length,4);
+ assert.equal($('shoppingPreview').hidden,true);
+ console.log('PASS — Flipkart preview, duplicate and return handling, retailer separation, validation and cancellation');
 }
 async function verifyQRRecovery(){
  const before=here().length;

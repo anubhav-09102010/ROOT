@@ -116,6 +116,19 @@ Expand Learn how recycling works for the source collection, including India’s 
 
 Open index.html, choose Scan and expand Amazon India. Try the demo first. It adds two glass jars and a towel. The cancelled laptop stays out. Filter Inventory by “Sample delivery” to find the demo items. Use scan on the sample QR in this folder to test adding a sample Dove soap.
 
+## Flipkart delivery import
+
+Open **Add → Import from other shopping apps** and choose **Flipkart**. Enter a delivered order item by hand or select **Choose CSV or JSON**. Review the rows and the inventory place before choosing **Confirm import**. To import several items at once, use a CSV with these columns or a JSON array of objects with the same fields.
+
+```csv
+orderId,name,quantity,status,deliveryDate
+EXAMPLE-001,Cotton cleaning cloth,2,Delivered,2026-12-18
+```
+
+Use **Delivered**, **Returned**, or **Cancelled** for status. The optional dates use YYYY-MM-DD. For changes to an existing order, supply the same order reference and product name with the cumulative quantity for that status. For example, submitting a returned total of 1 twice records one return. Cancelled rows leave inventory alone, and ROOT only automatically returns linked units that are still in stock. The order reference distinguishes imports within the selected retailer. Use a stable alias if you prefer to redact it. For actual delivery dates, ask ROOT “What arrived from Flipkart today?” using the dates entered in the import.
+
+This importer accepts order details you provide. Copy details from an order page or invoice into the form or template, and use a confirmed delivery status from the order itself. Inventory stores the product details and a derived duplicate key. The import does not require a shopping password or mailbox access.
+
 ## Local files
 
 Use Import for a one-off file, or Watch file for a selected local or synced file in a compatible browser. Keep the tab open. A browser may pause checks in the background. Watching ends on reload. Inventory stays in this browser profile at this location. The sample CSV uses the required columns. Optional columns include brand, purchaseDate and deliveryDate. Use YYYY-MM-DD dates. The email connector does not infer purchase dates. ROOT distinguishes the date entered from the transaction date. A JSON array of the same fields works too. Quantities must be integers from 1 to 100.
