@@ -668,6 +668,19 @@ async function run(){
  assert.match(window.speechSynthesis.last.text,/Dove/);
  window.speechSynthesis.last.onend();
  await new Promise(r=>setTimeout(r,400));assert(active&&mic);
+ for(const [commands,dialog,title] of [
+  [['Open Learning log','Show my learning logs'],'brain',/Learning log is open/],
+  [['Open Bulk catalogue','Open the bulk catalog'],'bulk',/Bulk catalogue is open/]
+ ]){
+  for(const command of commands){
+   say(command);
+   assert.equal($(dialog).open,true);
+   assert.match(window.speechSynthesis.last.text,title);
+   $('interrupt').onclick();
+  }
+  say('Close');assert.equal($(dialog).open,false);
+  $('interrupt').onclick();
+ }
  say('Add two Lux soaps');assert(pendingAction);$('interrupt').onclick();assert(mic);
  say('yes');assert.equal(here().filter(i=>i.name==='Lux soaps').length,2);
  $('interrupt').onclick();say('stop listening');assert(!active&&!mic);

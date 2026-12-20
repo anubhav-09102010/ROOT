@@ -168,7 +168,7 @@ body[data-mode="speak"] .orb{animation-duration:.55s}
 <div id="followups" class="row" aria-label="Quick replies"></div><form id="chat"><input id="message" required maxlength="500" aria-label="Message Root" placeholder="Ask about an item…"><button type="button" id="mic" title="Start or end voice conversation" aria-label="Start or end voice conversation"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg></button><button class="primary">Send</button></form>
 <details id="settings"><summary>Voice settings &amp; commands</summary>
 <div class="row"><label>English accent<select id="accent"><option value="en-IN">India</option><option value="en-GB">UK</option><option value="en-US">US</option></select></label><label>Voice<select id="speaker"><option value="">Automatic</option></select></label><label>Speed<select id="rate"><option value="0.85">Slower</option><option value="1" selected>Normal</option><option value="1.15">Faster</option></select></label><button id="testVoice">Test voice</button></div>
-<small>Try “Add three Dove soaps”, “How many soaps do we have?”, “What arrived from Amazon today?”, “Mark one Dove soap as used”, “Create place Pantry”, “Repeat that” or “Stop listening”. Use Interrupt to cut a reply short. Your browser may process speech online. Root does not save audio.</small>
+<small>Try “Add three Dove soaps”, “How many soaps do we have?”, “What arrived from Amazon today?”, “Mark one Dove soap as used”, “Create place Pantry”, “Repeat that” or “Stop listening”. Say “Open Learning log” or “Open Bulk catalogue” to open a screen, then “Close” to return. Use Interrupt to cut a reply short. Your browser may process speech online. Root does not save audio.</small>
 </details></section>
 <details id="learn"><summary>Recycling learning library</summary>
 <div id="lessons"></div>
@@ -999,7 +999,12 @@ function explainItem(item){
 }
 let draftSection=null;
 function categoryCommand(original){
- if(/^(?:show|open) (?:the )?(learning log|memory|bulk catalogue)$/i.test(original)){(original.toLowerCase().includes('bulk')?$('openBulk'):$('openBrain')).onclick();return answer('Opened.')}
+ const workspace=original.match(/^(?:show|open) (?:the |my )?(learning logs?|memory|bulk catalog(?:ue)?)$/i)?.[1];
+ if(workspace){
+  const bulk=/^bulk/i.test(workspace);
+  if(!$(bulk?'bulk':'brain').open)$(bulk?'openBulk':'openBrain').onclick();
+  return answer((bulk?'Bulk catalogue':'Learning log')+' is open. Say “close” to go back.');
+ }
  if(/^(what should (you|root) learn|what needs review|what should i review)/i.test(original)){const gap=gapList()[0];return answer(gap?'Check '+gap.i.name+' first. '+gap.r.why:'No open stock questions here.')}
  if(draftSection){
   const draft=draftSection;draftSection=null;
@@ -1714,7 +1719,7 @@ function basicReply(message){
   return answer('Hold the QR code in front of your camera. Allow camera access if asked.');
  }
  if(/^(stop camera|stop scanning)$/.test(q)){stop();return answer('Camera stopped.')}
- if(/^(?:show |tell me |what are )?(?:voice )?commands|^help$/.test(q))return answer('Try “filter to leftovers”, “search inventory for soap”, “file shampoo under Bathroom Hair care”, “save a glass jar for reuse”, “scan a QR code” or “review imported deliveries”. Camera and file prompts may need a click. Say “stop listening” to end.');
+ if(/^(?:show |tell me |what are )?(?:voice )?commands|^help$/.test(q))return answer('Try “open Learning log”, “open Bulk catalogue”, “filter to leftovers”, “search inventory for soap”, “file shampoo under Bathroom Hair care”, “save a glass jar for reuse”, “scan a QR code” or “review imported deliveries”. Camera and file prompts may need a click. Say “close” to leave a screen or “stop listening” to end.');
  if(/why.*(sort|separat|clean|dry|contaminat)|wishcycl/.test(q))return answer('Imagine a wet banana peel pressed into a clean newspaper. The paper can soak up food and become difficult to process. Separate wet scraps first. When you’re unsure about a package, check the collection rules before mixing it in.',3);
  if(/reuse (vs|or|versus)|difference.*reuse|reduce.*reuse|waste hierarchy/.test(q))return answer('Think of a glass jar. Reduce by skipping a purchase you don’t need. Reuse by storing buttons in the jar. Recycling breaks down the glass to make something new. Keeping a useful jar intact avoids that extra processing.',4);
  if(/how.*(paper|plastic|glass|metal|alumin).*recycl|how.*recycl.*(paper|plastic|glass|metal|alumin)/.test(q)&&!/can i|should i|do i/.test(q)){
